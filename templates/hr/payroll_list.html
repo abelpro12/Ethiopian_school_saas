@@ -26,34 +26,63 @@
                             <tr>
                                 <th class="px-6 py-3 text-left">Period Name</th>
                                 <th class="px-6 py-3 text-left">Date Range</th>
+                                <th class="px-6 py-3 text-left">Attendance Policy</th>
                                 <th class="px-6 py-3 text-left">Status</th>
                                 <th class="px-6 py-3 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100 bg-white">
                             {% for period in periods %}
-                            <tr>
-                                <td class="px-6 py-4 font-bold text-slate-900">{{ period.name }}</td>
-                                <td class="px-6 py-4 text-slate-600 font-mono">{{ period.start_date }} - {{ period.end_date }}</td>
+                            <tr class="hover:bg-slate-50/70 transition">
+                                <td class="px-6 py-4 font-bold text-slate-900">
+                                    {{ period.name }}
+                                </td>
+                                <td class="px-6 py-4 text-slate-600 font-mono text-[11px]">{{ period.start_date }} - {{ period.end_date }}</td>
+                                <td class="px-6 py-4">
+                                    <div class="space-y-0.5">
+                                        <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-slate-700">
+                                            <i class="fa-solid fa-calendar-day text-indigo-500"></i> {{ period.working_days|default:22 }} working days
+                                        </span>
+                                        {% if period.deduct_absences %}
+                                        <div class="text-[10px] text-rose-600 font-bold flex items-center gap-1">
+                                            <i class="fa-solid fa-user-xmark"></i> Attendance Cuts Active
+                                        </div>
+                                        {% else %}
+                                        <div class="text-[10px] text-slate-400">Deductions Disabled</div>
+                                        {% endif %}
+                                    </div>
+                                </td>
                                 <td class="px-6 py-4">
                                     {% if period.is_processed %}
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">Processed</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
+                                        <i class="fa-solid fa-check mr-1"></i>Processed
+                                    </span>
                                     {% else %}
-                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">Pending</span>
+                                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                        <i class="fa-solid fa-clock mr-1"></i>Pending
+                                    </span>
                                     {% endif %}
                                 </td>
-                                <td class="px-6 py-4 text-right">
+                                <td class="px-6 py-4 text-right space-x-1.5 whitespace-nowrap">
+                                    {% if period.is_processed %}
+                                    <a href="{% url 'hr:period_payslips' period.id %}" 
+                                       class="bg-indigo-600 hover:bg-indigo-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition inline-flex items-center gap-1">
+                                        <i class="fa-solid fa-file-invoice-dollar"></i> Payslips ({{ period.payslips.count }})
+                                    </a>
+                                    {% endif %}
                                     <form method="post" action="{% url 'hr:process_payroll' period.id %}" class="inline">
                                         {% csrf_token %}
-                                        <button type="submit" class="bg-emerald-600 hover:bg-emerald-700 text-white font-bold px-3 py-1.5 rounded-lg text-xs shadow transition">
-                                            <i class="fa-solid fa-play mr-1"></i>{% if period.is_processed %}Re-Process{% else %}Run Payroll{% endif %}
+                                        <button type="submit" 
+                                                title="Calculate/recalculate net salaries with latest attendance records"
+                                                class="{% if period.is_processed %}bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300{% else %}bg-emerald-600 hover:bg-emerald-700 text-white shadow{% endif %} font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1">
+                                            <i class="fa-solid fa-rotate mr-0.5"></i>{% if period.is_processed %}Re-Calculate{% else %}Run Payroll{% endif %}
                                         </button>
                                     </form>
                                 </td>
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="4" class="px-6 py-8 text-center text-slate-400 text-xs">No payroll periods found. Create one to begin processing salaries.</td>
+                                <td colspan="5" class="px-6 py-8 text-center text-slate-400 text-xs">No payroll periods found. Create one to begin processing salaries.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -72,6 +101,10 @@
                         <div>
                             <p class="font-bold text-slate-900 text-sm">{{ period.name }}</p>
                             <p class="text-xs text-slate-400 font-mono mt-0.5">{{ period.start_date }} – {{ period.end_date }}</p>
+                            <p class="text-[11px] text-slate-600 mt-1 font-medium">
+                                <i class="fa-solid fa-calendar-day text-indigo-500 mr-1"></i>{{ period.working_days|default:22 }} days divisor
+                                {% if period.deduct_absences %}&bull; <span class="text-rose-600 font-bold">Attendance cuts enabled</span>{% endif %}
+                            </p>
                         </div>
                         {% if period.is_processed %}
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 flex-shrink-0">Processed</span>
@@ -79,12 +112,20 @@
                         <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 flex-shrink-0">Pending</span>
                         {% endif %}
                     </div>
-                    <form method="post" action="{% url 'hr:process_payroll' period.id %}">
-                        {% csrf_token %}
-                        <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
-                            <i class="fa-solid fa-play mr-1.5"></i>{% if period.is_processed %}Re-Process Payroll{% else %}Run Payroll{% endif %}
-                        </button>
-                    </form>
+                    <div class="grid grid-cols-2 gap-2 pt-1">
+                        {% if period.is_processed %}
+                        <a href="{% url 'hr:period_payslips' period.id %}" 
+                           class="w-full text-center bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2 rounded-xl text-xs shadow transition flex items-center justify-center gap-1">
+                            <i class="fa-solid fa-file-invoice-dollar"></i> Payslips ({{ period.payslips.count }})
+                        </a>
+                        {% endif %}
+                        <form method="post" action="{% url 'hr:process_payroll' period.id %}" class="{% if not period.is_processed %}col-span-2{% endif %}">
+                            {% csrf_token %}
+                            <button type="submit" class="w-full {% if period.is_processed %}bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300{% else %}bg-emerald-600 hover:bg-emerald-700 text-white shadow{% endif %} font-bold py-2 rounded-xl text-xs transition flex items-center justify-center gap-1">
+                                <i class="fa-solid fa-play"></i>{% if period.is_processed %}Re-Calculate{% else %}Run Payroll{% endif %}
+                            </button>
+                        </form>
+                    </div>
                 </div>
                 {% empty %}
                 <div class="bg-white rounded-2xl border border-slate-200 p-10 text-center text-slate-400">
@@ -98,11 +139,45 @@
         <!-- Create Period Form -->
         <div class="bg-white p-6 shadow-sm border border-slate-200 rounded-2xl h-fit space-y-4">
             <h3 class="text-sm font-bold text-slate-900 font-heading">New Payroll Period</h3>
+            <p class="text-[11px] text-slate-500">Configure period dates and attendance salary cut rules for teachers and staff.</p>
             <form method="post" class="space-y-4">
                 {% csrf_token %}
-                {{ form.as_p }}
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Period Name</label>
+                    {{ form.name }}
+                </div>
+                <div class="grid grid-cols-2 gap-2">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Start Date</label>
+                        {{ form.start_date }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">End Date</label>
+                        {{ form.end_date }}
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Monthly Working Days Divisor
+                    </label>
+                    {{ form.working_days }}
+                    <p class="text-[10px] text-slate-400 mt-0.5">Used to compute daily wage: Basic Salary ÷ Working Days (e.g. 22 teaching days).</p>
+                </div>
+                <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                    <label class="flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                        {{ form.deduct_absences }}
+                        <span>Automate Attendance Deductions</span>
+                    </label>
+                    <p class="text-[10px] text-slate-500 pl-6">
+                        Automatically cuts salary for unexcused absences and half-days. Excused medical/leave records are exempt.
+                    </p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Tardiness / Late Penalty Rule</label>
+                    {{ form.late_deduction_policy }}
+                </div>
                 <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-2.5 rounded-xl text-xs shadow transition">
-                    <i class="fa-solid fa-plus mr-1.5"></i>Create Period
+                    <i class="fa-solid fa-plus mr-1.5"></i>Create Payroll Period
                 </button>
             </form>
         </div>

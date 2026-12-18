@@ -11,20 +11,27 @@ except Exception:
 
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-ethiopian-school-saas-dev-key')
 
+# Trusted proxy IP addresses or subnets (default to localhost loopback)
+SECURE_PROXY_IPS = {'127.0.0.1', '::1'}
+
 # SMS Gateways (Hahu.io / SMSEthiopia / AfroMessage)
 HAHU_API_URL = os.environ.get('HAHU_API_URL', 'https://hahu.io/api/send/sms')
-HAHU_API_SECRET = os.environ.get('HAHU_API_SECRET', '3c0ddcc92f951a2e65dc3d24076784c316170df7')
-HAHU_DEVICE_ID = os.environ.get('HAHU_DEVICE_ID', '00000000-0000-0000-1340-15b6e05d05d5')
+HAHU_API_SECRET = os.environ.get('HAHU_API_SECRET', None)
+HAHU_DEVICE_ID = os.environ.get('HAHU_DEVICE_ID', None)
 HAHU_SIM_SLOT = int(os.environ.get('HAHU_SIM_SLOT', 1))
 HAHU_PRIORITY = int(os.environ.get('HAHU_PRIORITY', 1))
 SMSETHIOPIA_API_KEY = os.environ.get('SMSETHIOPIA_API_KEY', None)
-SMSETHIOPIA_STARTER_KEY = os.environ.get('SMSETHIOPIA_STARTER_KEY', 'FITG9PJW63M4OLWDDKYE1IUG1XLVMOBDKF48H0EJ')
-SMS_DEV_PHONE = os.environ.get('SMS_DEV_PHONE', '251937381801')
+SMSETHIOPIA_STARTER_KEY = os.environ.get('SMSETHIOPIA_STARTER_KEY', None)
+SMS_DEV_PHONE = os.environ.get('SMS_DEV_PHONE', None)
 AFROMESSAGE_API_KEY = os.environ.get('AFROMESSAGE_API_KEY', None)
 
 # Telegram Bot (Free Push Notifications)
 TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', None)
 TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', None)
+TELEGRAM_POLLING_ENABLED = os.environ.get('TELEGRAM_POLLING_ENABLED', 'false').lower() in ('true', '1', 'yes')
+TELEGRAM_PROXY = os.environ.get('TELEGRAM_PROXY', os.environ.get('HTTPS_PROXY', os.environ.get('HTTP_PROXY', None)))
+TELEGRAM_CONNECT_TIMEOUT = int(os.environ.get('TELEGRAM_CONNECT_TIMEOUT', 4))
+TELEGRAM_READ_TIMEOUT = int(os.environ.get('TELEGRAM_READ_TIMEOUT', 8))
 
 # Email Gateway (100% Free via Gmail or Custom Domain SMTP)
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
@@ -217,6 +224,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
+        'apps.api.permissions.IsPasswordChangeCompleted',
     ],
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
@@ -272,6 +280,8 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),       # Refresh token valid for 7 days
     'ROTATE_REFRESH_TOKENS': True,                     # Issue a new refresh token on refresh
     'BLACKLIST_AFTER_ROTATION': False,
+    'CHECK_REVOKE_TOKEN': True,                        # Invalidate tokens if password hash changes
+    'REVOKE_TOKEN_CLAIM': 'hash_password',
     'AUTH_HEADER_TYPES': ('Bearer',),                  # Header format: Authorization: Bearer <token>
     'USER_ID_FIELD': 'id',
     'USER_ID_CLAIM': 'user_id',

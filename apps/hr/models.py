@@ -61,10 +61,25 @@ class AllowanceDeduction(TenantAwareModel):
         return f"{self.title} ({self.get_type_display()}) for {self.salary_structure.staff_user.username}"
 
 
+class LateDeductionPolicy(models.TextChoices):
+    NONE = 'NONE', 'No Late Deduction'
+    GRACE_3 = 'GRACE_3', 'Grace Period: Every 3 Lates = 0.5 Day Cut'
+    PER_LATE_QUARTER = 'PER_LATE_QUARTER', 'Strict: Every Late = 0.25 Day Cut'
+    PER_LATE_HALF = 'PER_LATE_HALF', 'Very Strict: Every Late = 0.5 Day Cut'
+
+
 class PayrollPeriod(TenantAwareModel):
     name = models.CharField(max_length=100, help_text="e.g., Meskerem 2017 / Sept 2024")
     start_date = models.DateField()
     end_date = models.DateField()
+    working_days = models.PositiveIntegerField(default=22, help_text="Standard monthly working days divisor for daily rate calculation")
+    deduct_absences = models.BooleanField(default=True, help_text="Automatically calculate attendance absence deductions")
+    late_deduction_policy = models.CharField(
+        max_length=30,
+        choices=LateDeductionPolicy.choices,
+        default=LateDeductionPolicy.GRACE_3,
+        help_text="Policy for deducting salary due to tardiness"
+    )
     is_processed = models.BooleanField(default=False)
     processed_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True)
     processed_at = models.DateTimeField(null=True, blank=True)
@@ -86,6 +101,15 @@ class Payslip(TenantAwareModel):
     payroll_period = models.ForeignKey(PayrollPeriod, on_delete=models.CASCADE, related_name='payslips')
     staff_user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='payslips')
     basic_salary = models.DecimalField(max_digits=12, decimal_places=2)
+    
+    # Attendance Tracking Breakdown for Period
+    present_days = models.PositiveIntegerField(default=0)
+    absent_days = models.DecimalField(max_digits=5, decimal_places=1, default=0, help_text="Total unexcused absent days (including half-days)")
+    late_days = models.PositiveIntegerField(default=0)
+    excused_days = models.PositiveIntegerField(default=0)
+    daily_rate = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+    attendance_deduction_total = models.DecimalField(max_digits=10, decimal_places=2, default=0)
+
     total_allowances = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     total_deductions = models.DecimalField(max_digits=12, decimal_places=2, default=0)
     net_salary = models.DecimalField(max_digits=12, decimal_places=2)

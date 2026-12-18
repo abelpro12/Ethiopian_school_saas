@@ -32,11 +32,13 @@ class SectionAttendanceView(LoginRequiredMixin, View):
     def get(self, request, section_id):
         school = get_school(request)
         section = get_object_or_404(Section, id=section_id, school=school)
-        date_str = request.GET.get('date', datetime.date.today().isoformat())
+        from apps.academics.ethiopian_date import get_current_today
+        today_date = get_current_today()
+        date_str = request.GET.get('date', today_date.isoformat())
         try:
             date = datetime.date.fromisoformat(date_str)
         except ValueError:
-            date = datetime.date.today()
+            date = today_date
 
         current_ay = getattr(request, 'academic_year', None)
 
@@ -235,7 +237,9 @@ class StaffAttendanceView(LoginRequiredMixin, View):
             return redirect('core:home')
 
         school = get_school(request)
-        date_str = request.GET.get('date', datetime.date.today().isoformat())
+        from apps.academics.ethiopian_date import get_current_today
+        today_date = get_current_today()
+        date_str = request.GET.get('date', today_date.isoformat())
         staff_category = request.GET.get('category', 'all').strip().lower()
         if staff_category not in ['all', 'teaching', 'non_teaching']:
             staff_category = 'all'
@@ -243,7 +247,7 @@ class StaffAttendanceView(LoginRequiredMixin, View):
         try:
             date = datetime.date.fromisoformat(date_str)
         except ValueError:
-            date = datetime.date.today()
+            date = today_date
 
         staff_members = self.get_staff_users(school, staff_category)
 
@@ -447,10 +451,11 @@ class AttendanceReportSummaryView(LoginRequiredMixin, TemplateView):
             gregorian_to_ethiopian,
             ethiopian_to_gregorian,
             ETHIOPIAN_MONTHS,
-            ETHIOPIAN_MONTHS_AMHARIC
+            ETHIOPIAN_MONTHS_AMHARIC,
+            get_current_today
         )
 
-        today = datetime.date.today()
+        today = get_current_today()
         selected_section_id = self.request.GET.get('section_id', '')
 
         raw_month = self.request.GET.get('month')
@@ -684,11 +689,13 @@ class TutorialAttendanceView(LoginRequiredMixin, View):
         if not selected_section and sections.exists():
             selected_section = sections.first()
 
-        date_str = request.GET.get('date', datetime.date.today().isoformat())
+        from apps.academics.ethiopian_date import get_current_today
+        today_date = get_current_today()
+        date_str = request.GET.get('date', today_date.isoformat())
         try:
             date = datetime.date.fromisoformat(date_str)
         except ValueError:
-            date = datetime.date.today()
+            date = today_date
 
         current_ay = getattr(request, 'academic_year', None)
 

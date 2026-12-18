@@ -175,14 +175,10 @@
                             <code class="bg-indigo-50 text-indigo-900 border border-indigo-200/80 px-2 py-0.5 rounded font-mono font-bold">{{ guardian_rel.parent.user.username }}</code>
                         </div>
                         <div class="flex justify-between items-center">
-                            <span class="text-slate-500">Current Password:</span>
-                            {% if guardian_rel.parent.user.current_password %}
-                            <span class="inline-flex items-center px-2 py-0.5 bg-amber-50 text-amber-900 border border-amber-200 rounded font-mono font-bold text-xs">
-                                🔑 {{ guardian_rel.parent.user.current_password }}
+                            <span class="text-slate-500">Password:</span>
+                            <span class="inline-flex items-center px-2 py-0.5 bg-slate-50 text-slate-700 border border-slate-200 rounded font-mono font-medium text-xs">
+                                🔒 Protected
                             </span>
-                            {% else %}
-                            <span class="text-xs text-slate-500 italic">Protected</span>
-                            {% endif %}
                         </div>
                     </div>
 

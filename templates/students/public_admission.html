@@ -1,122 +1,494 @@
+{% load static %}
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Online Student Admission Application</title>
-  <meta name="description" content="Apply online for student admission. Submit your application form and track its status.">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
-  <style>
-    body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%); min-height: 100vh; }
-    .glass { background: rgba(255,255,255,0.95); backdrop-filter: blur(20px); border-radius: 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); }
-    .gradient-text { background: linear-gradient(135deg, #6366f1, #0ea5e9); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
-    .form-control:focus, .form-select:focus { border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99,102,241,0.15); }
-    .btn-submit { background: linear-gradient(135deg, #6366f1, #8b5cf6); border: none; font-weight: 600; padding: .75rem 2rem; }
-    .btn-submit:hover { opacity: .9; transform: translateY(-1px); }
-    .step-badge { width: 28px; height: 28px; border-radius: 50%; background: linear-gradient(135deg,#6366f1,#0ea5e9); display: inline-flex; align-items: center; justify-content: center; color: white; font-weight: 700; font-size: .8rem; margin-right: 8px; }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Student Admission — {% if selected_school %}{{ selected_school.name }}{% else %}Ethiopian School SaaS{% endif %}</title>
+    <meta name="description" content="Apply online for student admission. Submit your application form and track its status.">
+    
+    <!-- Fonts & Icons -->
+    <link rel="stylesheet" href="{% static 'vendor/fonts/fonts.css' %}">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}">
+    <script src="{% static 'vendor/tailwindcss/tailwind-cdn.js' %}"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        saBlue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#0b1329',
+                        },
+                        saOrange: {
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f172a 100%);
+            min-height: 100vh;
+        }
+        .form-card {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(20px);
+            border-radius: 1.75rem;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.4);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .eth-stripe {
+            height: 4px;
+            background: linear-gradient(90deg, #078930 0%, #078930 33.3%, #FCDD09 33.3%, #FCDD09 66.6%, #DA121A 66.6%, #DA121A 100%);
+        }
+    </style>
 </head>
-<body class="py-5">
-  <div class="container" style="max-width:700px">
-    <!-- Header -->
-    <div class="text-center text-white mb-4">
-      <div style="width:70px;height:70px;background:linear-gradient(135deg,#6366f1,#0ea5e9);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 16px">
-        <i class="bi bi-mortarboard-fill fs-2"></i>
-      </div>
-      <h1 class="fw-bold fs-2 gradient-text mb-1" style="-webkit-text-fill-color:white">Online Student Admission</h1>
-      <p class="opacity-75 mb-0">Fill in the form below to apply for admission. You will receive an application number to track your status.</p>
-    </div>
+<body class="py-10 px-4 sm:px-6 lg:px-8 text-slate-800 antialiased font-sans">
 
-    <!-- Messages -->
-    {% if messages %}{% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
-    {% endfor %}{% endif %}
-
-    <div class="glass p-4 p-md-5">
-      <form method="post">
-        {% csrf_token %}
-        <h5 class="fw-bold mb-4"><span class="step-badge">1</span> School Information</h5>
-        <div class="mb-4">
-          <label class="form-label fw-semibold">School Code <span class="text-danger">*</span></label>
-          <input type="text" name="school_code" class="form-control" required placeholder="e.g. AIA, ABC — ask the school for their code"
-            value="{{ form_data.school_code|default:'' }}" style="text-transform:uppercase">
-          <div class="form-text">You can get the school code from the school office or their website.</div>
+    <div class="max-w-2xl mx-auto">
+        
+        <!-- TOP HEADER BRANDING -->
+        <div class="text-center text-white mb-8">
+            {% if selected_school and selected_school.code == 'SEA' %}
+            <div class="mb-4">
+                <a href="/seattle-academy/" class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/10 hover:bg-white/20 text-white text-xs font-semibold border border-white/20 transition backdrop-blur">
+                    <i class="fa-solid fa-arrow-left"></i> Return to Seattle Academy Website
+                </a>
+            </div>
+            <div class="w-20 h-20 bg-white rounded-2xl shadow-xl flex items-center justify-center mx-auto mb-3 p-1.5 border border-white/30">
+                <img src="{% static 'images/seattle_academy_logo.png' %}" alt="Seattle Academy Emblem" class="w-full h-full object-contain">
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-extrabold tracking-tight text-white mb-1">Seattle Academy Admission</h1>
+            <p class="text-xs sm:text-sm font-semibold text-blue-200">
+                Academic Year 2018/2019 E.C. &bull; School Code: <strong class="bg-blue-600/40 px-2 py-0.5 rounded text-white font-mono">SEA</strong>
+            </p>
+            <p class="text-xs text-slate-300 mt-1">Kindergarten to High School (Grade 12) &bull; Addis Ababa, Ethiopia</p>
+            {% elif selected_school %}
+            <div class="w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl shadow-lg flex items-center justify-center mx-auto mb-3 text-white text-2xl">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-white mb-1">{{ selected_school.name }} Admission</h1>
+            <p class="text-xs text-blue-200">School Code: <strong class="font-mono bg-blue-600/40 px-2 py-0.5 rounded text-white">{{ selected_school.code }}</strong></p>
+            {% else %}
+            <div class="w-16 h-16 bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl shadow-lg flex items-center justify-center mx-auto mb-3 text-white text-2xl">
+                <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <h1 class="text-3xl font-extrabold text-white mb-1">Online Student Admission</h1>
+            <p class="text-xs text-slate-300">Submit your admission form online to apply. You will receive an application number to track status.</p>
+            {% endif %}
         </div>
 
-        <h5 class="fw-bold mb-4 mt-4"><span class="step-badge">2</span> Student Information</h5>
-        <div class="row g-3">
-          <div class="col-md-4">
-            <label class="form-label fw-semibold">First Name <span class="text-danger">*</span></label>
-            <input type="text" name="first_name" class="form-control" required value="{{ form_data.first_name|default:'' }}">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label fw-semibold">Middle Name <span class="text-danger">*</span></label>
-            <input type="text" name="middle_name" class="form-control" required value="{{ form_data.middle_name|default:'' }}">
-          </div>
-          <div class="col-md-4">
-            <label class="form-label fw-semibold">Last Name <span class="text-danger">*</span></label>
-            <input type="text" name="last_name" class="form-control" required value="{{ form_data.last_name|default:'' }}">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Gender <span class="text-danger">*</span></label>
-            <select name="gender" class="form-select" required>
-              <option value="M" {% if form_data.gender == 'M' %}selected{% endif %}>Male</option>
-              <option value="F" {% if form_data.gender == 'F' %}selected{% endif %}>Female</option>
-            </select>
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Applying for Grade <span class="text-danger">*</span></label>
-            <select name="grade_level" class="form-select" required>
-              <optgroup label="High School & Preparatory (Grades 9–12)">
-                <option value="9" {% if form_data.grade_level == '9' or form_data.grade_level == 9 or not form_data.grade_level %}selected{% endif %}>Grade 9</option>
-                <option value="10" {% if form_data.grade_level == '10' or form_data.grade_level == 10 %}selected{% endif %}>Grade 10</option>
-                <option value="11" {% if form_data.grade_level == '11' or form_data.grade_level == 11 %}selected{% endif %}>Grade 11</option>
-                <option value="12" {% if form_data.grade_level == '12' or form_data.grade_level == 12 %}selected{% endif %}>Grade 12</option>
-              </optgroup>
-              <optgroup label="Primary & Middle School (Grades 1–8)">
-                <option value="8" {% if form_data.grade_level == '8' or form_data.grade_level == 8 %}selected{% endif %}>Grade 8</option>
-                <option value="7" {% if form_data.grade_level == '7' or form_data.grade_level == 7 %}selected{% endif %}>Grade 7</option>
-                <option value="6" {% if form_data.grade_level == '6' or form_data.grade_level == 6 %}selected{% endif %}>Grade 6</option>
-                <option value="5" {% if form_data.grade_level == '5' or form_data.grade_level == 5 %}selected{% endif %}>Grade 5</option>
-                <option value="4" {% if form_data.grade_level == '4' or form_data.grade_level == 4 %}selected{% endif %}>Grade 4</option>
-                <option value="3" {% if form_data.grade_level == '3' or form_data.grade_level == 3 %}selected{% endif %}>Grade 3</option>
-                <option value="2" {% if form_data.grade_level == '2' or form_data.grade_level == 2 %}selected{% endif %}>Grade 2</option>
-                <option value="1" {% if form_data.grade_level == '1' or form_data.grade_level == 1 %}selected{% endif %}>Grade 1</option>
-              </optgroup>
-            </select>
-          </div>
-          <div class="col-12">
-            <label class="form-label fw-semibold">Previous School (optional)</label>
-            <input type="text" name="previous_school" class="form-control" placeholder="Name of school previously attended" value="{{ form_data.previous_school|default:'' }}">
-          </div>
+        <!-- NOTIFICATION MESSAGES -->
+        {% if messages %}
+        <div class="mb-6 space-y-2">
+            {% for message in messages %}
+            <div class="p-4 rounded-2xl text-xs font-bold flex items-center gap-3 {% if message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200{% else %}bg-emerald-50 text-emerald-800 border border-emerald-200{% endif %}">
+                <i class="fa-solid fa-circle-exclamation text-base shrink-0"></i>
+                <span>{{ message }}</span>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- IF ADMISSIONS ARE LOCKED / CLOSED -->
+        {% if is_admission_locked %}
+        <div class="form-card p-6 sm:p-10 text-center">
+            <!-- Locked Graphic -->
+            <div class="w-20 h-20 bg-rose-50 text-rose-600 rounded-3xl mx-auto flex items-center justify-center text-3xl shadow-inner border border-rose-100 mb-5">
+                <i class="fa-solid fa-lock"></i>
+            </div>
+
+            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-rose-100 text-rose-800 mb-3">
+                <i class="fa-solid fa-lock"></i> Admissions Locked
+            </span>
+
+            <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 font-heading">
+                {{ admission_setting.locked_title|default:"Student Admissions Are Currently Closed" }}
+            </h2>
+
+            <p class="text-sm text-slate-600 max-w-lg mx-auto leading-relaxed mb-6">
+                {{ admission_setting.locked_message|default:"Online student admission for the upcoming academic year is currently closed. Please check back when admissions open or submit an inquiry below to join our priority notification list." }}
+            </p>
+
+            {% if admission_setting.opening_date %}
+            <div class="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50/70 border border-blue-200/80 mb-6 text-left max-w-lg mx-auto">
+                <div class="flex items-start gap-3.5">
+                    <div class="w-10 h-10 rounded-xl bg-saBlue-600 text-white flex items-center justify-center text-lg shrink-0 mt-0.5 shadow-sm">
+                        <i class="fa-solid fa-calendar-days"></i>
+                    </div>
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-widest text-saBlue-700 block">Scheduled Opening Date</span>
+                        <p class="font-extrabold text-slate-900 text-base mt-0.5">
+                            {{ admission_setting.opening_date|date:"F d, Y" }}
+                            {% if admission_setting.opening_date_ethiopian %}
+                            <span class="text-saBlue-800 font-normal">({{ admission_setting.opening_date_ethiopian }})</span>
+                            {% endif %}
+                        </p>
+                        <p class="text-[11px] text-slate-600 mt-1">
+                            Applications for Kindergarten, Primary, and High School will open online starting on this date.
+                        </p>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Direct Registrar Contact Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-3 mb-8">
+                {% if admission_setting.contact_phone or selected_school.phone %}
+                <a href="tel:{{ admission_setting.contact_phone|default:selected_school.phone }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition border border-slate-200">
+                    <i class="fa-solid fa-phone text-emerald-600"></i>
+                    <span>{{ admission_setting.contact_phone|default:selected_school.phone }}</span>
+                </a>
+                {% endif %}
+                {% if admission_setting.contact_email or selected_school.email %}
+                <a href="mailto:{{ admission_setting.contact_email|default:selected_school.email }}"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition border border-slate-200">
+                    <i class="fa-solid fa-envelope text-saBlue-600"></i>
+                    <span>{{ admission_setting.contact_email|default:selected_school.email }}</span>
+                </a>
+                {% endif %}
+            </div>
+
+            <!-- Waitlist & Notification Inquiry Form -->
+            {% if admission_setting.allow_inquiries_when_locked %}
+            <div class="text-left pt-6 border-t border-slate-200">
+                <div class="mb-4">
+                    <h3 class="font-extrabold text-base text-slate-900 flex items-center gap-2">
+                        <i class="fa-solid fa-bell text-saOrange-500"></i>
+                        Join Priority Notification List &amp; Waitlist
+                    </h3>
+                    <p class="text-xs text-slate-500 mt-0.5">
+                        Leave your contact details and our registrar team will notify you via SMS/phone as soon as online applications open.
+                    </p>
+                </div>
+
+                <form method="post" class="space-y-4">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="submit_inquiry">
+                    <input type="hidden" name="school_code" value="{{ selected_school.code|default:form_data.school_code }}">
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                Parent / Guardian Full Name <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" name="parent_name" required placeholder="e.g. Abebe Balcha"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                Phone Number (SMS Notifications) <span class="text-red-500">*</span>
+                            </label>
+                            <input type="tel" name="phone_number" required placeholder="0911234567 or +251 9..."
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                Prospective Student Name (Optional)
+                            </label>
+                            <input type="text" name="student_name" placeholder="Child's full name"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                Target Grade Level <span class="text-red-500">*</span>
+                            </label>
+                            <select name="grade_level" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                                <option value="0">Kindergarten (KG 1 - KG 3)</option>
+                                <option value="1">Grade 1</option>
+                                <option value="2">Grade 2</option>
+                                <option value="3">Grade 3</option>
+                                <option value="4">Grade 4</option>
+                                <option value="5">Grade 5</option>
+                                <option value="6">Grade 6</option>
+                                <option value="7">Grade 7</option>
+                                <option value="8">Grade 8</option>
+                                <option value="9" selected>Grade 9 (Freshman)</option>
+                                <option value="10">Grade 10</option>
+                                <option value="11">Grade 11</option>
+                                <option value="12">Grade 12</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Email Address (Optional)
+                        </label>
+                        <input type="email" name="email" placeholder="parent@example.com"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">
+                            Inquiry Notes or Questions (Optional)
+                        </label>
+                        <textarea name="message" rows="2" placeholder="Any specific questions about tuition, transportation, or requirements..."
+                                  class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100"></textarea>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-extrabold text-sm shadow-lg shadow-saOrange-500/25 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-bell"></i> Submit Inquiry &amp; Notify Me When Open
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <div class="text-center mt-6 pt-5 border-t border-slate-200">
+                <p class="text-xs text-slate-500">
+                    Already submitted an application? <a href="/admission/apply/status/" class="text-saBlue-600 font-bold hover:underline">Check application status <i class="fa-solid fa-arrow-right text-[10px]"></i></a>
+                </p>
+            </div>
         </div>
 
-        <h5 class="fw-bold mb-4 mt-4"><span class="step-badge">3</span> Parent / Guardian Information</h5>
-        <div class="row g-3">
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Parent / Guardian Name <span class="text-danger">*</span></label>
-            <input type="text" name="parent_name" class="form-control" required value="{{ form_data.parent_name|default:'' }}">
-          </div>
-          <div class="col-md-6">
-            <label class="form-label fw-semibold">Phone Number <span class="text-danger">*</span></label>
-            <input type="tel" name="parent_phone" class="form-control" required placeholder="e.g. 0911234567" value="{{ form_data.parent_phone|default:'' }}">
-          </div>
-        </div>
+        {% else %}
+        <!-- FORM CARD (ACTIVE ADMISSIONS) -->
+        <div class="form-card p-6 sm:p-10">
+            <!-- Admissions Active Banner -->
+            <div class="mb-6 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 flex items-center justify-between gap-3">
+                <div class="flex items-center gap-3">
+                    <span class="w-3 h-3 rounded-full bg-emerald-500 animate-ping"></span>
+                    <span class="text-xs font-extrabold text-emerald-900">
+                        🟢 Online Admissions Open for {{ selected_school.name }}
+                        {% if admission_setting.closing_date %}
+                        &bull; Deadline: {{ admission_setting.closing_date|date:"M d, Y" }}
+                        {% endif %}
+                    </span>
+                </div>
+                <a href="/admission/apply/status/" class="text-emerald-700 hover:text-emerald-900 font-bold text-xs underline shrink-0">
+                    Check Status
+                </a>
+            </div>
+            <form method="post" class="space-y-8">
+                {% csrf_token %}
 
-        <div class="d-grid mt-4">
-          <button type="submit" class="btn btn-submit btn-primary text-white">
-            <i class="bi bi-send me-2"></i>Submit Application
-          </button>
-        </div>
-      </form>
+                <!-- STEP 1: SCHOOL SELECTION -->
+                <div>
+                    <h3 class="font-bold text-base text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                        School Information
+                    </h3>
+                    
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                            Target School &amp; Code <span class="text-red-500">*</span>
+                        </label>
+                        {% if available_schools %}
+                        <select id="schoolSelector" onchange="document.getElementById('schoolCodeInput').value=this.value"
+                                class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-white font-medium text-xs sm:text-sm text-slate-800 mb-2 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                            {% for s in available_schools %}
+                            <option value="{{ s.code }}" {% if form_data.school_code == s.code or selected_school and selected_school.code == s.code %}selected{% endif %}>
+                                {{ s.name }} (Code: {{ s.code }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                        {% endif %}
+                        <div class="flex items-center">
+                            <span class="inline-flex items-center px-4 py-2.5 rounded-l-xl border border-r-0 border-slate-300 bg-slate-100 text-slate-500 text-xs">
+                                <i class="fa-solid fa-building-columns"></i>
+                            </span>
+                            <input type="text" id="schoolCodeInput" name="school_code" required
+                                   value="{% if form_data.school_code %}{{ form_data.school_code }}{% elif selected_school %}{{ selected_school.code }}{% endif %}"
+                                   placeholder="e.g. SEA, AIA"
+                                   class="w-full px-4 py-2.5 rounded-r-xl border border-slate-300 font-mono font-bold text-sm text-slate-900 uppercase focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                        <p class="text-[11px] text-slate-500 mt-1.5">
+                            Verified school code. Seattle Academy code is <strong class="text-slate-800">SEA</strong>.
+                        </p>
+                    </div>
+                </div>
 
-      <div class="text-center mt-4 pt-3 border-top">
-        <p class="text-muted small mb-1">Already submitted? <a href="{% url 'admission_status' %}" class="fw-semibold">Check your application status</a></p>
-      </div>
-    </div>
-  </div>
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+                <!-- STEP 2: STUDENT DETAILS -->
+                <div>
+                    <h3 class="font-bold text-base text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                        Student Information
+                    </h3>
+
+                    <!-- Application Category: New vs Existing Re-Registration -->
+                    <div class="mb-5 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                        <label class="block text-xs font-bold text-slate-800 uppercase tracking-wider mb-2">
+                            Admission Category <span class="text-red-500">*</span>
+                        </label>
+                        <div class="grid sm:grid-cols-2 gap-3">
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-saBlue-500 transition">
+                                <input type="radio" name="applicant_type" value="new" checked onchange="toggleApplicantTypeUI(this.value)" class="text-saBlue-600 focus:ring-saBlue-500">
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-900">🌱 New Student</span>
+                                    <span class="block text-[11px] text-slate-500">First time applying to this school</span>
+                                </div>
+                            </label>
+                            <label class="flex items-center gap-3 p-3 rounded-xl border border-slate-300 bg-white cursor-pointer hover:border-saBlue-500 transition">
+                                <input type="radio" name="applicant_type" value="existing" onchange="toggleApplicantTypeUI(this.value)" class="text-saBlue-600 focus:ring-saBlue-500">
+                                <div>
+                                    <span class="block text-xs font-bold text-slate-900">🔄 Returning Student</span>
+                                    <span class="block text-[11px] text-slate-500">Re-registering for next academic year</span>
+                                </div>
+                            </label>
+                        </div>
+
+                        <!-- Existing Student ID field (dynamically shown) -->
+                        <div id="existingStudentIdContainer" class="hidden mt-3 pt-3 border-t border-slate-200">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">
+                                Existing Student ID / Registration Number <span class="text-red-500">*</span>
+                            </label>
+                            <input type="text" name="existing_student_id" id="existingStudentIdInput"
+                                   placeholder="e.g. STU-SEA-0125 or previous ID"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-mono focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                            <p class="text-[11px] text-slate-500 mt-1">Helps registrar verify prior year academic record and update re-registration status quickly.</p>
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">First Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="first_name" required value="{{ form_data.first_name|default:'' }}"
+                                   placeholder="Student's first name"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Father's Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="middle_name" required value="{{ form_data.middle_name|default:'' }}"
+                                   placeholder="Middle name"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Grandfather's Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="last_name" required value="{{ form_data.last_name|default:'' }}"
+                                   placeholder="Last name"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                    </div>
+
+                    <div class="grid sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Gender <span class="text-red-500">*</span></label>
+                            <select name="gender" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                                <option value="M" {% if form_data.gender == 'M' %}selected{% endif %}>Male</option>
+                                <option value="F" {% if form_data.gender == 'F' %}selected{% endif %}>Female</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Applying for Grade <span class="text-red-500">*</span></label>
+                            <select name="grade_level" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm bg-white focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                                <optgroup label="High School &amp; Preparatory (Grades 9–12)">
+                                    <option value="9" {% if form_data.grade_level == '9' or form_data.grade_level == 9 or not form_data.grade_level %}selected{% endif %}>Grade 9</option>
+                                    <option value="10" {% if form_data.grade_level == '10' or form_data.grade_level == 10 %}selected{% endif %}>Grade 10</option>
+                                    <option value="11" {% if form_data.grade_level == '11' or form_data.grade_level == 11 %}selected{% endif %}>Grade 11</option>
+                                    <option value="12" {% if form_data.grade_level == '12' or form_data.grade_level == 12 %}selected{% endif %}>Grade 12</option>
+                                </optgroup>
+                                <optgroup label="Primary &amp; Middle School (Grades 1–8)">
+                                    <option value="8" {% if form_data.grade_level == '8' %}selected{% endif %}>Grade 8</option>
+                                    <option value="7" {% if form_data.grade_level == '7' %}selected{% endif %}>Grade 7</option>
+                                    <option value="6" {% if form_data.grade_level == '6' %}selected{% endif %}>Grade 6</option>
+                                    <option value="5" {% if form_data.grade_level == '5' %}selected{% endif %}>Grade 5</option>
+                                    <option value="4" {% if form_data.grade_level == '4' %}selected{% endif %}>Grade 4</option>
+                                    <option value="3" {% if form_data.grade_level == '3' %}selected{% endif %}>Grade 3</option>
+                                    <option value="2" {% if form_data.grade_level == '2' %}selected{% endif %}>Grade 2</option>
+                                    <option value="1" {% if form_data.grade_level == '1' %}selected{% endif %}>Grade 1</option>
+                                </optgroup>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Previous School (optional)</label>
+                        <input type="text" name="previous_school" value="{{ form_data.previous_school|default:'' }}"
+                               placeholder="Name of previous school attended"
+                               class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                    </div>
+                </div>
+
+                <!-- STEP 3: PARENT / GUARDIAN DETAILS -->
+                <div>
+                    <h3 class="font-bold text-base text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                        Parent / Guardian Contact
+                    </h3>
+
+                    <div class="grid sm:grid-cols-3 gap-4 mb-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Full Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="parent_name" required value="{{ form_data.parent_name|default:'' }}"
+                                   placeholder="Parent / Guardian Name"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number <span class="text-red-500">*</span></label>
+                            <input type="tel" name="parent_phone" required value="{{ form_data.parent_phone|default:'' }}"
+                                   placeholder="0911234567 or +251 9..."
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Email Address (optional)</label>
+                            <input type="email" name="parent_email" value="{{ form_data.parent_email|default:'' }}"
+                                   placeholder="parent@example.com"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100">
+                        </div>
+                    </div>
+
+                    <!-- Staggered Appointment Benefit Banner -->
+                    <div class="p-4 rounded-2xl bg-blue-50/80 border border-blue-200 flex items-start gap-3">
+                        <div class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center text-sm shrink-0 mt-0.5">
+                            <i class="fa-solid fa-calendar-check"></i>
+                        </div>
+                        <div class="text-xs text-blue-950">
+                            <h4 class="font-bold text-blue-900">⚡ Staggered Campus Admission Scheduling</h4>
+                            <p class="text-blue-800/90 text-[11px] mt-0.5 leading-relaxed">
+                                To eliminate stressful campus wait times and long lines, submitting this form will automatically reserve your family's <strong>designated arrival date, time window, queue token, and required document checklist</strong>. Your official visit pass will also be sent via SMS and Email.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUBMIT BUTTON -->
+                <div class="pt-4">
+                    <button type="submit" 
+                            class="w-full py-4 rounded-2xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-extrabold text-sm shadow-xl shadow-saBlue-600/30 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2.5">
+                        <i class="fa-solid fa-paper-plane text-saOrange-400"></i> Submit Student Application
+                    </button>
+                </div>
+            </form>
+
+            <div class="text-center mt-6 pt-5 border-t border-slate-200">
+                <p class="text-xs text-slate-500">
+                    Already submitted? <a href="/admission/apply/status/" class="text-saBlue-600 font-bold hover:underline">Check your application status <i class="fa-solid fa-arrow-right text-[10px]"></i></a>
+                </p>
+            </div>
+        </div>
+        {% endif %}
+
+    <script>
+        function toggleApplicantTypeUI(type) {
+            const container = document.getElementById('existingStudentIdContainer');
+            const input = document.getElementById('existingStudentIdInput');
+            if (!container) return;
+            if (type === 'existing') {
+                container.classList.remove('hidden');
+                if (input) input.focus();
+            } else {
+                container.classList.add('hidden');
+                if (input) input.value = '';
+            }
+        }
+    </script>
 </body>
 </html>

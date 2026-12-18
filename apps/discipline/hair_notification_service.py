@@ -3,6 +3,7 @@ import logging
 import datetime
 from django.utils import timezone
 from django.core.mail import EmailMultiAlternatives
+from email.mime.image import MIMEImage
 from django.conf import settings
 from apps.parents.models import GuardianRelationship
 from apps.communication.models import TelegramAccountLink
@@ -156,6 +157,32 @@ class HairNotificationService:
             sec_name = f"Sec {enrollment.section.name}" if enrollment.section else ""
             grade_sec_title = f"{grade_name} {sec_name}".strip()
 
+        # Resolve inspection photo and student portrait photo paths
+        inspection_photo_path = None
+        if hair_record.photo:
+            try:
+                if hasattr(hair_record.photo, 'path') and os.path.exists(hair_record.photo.path):
+                    inspection_photo_path = hair_record.photo.path
+            except Exception:
+                inspection_photo_path = None
+
+        student_photo_path = None
+        if student.photo:
+            try:
+                if hasattr(student.photo, 'path') and os.path.exists(student.photo.path):
+                    student_photo_path = student.photo.path
+            except Exception:
+                student_photo_path = None
+
+        if not student_photo_path and getattr(student, 'thumbnail', None):
+            try:
+                if hasattr(student.thumbnail, 'path') and os.path.exists(student.thumbnail.path):
+                    student_photo_path = student.thumbnail.path
+            except Exception:
+                student_photo_path = None
+
+        primary_photo_path = inspection_photo_path or student_photo_path
+
         # Build Messages
         if is_prohibited:
             # 1. Telegram Photo Caption for PROHIBITED (HTML) - Strictly < 850 chars for Telegram sendPhoto limit
@@ -198,13 +225,44 @@ class HairNotificationService:
 
             # 3. SMS for PROHIBITED (Clear, persuasive, within reasonable GSM length)
             sms_body = (
-                f"Notice from {school.name}: {student.first_name}'s haircut violates school code ({violations_summary}). "
+                f"Notice from {school.name}: {student.first_name}'s haircut violates school grooming code ({violations_summary}). "
+                f"Photo & details sent to Telegram/Email. "
                 f"Our policy requires an even, uniform cut to ensure equality & focus. "
                 f"Please have a barber trim it evenly (Grade 1/2) by {deadline_str}. Thank you!"
             )
 
-            # 4. Email Subject & HTML for PROHIBITED
+            # 4. Email Subject & HTML for PROHIBITED (with embedded photo)
             email_subject = f"[{school.name}] Hair Grooming Policy Notice: {student.full_name}"
+
+            student_avatar_html = ""
+            if student_photo_path:
+                student_avatar_html = (
+                    f"<div style='display:flex;align-items:center;gap:12px;margin:14px 0;padding:12px;background:#f8fafc;border-radius:12px;border:1px solid #e2e8f0;'>"
+                    f"<img src='cid:student_photo' style='width:56px;height:56px;border-radius:12px;object-fit:cover;border:2px solid #cbd5e1;' alt='{student.full_name}' />"
+                    f"<div>"
+                    f"<div style='font-weight:bold;font-size:14px;color:#0f172a;'>{student.full_name}</div>"
+                    f"<div style='font-size:12px;color:#64748b;'>ID: {student.student_id or student.user.username} &bull; Class: {grade_sec_title}</div>"
+                    f"</div>"
+                    f"</div>"
+                )
+
+            inspection_photo_block = ""
+            if inspection_photo_path:
+                inspection_photo_block = (
+                    f"<div style='background:#fff1f2;border:1px solid #fecdd3;padding:14px;margin:16px 0;border-radius:12px;text-align:center;'>"
+                    f"<strong style='color:#991b1b;font-size:12px;text-transform:uppercase;display:block;margin-bottom:8px;'>📸 Attached Haircut Inspection Photo / የተነሳው የፀጉር አቆራረጥ ማስረጃ</strong>"
+                    f"<img src='cid:inspection_photo' alt='Haircut Inspection Photo' style='max-width:100%;max-height:360px;border-radius:10px;border:1px solid #fda4af;box-shadow:0 4px 6px -1px rgba(0,0,0,0.07);display:inline-block;' />"
+                    f"<p style='font-size:11px;color:#881337;margin:8px 0 0;'>Photo captured during morning inspection. Please show this to your barber as reference.</p>"
+                    f"</div>"
+                )
+            elif student_photo_path:
+                inspection_photo_block = (
+                    f"<div style='background:#fff1f2;border:1px solid #fecdd3;padding:14px;margin:16px 0;border-radius:12px;text-align:center;'>"
+                    f"<strong style='color:#991b1b;font-size:12px;text-transform:uppercase;display:block;margin-bottom:8px;'>👨‍🎓 Student Photo / የተማሪው ፎቶ</strong>"
+                    f"<img src='cid:student_photo' alt='{student.full_name}' style='max-width:100%;max-height:280px;border-radius:10px;border:1px solid #fda4af;display:inline-block;' />"
+                    f"</div>"
+                )
+
             email_html = (
                 f"<div style='font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:#1e293b;max-width:620px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;background:#ffffff;'>"
                 f"<div style='border-bottom:2px solid #fee2e2;padding-bottom:14px;margin-bottom:18px;'>"
@@ -212,8 +270,10 @@ class HairNotificationService:
                 f"<h2 style='color:#b91c1c;margin:10px 0 4px;'>Haircut Inspection Notice</h2>"
                 f"<p style='color:#64748b;font-size:13px;margin:0;'>{school.name} &bull; Date: {today_str}</p>"
                 f"</div>"
+                f"{student_avatar_html}"
                 f"<p style='font-size:14px;'>Dear Parent / Guardian of <b>{student.full_name}</b> ({grade_sec_title}),</p>"
                 f"<p style='font-size:13px;color:#334155;'>During our routine grooming and discipline inspection, your child's haircut was evaluated as non-compliant with Ethiopian school dress code standards.</p>"
+                f"{inspection_photo_block}"
                 f"<div style='background:#fef2f2;border-left:4px solid #ef4444;padding:14px;margin:16px 0;border-radius:8px;'>"
                 f"<strong style='color:#991b1b;font-size:13px;'>Detected Violation:</strong><br>"
                 f"<span style='font-size:13px;color:#450a0a;'>{violations_list_text.replace(chr(10), '<br>')}</span>"
@@ -268,6 +328,17 @@ class HairNotificationService:
 
             # 3. Email Subject & HTML for ALLOWED
             email_subject = f"[{school.name}] Grooming Inspection Passed: {student.full_name}"
+
+            allowed_photo_block = ""
+            if primary_photo_path:
+                cid_name = "inspection_photo" if inspection_photo_path else "student_photo"
+                allowed_photo_block = (
+                    f"<div style='background:#f0fdf4;border:1px solid #bbf7d0;padding:14px;margin:16px 0;border-radius:12px;text-align:center;'>"
+                    f"<strong style='color:#166534;font-size:12px;text-transform:uppercase;display:block;margin-bottom:8px;'>📸 Inspected Haircut Photo / የተፈተሸው የፀጉር አቆራረጥ ፎቶ</strong>"
+                    f"<img src='cid:{cid_name}' alt='Compliant Haircut' style='max-width:100%;max-height:300px;border-radius:10px;border:1px solid #86efac;display:inline-block;' />"
+                    f"</div>"
+                )
+
             email_html = (
                 f"<div style='font-family:Segoe UI,Tahoma,Geneva,Verdana,sans-serif;line-height:1.6;color:#1e293b;max-width:620px;margin:auto;padding:24px;border:1px solid #e2e8f0;border-radius:16px;background:#ffffff;'>"
                 f"<div style='border-bottom:2px solid #dcfce7;padding-bottom:14px;margin-bottom:18px;'>"
@@ -277,6 +348,7 @@ class HairNotificationService:
                 f"</div>"
                 f"<p style='font-size:14px;'>Dear Parent / Guardian of <b>{student.full_name}</b> ({grade_sec_title}),</p>"
                 f"<p style='font-size:13px;color:#334155;'>We are pleased to inform you that your child's haircut was inspected today and fully satisfies our school grooming and discipline standards.</p>"
+                f"{allowed_photo_block}"
                 f"<div style='background:#f0fdf4;border-left:4px solid #22c55e;padding:14px;margin:16px 0;border-radius:8px;'>"
                 f"<strong style='color:#166534;font-size:13px;'>Evaluation Finding:</strong>"
                 f"<p style='font-size:12px;color:#14532d;margin:6px 0 0;line-height:1.5;'>{reason_en.replace(chr(10), '<br>')}</p>"
@@ -288,9 +360,6 @@ class HairNotificationService:
                 f"</div>"
             )
 
-        # Photo path / file
-        photo_path = hair_record.photo.path if (hair_record.photo and hasattr(hair_record.photo, 'path')) else None
-
         channels_sent_set = set()
 
         # Dispatch loop for each parent
@@ -299,19 +368,33 @@ class HairNotificationService:
             if 'TELEGRAM' in channels and r.get('telegram_chat_id'):
                 try:
                     tg_ok = False
-                    if photo_path and os.path.exists(photo_path):
-                        tg_ok = TelegramBotHandler.send_photo(
-                            chat_id=r['telegram_chat_id'],
-                            photo=photo_path,
-                            caption=tg_photo_caption
-                        )
+                    tg_photos = []
+                    if inspection_photo_path and os.path.exists(inspection_photo_path):
+                        tg_photos.append(inspection_photo_path)
+                    if student_photo_path and os.path.exists(student_photo_path) and student_photo_path != inspection_photo_path:
+                        tg_photos.append(student_photo_path)
+
+                    if tg_photos:
+                        if len(tg_photos) > 1:
+                            tg_ok = TelegramBotHandler.send_media_group(
+                                chat_id=r['telegram_chat_id'],
+                                photos=tg_photos,
+                                caption=tg_photo_caption
+                            )
+                        else:
+                            tg_ok = TelegramBotHandler.send_photo(
+                                chat_id=r['telegram_chat_id'],
+                                photo=tg_photos[0],
+                                caption=tg_photo_caption
+                            )
+
                         if tg_ok and (reason_am or reason_en):
                             # Companion educational policy message
                             TelegramBotHandler.send_message(
                                 chat_id=r['telegram_chat_id'],
                                 text=tg_detail_message
                             )
-                    if not tg_ok:
+                    else:
                         full_msg = f"{tg_photo_caption}\n\n{tg_detail_message}"
                         tg_ok = TelegramBotHandler.send_message(
                             chat_id=r['telegram_chat_id'],
@@ -351,9 +434,31 @@ class HairNotificationService:
                         to=[r['email']]
                     )
                     email_msg.attach_alternative(email_html, "text/html")
-                    if photo_path and os.path.exists(photo_path):
-                        with open(photo_path, 'rb') as f:
-                            email_msg.attach(f"hair_inspection_{student.id}.jpg", f.read(), 'image/jpeg')
+
+                    # Attach inspection photo (both inline with CID and as downloadable attachment)
+                    if inspection_photo_path and os.path.exists(inspection_photo_path):
+                        try:
+                            with open(inspection_photo_path, 'rb') as f:
+                                img_data = f.read()
+                                mime_img = MIMEImage(img_data)
+                                mime_img.add_header('Content-ID', '<inspection_photo>')
+                                mime_img.add_header('Content-Disposition', 'inline', filename=f"haircut_violation_{student.student_id or student.id}.jpg")
+                                email_msg.attach(mime_img)
+                        except Exception as e_att:
+                            logger.warning(f"[HairNotice Email Attach Inspection Photo Warning] {e_att}")
+
+                    # Attach student portrait photo (both inline with CID and as downloadable attachment)
+                    if student_photo_path and os.path.exists(student_photo_path):
+                        try:
+                            with open(student_photo_path, 'rb') as f:
+                                img_data = f.read()
+                                mime_img = MIMEImage(img_data)
+                                mime_img.add_header('Content-ID', '<student_photo>')
+                                mime_img.add_header('Content-Disposition', 'inline', filename=f"student_photo_{student.student_id or student.id}.jpg")
+                                email_msg.attach(mime_img)
+                        except Exception as e_att:
+                            logger.warning(f"[HairNotice Email Attach Student Photo Warning] {e_att}")
+
                     email_msg.send(fail_silently=True)
                     results['email_sent'] += 1
                     channels_sent_set.add('EMAIL')

@@ -1,0 +1,343 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apply for Teaching Position — Seattle Academy</title>
+    <meta name="description" content="Submit your teacher application and resume online for Seattle Academy. Join our world-class faculty in Addis Ababa.">
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        saBlue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#0b1329',
+                        },
+                        saOrange: {
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .header-shadow { box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.12); }
+        .mesh-bg {
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(249, 115, 22, 0.10) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(59, 130, 246, 0.08) 0px, transparent 50%);
+        }
+        .form-card {
+            background: #ffffff;
+            border-radius: 1.75rem;
+            box-shadow: 0 20px 45px -15px rgba(37, 99, 235, 0.12);
+            border: 1px solid rgba(226, 232, 240, 0.9);
+        }
+        .eth-stripe {
+            height: 4px;
+            background: linear-gradient(90deg, #078930 0%, #078930 33.3%, #FCDD09 33.3%, #FCDD09 66.6%, #DA121A 66.6%, #DA121A 100%);
+        }
+    </style>
+</head>
+<body class="mesh-bg text-slate-800 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col justify-between">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-slate-950 text-white text-xs py-2 px-4 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex justify-between items-center">
+            <div class="flex items-center gap-2">
+                <span class="text-slate-300 font-medium">
+                    Seattle Academy Faculty Application &bull; Academic Year 2018/2019 E.C.
+                </span>
+            </div>
+            <div class="flex items-center gap-4 text-[11px] text-slate-300">
+                <a href="{% url 'seattle_academy_careers' %}" class="hover:text-saOrange-400 transition flex items-center gap-1">
+                    <i class="fa-solid fa-arrow-left"></i> All Vacancies
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md header-shadow transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-2 xl:gap-4">
+                <a href="{% url 'seattle_academy_home' %}" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white p-1 shadow-md border border-slate-100 group-hover:scale-105 transition transform flex items-center justify-center shrink-0 overflow-hidden">
+                        <img src="{% static 'images/seattle_academy_logo.png' %}" alt="Seattle Academy" class="w-full h-full object-contain">
+                    </div>
+                    <div class="shrink-0">
+                        <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-saBlue-600 group-hover:text-saBlue-700 transition block leading-tight">Seattle Academy</span>
+                        <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase hidden 2xl:block">Faculty Application Portal</p>
+                    </div>
+                </a>
+
+                <div class="flex items-center gap-3 shrink-0">
+                    <a href="{% url 'seattle_academy_careers' %}" class="text-xs font-bold text-saBlue-600 hover:text-saBlue-700 px-4 py-2 rounded-xl bg-blue-50 transition whitespace-nowrap">
+                        <i class="fa-solid fa-briefcase me-1.5"></i> Back to Careers
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="eth-stripe"></div>
+    </header>
+
+    <!-- CONTENT CONTAINER -->
+    <main class="py-12 px-4 sm:px-6 lg:px-8 max-w-4xl mx-auto w-full">
+
+        {% if submitted %}
+        <!-- SUBMISSION CONFIRMATION STATE -->
+        <div class="form-card p-8 sm:p-12 text-center">
+            <div class="w-20 h-20 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-3xl mx-auto mb-6 shadow-inner">
+                <i class="fa-solid fa-check"></i>
+            </div>
+
+            <span class="px-3 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200 uppercase tracking-wider">
+                Application Received
+            </span>
+
+            <h1 class="font-heading font-black text-3xl sm:text-4xl text-slate-900 mt-4 mb-2">
+                Thank You, {{ application.first_name }}!
+            </h1>
+            <p class="text-slate-600 text-base max-w-lg mx-auto mb-8">
+                Your teaching application for <strong class="text-slate-900">{{ vacancy.title }}</strong> has been recorded and submitted to the Seattle Academy Recruitment Committee.
+            </p>
+
+            <!-- Reference Badge Card -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 max-w-md mx-auto text-left mb-8 space-y-3">
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500 font-semibold">Application Reference:</span>
+                    <span class="font-mono font-bold text-saBlue-700 bg-blue-100 px-2.5 py-1 rounded-md">{{ reference_id }}</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500 font-semibold">Candidate:</span>
+                    <span class="font-bold text-slate-800">{{ application.first_name }} {{ application.last_name }}</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500 font-semibold">Contact Email:</span>
+                    <span class="text-slate-800">{{ application.email }}</span>
+                </div>
+                <div class="flex justify-between items-center text-xs">
+                    <span class="text-slate-500 font-semibold">Status:</span>
+                    <span class="text-emerald-700 font-bold flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Under Academic Review
+                    </span>
+                </div>
+            </div>
+
+            <!-- Next Steps Timeline -->
+            <div class="max-w-xl mx-auto text-left mb-10 border-t border-slate-200 pt-8">
+                <h3 class="font-heading font-bold text-lg text-slate-900 mb-4 text-center">What Happens Next?</h3>
+                <div class="space-y-4 text-xs text-slate-600">
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white font-bold flex items-center justify-center shrink-0">1</span>
+                        <p><strong class="text-slate-800">Review &amp; Shortlisting:</strong> Our academic leadership reviews applicant credentials, subject mastery, and teaching background.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white font-bold flex items-center justify-center shrink-0">2</span>
+                        <p><strong class="text-slate-800">Demo Lesson &amp; Interview:</strong> Shortlisted candidates will be contacted by telephone or email for an in-person teaching demonstration at our Addis Ababa campus.</p>
+                    </div>
+                    <div class="flex items-start gap-3">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white font-bold flex items-center justify-center shrink-0">3</span>
+                        <p><strong class="text-slate-800">Formal Offer &amp; Onboarding:</strong> Successful candidates join the Seattle Academy educator family with comprehensive orientation and rubric pedagogical onboarding.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Return Buttons -->
+            <div class="flex flex-wrap items-center justify-center gap-4">
+                <a href="{% url 'seattle_academy_careers' %}" class="px-7 py-3 rounded-xl bg-saBlue-600 hover:bg-saBlue-700 text-white font-bold text-xs shadow-md transition">
+                    <i class="fa-solid fa-list-check me-1.5"></i> Back to Careers Portal
+                </a>
+                <a href="{% url 'seattle_academy_home' %}" class="px-7 py-3 rounded-xl bg-white hover:bg-slate-50 text-slate-700 font-bold text-xs border border-slate-300 shadow-sm transition">
+                    <i class="fa-solid fa-house me-1.5"></i> Seattle Academy Home
+                </a>
+            </div>
+        </div>
+
+        {% else %}
+        <!-- APPLICATION FORM -->
+        <div class="form-card p-6 sm:p-10">
+            
+            <div class="text-center max-w-xl mx-auto mb-8">
+                <div class="w-14 h-14 rounded-2xl bg-saBlue-600/10 text-saBlue-600 flex items-center justify-center text-2xl mx-auto mb-3">
+                    <i class="fa-solid fa-chalkboard-user"></i>
+                </div>
+                <h1 class="font-heading font-black text-2xl sm:text-3xl text-slate-900">Online Faculty Job Application</h1>
+                <p class="text-slate-500 text-xs sm:text-sm mt-1">Complete this form to apply for teaching positions at Seattle Academy.</p>
+            </div>
+
+            {% if messages %}
+            <div class="mb-6 space-y-2">
+                {% for message in messages %}
+                <div class="p-4 rounded-xl text-xs font-semibold flex items-center gap-2 {% if message.tags == 'error' %}bg-red-50 text-red-800 border border-red-200{% else %}bg-blue-50 text-saBlue-800 border border-blue-200{% endif %}">
+                    <i class="fa-solid fa-circle-exclamation text-base"></i>
+                    <span>{{ message }}</span>
+                </div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <form method="post" enctype="multipart/form-data" class="space-y-8">
+                {% csrf_token %}
+
+                <!-- SECTION 1: VACANCY SELECTOR -->
+                <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
+                        Target Teaching Vacancy <span class="text-red-500">*</span>
+                    </label>
+                    <select name="vacancy_id" class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 bg-white font-semibold text-sm text-slate-800 transition" required>
+                        {% for vac in open_vacancies %}
+                        <option value="{{ vac.id }}" {% if selected_vacancy and selected_vacancy.id == vac.id %}selected{% endif %}>
+                            {{ vac.title }} — {{ vac.required_qualification }}
+                        </option>
+                        {% endfor %}
+                    </select>
+                    {% if selected_vacancy %}
+                    <p class="text-[11px] text-slate-500 mt-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-circle-info text-saBlue-600"></i>
+                        Selected: <strong class="text-slate-700">{{ selected_vacancy.title }}</strong> (Min. {{ selected_vacancy.min_years_experience }}+ yrs experience required)
+                    </p>
+                    {% endif %}
+                </div>
+
+                <!-- SECTION 2: PERSONAL INFORMATION -->
+                <div>
+                    <h3 class="font-heading font-bold text-base text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white text-xs font-extrabold flex items-center justify-center">1</span>
+                        Personal &amp; Contact Details
+                    </h3>
+                    <div class="grid sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">First Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="first_name" required value="{{ form_data.first_name|default:'' }}"
+                                   placeholder="e.g. Alazar"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Last Name / Grandfather Name <span class="text-red-500">*</span></label>
+                            <input type="text" name="last_name" required value="{{ form_data.last_name|default:'' }}"
+                                   placeholder="e.g. Tadesse"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Email Address <span class="text-red-500">*</span></label>
+                            <input type="email" name="email" required value="{{ form_data.email|default:'' }}"
+                                   placeholder="e.g. educator@example.com"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Phone Number <span class="text-red-500">*</span></label>
+                            <input type="tel" name="phone" required value="{{ form_data.phone|default:'' }}"
+                                   placeholder="e.g. 0911234567 or +251 9..."
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 3: QUALIFICATIONS & EXPERIENCE -->
+                <div>
+                    <h3 class="font-heading font-bold text-base text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white text-xs font-extrabold flex items-center justify-center">2</span>
+                        Academic Credentials &amp; Teaching Experience
+                    </h3>
+                    <div class="grid sm:grid-cols-3 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Highest Qualification <span class="text-red-500">*</span></label>
+                            <select name="highest_qualification" required class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 text-sm bg-white">
+                                <option value="B.Ed. / B.Sc. Degree">Bachelor's Degree (B.Ed / B.Sc / B.A)</option>
+                                <option value="M.Sc. / M.Ed. / M.A. Degree">Master's Degree (M.Ed / M.Sc / M.A)</option>
+                                <option value="PhD / Doctorate">PhD / Doctorate</option>
+                                <option value="Diploma in Education">Diploma in Primary / ECE Education</option>
+                                <option value="Other Certification">Other Teaching Certification</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Major / Specialization <span class="text-red-500">*</span></label>
+                            <input type="text" name="specialization" required value="{{ form_data.specialization|default:'' }}"
+                                   placeholder="e.g. Mathematics, Physics, ECE"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Years of Experience <span class="text-red-500">*</span></label>
+                            <input type="number" name="years_of_experience" min="0" max="40" required value="{{ form_data.years_of_experience|default:'2' }}"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 text-sm">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SECTION 4: RESUME & STATEMENT -->
+                <div>
+                    <h3 class="font-heading font-bold text-base text-slate-900 mb-4 pb-2 border-b border-slate-200 flex items-center gap-2">
+                        <span class="w-6 h-6 rounded-full bg-saBlue-600 text-white text-xs font-extrabold flex items-center justify-center">3</span>
+                        Resume &amp; Teaching Philosophy
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Upload CV / Resume (PDF, DOCX, or Image)</label>
+                            <input type="file" name="cv_resume" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-slate-300 bg-slate-50 text-xs file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-saBlue-600 file:text-white hover:file:bg-saBlue-700 cursor-pointer">
+                            <p class="text-[10px] text-slate-400 mt-1">Accepted formats: PDF, DOC, DOCX, PNG, JPG (Max 10MB)</p>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Cover Letter / Teaching Philosophy</label>
+                            <textarea name="cover_letter" rows="4" 
+                                      placeholder="Share a brief overview of your teaching approach, classroom management philosophy, and why you wish to teach at Seattle Academy..."
+                                      class="w-full px-4 py-3 rounded-xl border border-slate-300 focus:border-saBlue-600 focus:ring-2 focus:ring-saBlue-100 text-sm">{{ form_data.cover_letter|default:'' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUBMIT ACTIONS -->
+                <div class="pt-4 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-slate-200">
+                    <a href="{% url 'seattle_academy_careers' %}" class="text-xs font-bold text-slate-500 hover:text-slate-800 transition">
+                        <i class="fa-solid fa-arrow-left me-1"></i> Cancel &amp; Back to Vacancies
+                    </a>
+                    <button type="submit" 
+                            class="w-full sm:w-auto px-9 py-3.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-extrabold text-xs shadow-lg shadow-saBlue-600/30 transition transform hover:-translate-y-0.5 active:scale-95 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-paper-plane text-saOrange-400"></i> Submit Application to Seattle Academy
+                    </button>
+                </div>
+            </form>
+        </div>
+        {% endif %}
+
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 text-slate-400 text-xs py-8 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-slate-500">
+            <p>&copy; 2026 Seattle Academy Faculty Recruitment. Addis Ababa, Ethiopia.</p>
+        </div>
+    </footer>
+
+</body>
+</html>

@@ -23,23 +23,23 @@ class Command(BaseCommand):
         is_poll = options.get('poll', False)
         interval = options.get('interval', 3)
 
-        self.stdout.write(self.style.NOTICE("🤖 Checking Telegram Bot updates..."))
+        self.stdout.write(self.style.NOTICE("[*] Checking Telegram Bot updates..."))
         token = TelegramBotHandler.get_token()
         if not token:
-            self.stdout.write(self.style.ERROR("❌ No TELEGRAM_BOT_TOKEN found in settings or .env"))
+            self.stdout.write(self.style.ERROR("[!] No TELEGRAM_BOT_TOKEN found in settings or .env"))
             return
 
         if not is_poll:
             count = TelegramBotHandler.sync_updates()
-            self.stdout.write(self.style.SUCCESS(f"✅ Processed {count} Telegram update(s)."))
+            self.stdout.write(self.style.SUCCESS(f"[OK] Processed {count} Telegram update(s)."))
             return
 
-        self.stdout.write(self.style.SUCCESS(f"🚀 Telegram Bot poller started (Interval: {interval}s). Press Ctrl+C to stop."))
+        self.stdout.write(self.style.SUCCESS(f"[STARTED] Telegram Bot poller started (Interval: {interval}s). Press Ctrl+C to stop."))
         try:
             while True:
                 count = TelegramBotHandler.sync_updates()
                 if count > 0:
-                    self.stdout.write(self.style.SUCCESS(f"📥 Processed {count} incoming update(s)."))
+                    self.stdout.write(self.style.SUCCESS(f"[RECEIVED] Processed {count} incoming update(s)."))
                 time.sleep(interval)
         except KeyboardInterrupt:
-            self.stdout.write(self.style.NOTICE("\n🛑 Telegram Bot poller stopped."))
+            self.stdout.write(self.style.NOTICE("\n[STOPPED] Telegram Bot poller stopped."))

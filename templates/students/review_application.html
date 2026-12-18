@@ -18,24 +18,164 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-y-4 gap-x-6">
             <div>
                 <span class="block text-xs font-semibold text-slate-500 mb-1">Full Name</span>
-                <span class="text-slate-800">{{ application.first_name }} {{ application.middle_name }} {{ application.last_name }}</span>
+                <span class="text-slate-800 font-bold">{{ application.first_name }} {{ application.middle_name }} {{ application.last_name }}</span>
             </div>
             <div>
-                <span class="block text-xs font-semibold text-slate-500 mb-1">Gender</span>
-                <span class="text-slate-800">{{ application.get_gender_display }}</span>
+                <span class="block text-xs font-semibold text-slate-500 mb-1">Admission Category</span>
+                <span class="text-slate-800 font-semibold">
+                    {% if application.is_existing_student %}
+                    <span class="text-indigo-700 bg-indigo-50 px-2.5 py-0.5 rounded-full text-xs font-bold">
+                        <i class="fa-solid fa-rotate mr-1"></i> Returning Student (ID: {{ application.existing_student_id|default:"On File" }})
+                    </span>
+                    {% else %}
+                    <span class="text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full text-xs font-bold">
+                        <i class="fa-solid fa-seedling mr-1"></i> New Student Admission
+                    </span>
+                    {% endif %}
+                </span>
             </div>
             <div>
-                <span class="block text-xs font-semibold text-slate-500 mb-1">Applying for Grade</span>
-                <span class="text-slate-800">Grade {{ application.grade_level }}</span>
+                <span class="block text-xs font-semibold text-slate-500 mb-1">Gender &amp; Target Grade</span>
+                <span class="text-slate-800">{{ application.get_gender_display }} &bull; Grade {{ application.grade_level }}</span>
             </div>
             <div>
                 <span class="block text-xs font-semibold text-slate-500 mb-1">Previous School</span>
                 <span class="text-slate-800">{{ application.previous_school|default:"N/A" }}</span>
             </div>
             <div>
+                <span class="block text-xs font-semibold text-slate-500 mb-1">Parent / Guardian</span>
+                <span class="text-slate-800 font-semibold">{{ application.parent_name|default:"N/A" }}</span>
+                <div class="text-xs text-slate-500 mt-0.5">
+                    <i class="fa-solid fa-phone text-slate-400 mr-1"></i>{{ application.parent_phone|default:"N/A" }}
+                    {% if application.parent_email %} &bull; <i class="fa-solid fa-envelope text-slate-400 mr-1"></i>{{ application.parent_email }}{% endif %}
+                </div>
+            </div>
+            <div>
                 <span class="block text-xs font-semibold text-slate-500 mb-1">Applied On</span>
                 <span class="text-slate-800">{{ application.created_at|date:"M d, Y H:i" }}</span>
             </div>
+        </div>
+
+        <!-- Campus Visit Appointment Pass & Staggered Scheduling Section -->
+        <div class="mt-6 pt-5 border-t border-slate-100">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="font-heading font-semibold text-slate-800 flex items-center gap-2">
+                    <i class="fa-solid fa-calendar-check text-emerald-600"></i> Campus Visit &amp; Verification Appointment
+                </h3>
+                {% if application.appointment_date %}
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800">
+                    Token: {{ application.queue_token }}
+                </span>
+                {% endif %}
+            </div>
+
+            {% if application.appointment_date %}
+            <div class="bg-gradient-to-r from-emerald-50/70 to-slate-50 rounded-2xl p-4 border border-emerald-200/80 mb-4 space-y-3">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <span class="text-slate-400 block font-semibold text-[10px] uppercase">Appointment Date</span>
+                        <strong class="text-slate-800 text-sm block mt-0.5">{{ application.appointment_date|date:"D, M d, Y" }}</strong>
+                        {% if application.appointment_date_ethiopian %}
+                        <span class="text-emerald-700 font-bold text-[11px]">({{ application.appointment_date_ethiopian }})</span>
+                        {% endif %}
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <span class="text-slate-400 block font-semibold text-[10px] uppercase">Arrival Window</span>
+                        <strong class="text-slate-800 text-sm block mt-0.5">{{ application.appointment_time_slot|default:"08:30 AM - 10:00 AM" }}</strong>
+                        <span class="text-slate-500 text-[11px]">Staggered slot</span>
+                    </div>
+                    <div class="bg-white p-3 rounded-xl border border-slate-200">
+                        <span class="text-slate-400 block font-semibold text-[10px] uppercase">Assigned Desk / Station</span>
+                        <strong class="text-slate-800 text-sm block mt-0.5">{{ application.assigned_station|default:"Admissions Desk 1" }}</strong>
+                        <span class="text-slate-500 text-[11px]">Verification Hall</span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between text-xs pt-1 flex-wrap gap-2">
+                    <span class="text-slate-500 flex items-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane text-emerald-600"></i>
+                        {% if application.appointment_notification_sent %}
+                        Notification dispatched on {{ application.appointment_notification_sent|date:"M d, H:i" }}
+                        {% else %}
+                        Notification pending dispatch
+                        {% endif %}
+                    </span>
+                    <div class="flex items-center gap-2">
+                        <form method="post" action="{% url 'students:review_application' application.id %}" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="resend_appointment_notification">
+                            <button type="submit" class="px-3 py-1.5 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl text-slate-700 font-bold text-xs transition cursor-pointer">
+                                <i class="fa-solid fa-bell mr-1 text-blue-600"></i> Re-send SMS &amp; Email Pass
+                            </button>
+                        </form>
+                        <form method="post" action="{% url 'students:review_application' application.id %}" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="auto_schedule">
+                            <button type="submit" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs transition cursor-pointer shadow-sm">
+                                <i class="fa-solid fa-arrows-rotate mr-1"></i> Auto Next Slot
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% else %}
+            <div class="bg-amber-50 rounded-2xl p-4 border border-amber-200 mb-4 flex items-center justify-between gap-3">
+                <div class="text-xs text-amber-900">
+                    <strong>No Campus Visit Scheduled:</strong> Auto-assign a staggered slot to prevent application day congestion.
+                </div>
+                <form method="post" action="{% url 'students:review_application' application.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="auto_schedule">
+                    <button type="submit" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-xs transition cursor-pointer shadow-sm flex items-center gap-1.5 whitespace-nowrap">
+                        <i class="fa-solid fa-bolt"></i> Auto-Assign Slot
+                    </button>
+                </form>
+            </div>
+            {% endif %}
+
+            <!-- Manual Scheduling Accordion / Form -->
+            <details class="text-xs group border border-slate-200 rounded-2xl p-4 bg-slate-50/50">
+                <summary class="font-bold text-slate-700 cursor-pointer flex items-center justify-between">
+                    <span><i class="fa-solid fa-clock-rotate-left mr-1 text-slate-500"></i> Manually Select Specific Appointment Date &amp; Desk</span>
+                    <span class="text-slate-400 group-open:rotate-180 transition">&darr;</span>
+                </summary>
+                <form method="post" action="{% url 'students:review_application' application.id %}" class="mt-4 pt-3 border-t border-slate-200 space-y-3">
+                    {% csrf_token %}
+                    <input type="hidden" name="action" value="schedule_appointment">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Appointment Date <span class="text-rose-500">*</span></label>
+                            <input type="date" name="appointment_date" required value="{{ application.appointment_date|date:'Y-m-d'|default:'' }}" class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Time Slot Window <span class="text-rose-500">*</span></label>
+                            <select name="appointment_time_slot" required class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs cursor-pointer">
+                                {% for slot in admission_slots %}
+                                <option value="{{ slot }}" {% if application.appointment_time_slot == slot %}selected{% endif %}>{{ slot }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Assigned Station / Desk</label>
+                            <input type="text" name="assigned_station" value="{{ application.assigned_station|default:'Admissions Hall — Desk 1' }}" placeholder="e.g. Admissions Hall — Desk 2" class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs">
+                        </div>
+                        <div>
+                            <label class="block font-bold text-slate-700 mb-1">Required Documents Checklist</label>
+                            <input type="text" name="required_documents" value="{{ application.required_documents|default:'1. Original Birth Certificate  2. Report Card  3. Kebele ID  4. 2 Photos' }}" class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs">
+                        </div>
+                    </div>
+
+                    <div class="flex justify-end pt-2">
+                        <button type="submit" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition cursor-pointer shadow-sm">
+                            Save Appointment &amp; Send Pass
+                        </button>
+                    </div>
+                </form>
+            </details>
         </div>
     </div>
 

@@ -19,16 +19,37 @@ class ParentProfile(TenantAwareModel):
         Returns a deduplicated list of linked active children with their latest grade & section.
         Used for clean sibling display in admin search dropdowns.
         """
+        if hasattr(self, '_unique_children_info_cached'):
+            return self._unique_children_info_cached
+
         children_data = []
         seen_student_ids = set()
 
-        for g in self.guardianships.select_related('student').all():
-            student = g.student
+        import datetime
+        # Check if guardianships is prefetched, otherwise use select_related
+        if hasattr(self, '_prefetched_objects_cache') and 'guardianships' in self._prefetched_objects_cache:
+            guardianships_list = self.guardianships.all()
+        else:
+            guardianships_list = self.guardianships.select_related('student').all()
+
+        for g in guardianships_list:
+            student = getattr(g, 'student', None)
             if not student or student.id in seen_student_ids:
                 continue
             seen_student_ids.add(student.id)
 
-            latest_enrollment = student.enrollments.select_related('grade', 'section').order_by('-academic_year__gregorian_start_date', '-enrollment_date').first()
+            if hasattr(student, '_prefetched_objects_cache') and 'enrollments' in student._prefetched_objects_cache:
+                enrollments = list(student.enrollments.all())
+                latest_enrollment = sorted(
+                    enrollments,
+                    key=lambda e: (
+                        getattr(e.academic_year, 'gregorian_start_date', None) or datetime.date.min,
+                        getattr(e, 'enrollment_date', None) or datetime.date.min
+                    ),
+                    reverse=True
+                )[0] if enrollments else None
+            else:
+                latest_enrollment = student.enrollments.select_related('grade', 'section').order_by('-academic_year__gregorian_start_date', '-enrollment_date').first()
             
             section_display = f"{latest_enrollment.grade.name} - Section {latest_enrollment.section.name}" if latest_enrollment and latest_enrollment.section and latest_enrollment.grade else "Enrolled"
             section_id = str(latest_enrollment.section_id) if latest_enrollment and latest_enrollment.section_id else ""
@@ -41,6 +62,7 @@ class ParentProfile(TenantAwareModel):
                 'section_id': section_id,
             })
 
+        self._unique_children_info_cached = children_data
         return children_data
 
     @classmethod

@@ -395,22 +395,50 @@ def sync_telegram_bot_api(request):
     })
 
 
-from django.views.decorators.csrf import csrf_exempt
-from django.http import HttpResponse
 import json
+import os
+import hmac
+import logging
+from django.http import HttpResponse, HttpResponseForbidden, HttpResponseBadRequest
+from django.conf import settings
+from django.views.decorators.csrf import csrf_exempt
+from django.views.decorators.http import require_POST
+
+logger = logging.getLogger(__name__)
+
 
 @csrf_exempt
+@require_POST
 def telegram_webhook(request):
     """
     Telegram webhook receiver for real-time parent onboarding and message processing.
+    Fails closed: Requires configured TELEGRAM_BOT_SECRET_TOKEN and valid
+    X-Telegram-Bot-Api-Secret-Token header on all incoming webhook requests.
+    Strictly accepts POST requests from Telegram.
     """
-    if request.method == 'POST':
-        try:
+    secret = getattr(settings, 'TELEGRAM_BOT_SECRET_TOKEN', None) or os.environ.get('TELEGRAM_BOT_SECRET_TOKEN')
+    if not secret:
+        logger.error("Telegram webhook invoked but TELEGRAM_BOT_SECRET_TOKEN is not configured.")
+        return HttpResponseForbidden('Forbidden: Telegram webhook secret token not configured.')
+
+    token = request.headers.get('X-Telegram-Bot-Api-Secret-Token', '')
+    if not token or not hmac.compare_digest(str(token), str(secret)):
+        logger.warning("Telegram webhook rejected: invalid or missing secret token header.")
+        return HttpResponseForbidden('Forbidden: Invalid Telegram secret token.')
+
+    try:
+        data = json.loads(request.body.decode('utf-8'))
+        if not isinstance(data, dict):
+            return HttpResponseBadRequest('Invalid payload: expected JSON object')
+        if 'message' in data and isinstance(data['message'], dict):
             from apps.notifications.telegram_bot import TelegramBotHandler
-            data = json.loads(request.body.decode('utf-8'))
-            if 'message' in data:
-                TelegramBotHandler.handle_incoming_message(data['message'])
-            return HttpResponse('OK')
-        except Exception as e:
-            return HttpResponse(f'Error: {e}', status=400)
-    return HttpResponse('Telegram Webhook Active')
+            TelegramBotHandler.handle_incoming_message(data['message'])
+        return HttpResponse('OK')
+    except (json.JSONDecodeError, UnicodeDecodeError) as e:
+        logger.warning("Telegram webhook received malformed body: %s", e)
+        return HttpResponseBadRequest('Invalid JSON body')
+    except Exception as e:
+        logger.error("Telegram webhook internal processing error: %s", e, exc_info=True)
+        return HttpResponseBadRequest('Bad Request')
+
+

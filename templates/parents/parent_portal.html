@@ -122,6 +122,83 @@
     </div>
 </div>
 
+<!-- Prominent Payment Due & Overdue Alert Banner -->
+{% if overdue_invoices %}
+<div class="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-rose-50 via-red-50 to-amber-50 border-2 border-rose-300 shadow-md">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-rose-600 text-white flex items-center justify-center text-xl flex-shrink-0 shadow-sm animate-pulse">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-600 text-white tracking-wider">
+                        Overdue Payment Warning
+                    </span>
+                    <span class="text-xs font-bold text-rose-800 font-mono">
+                        {{ most_urgent_invoice.days_overdue }} Day{{ most_urgent_invoice.days_overdue|pluralize }} Past Due
+                    </span>
+                </div>
+                <p class="text-xs font-medium text-slate-800">
+                    <strong>{{ selected_child.full_name }}</strong> has an outstanding invoice 
+                    <span class="font-mono font-bold text-rose-700">#{{ most_urgent_invoice.invoice_number }}</span> of 
+                    <strong class="font-mono text-rose-900 text-sm">ETB {{ most_urgent_invoice.remaining_balance|floatformat:2 }}</strong> 
+                    (Due Date: {{ most_urgent_invoice.due_date|school_date:active_school }} &bull; {{ most_urgent_invoice.due_date_ethiopian }}).
+                </p>
+                <p class="text-[11px] text-rose-700 flex items-center gap-1 font-semibold">
+                    <i class="fa-solid fa-lock text-rose-600"></i>
+                    Official report cards, mark sheets, and academic certificates are pending payment clearance.
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto flex-shrink-0">
+            <a href="{% url 'finance:parent_pay' most_urgent_invoice.id %}" 
+               class="flex-1 sm:flex-none text-center bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-credit-card"></i> Pay Now (ETB {{ most_urgent_invoice.remaining_balance|floatformat:2 }})
+            </a>
+            <a href="{% url 'finance:parent_pay' most_urgent_invoice.id %}" 
+               class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-3 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1"
+               title="Upload Bank Transfer / Deposit Slip">
+                <i class="fa-solid fa-receipt"></i> Slip
+            </a>
+        </div>
+    </div>
+</div>
+{% elif due_soon_invoices %}
+<div class="mb-6 p-4 sm:p-5 rounded-2xl bg-gradient-to-r from-amber-50 via-yellow-50 to-orange-50 border border-amber-300 shadow-xs">
+    <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div class="flex items-start gap-3.5">
+            <div class="w-11 h-11 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xl flex-shrink-0 shadow-xs">
+                <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="space-y-1">
+                <div class="flex items-center gap-2 flex-wrap">
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500 text-white tracking-wider">
+                        Payment Due Soon
+                    </span>
+                    <span class="text-xs font-bold text-amber-900 font-mono">
+                        {{ most_urgent_invoice.days_until_due }} Day{{ most_urgent_invoice.days_until_due|pluralize }} Remaining
+                    </span>
+                </div>
+                <p class="text-xs font-medium text-slate-800">
+                    Tuition fee of <strong class="font-mono text-slate-900 text-sm">ETB {{ most_urgent_invoice.remaining_balance|floatformat:2 }}</strong> 
+                    is due on <strong>{{ most_urgent_invoice.due_date|school_date:active_school }}</strong> ({{ most_urgent_invoice.due_date_ethiopian }}).
+                </p>
+                <p class="text-[11px] text-slate-500">
+                    Please settle before the due date via Telebirr or CBE to maintain uninterrupted portal access.
+                </p>
+            </div>
+        </div>
+        <div class="flex items-center gap-2 w-full sm:w-auto flex-shrink-0">
+            <a href="{% url 'finance:parent_pay' most_urgent_invoice.id %}" 
+               class="w-full sm:w-auto text-center bg-amber-600 hover:bg-amber-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
+                <i class="fa-solid fa-credit-card"></i> Pay Early
+            </a>
+        </div>
+    </div>
+</div>
+{% endif %}
+
 <!-- Key Performance Indicators -->
 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 mb-8">
     <div class="bg-white p-4 sm:p-5 rounded-2xl border border-slate-200 shadow-sm flex flex-col sm:flex-row items-start sm:items-center space-y-2 sm:space-y-0 sm:space-x-4">
@@ -504,6 +581,69 @@
 
     <!-- Right Col: Announcements & Attendance Log -->
     <div class="space-y-8">
+        <!-- Hair Grooming & Dress Code Inspection Notices -->
+        {% if hair_checks %}
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+            <div class="flex items-center justify-between mb-4">
+                <h2 class="font-bold text-slate-800 text-lg flex items-center">
+                    <i class="fa-solid fa-scissors text-indigo-600 mr-2.5"></i>Hair Grooming & Uniform Notices
+                </h2>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700">AI Scanner</span>
+            </div>
+            <div class="space-y-3.5">
+                {% for hc in hair_checks %}
+                <div class="p-3.5 rounded-xl border {% if hc.status == 'PROHIBITED' %}border-rose-200 bg-rose-50/40{% else %}border-emerald-200 bg-emerald-50/40{% endif %}">
+                    <div class="flex items-start gap-3">
+                        {% if hc.photo %}
+                            <a href="{{ hc.photo.url }}" target="_blank" class="block w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shadow-sm flex-shrink-0 hover:scale-105 transition" title="View haircut inspection photo">
+                                <img src="{{ hc.photo.url }}" class="w-full h-full object-cover" alt="Haircut photo" />
+                            </a>
+                        {% elif selected_child.photo %}
+                            <a href="{{ selected_child.photo.url }}" target="_blank" class="block w-12 h-12 rounded-xl overflow-hidden border border-slate-200 shadow-sm flex-shrink-0" title="Student photo">
+                                <img src="{{ selected_child.photo.url }}" class="w-full h-full object-cover" alt="{{ selected_child.full_name }}" />
+                            </a>
+                        {% else %}
+                            <div class="w-12 h-12 rounded-xl bg-slate-100 text-slate-400 flex items-center justify-center text-xs flex-shrink-0">
+                                <i class="fa-solid fa-camera"></i>
+                            </div>
+                        {% endif %}
+                        <div class="flex-1 min-w-0">
+                            <div class="flex items-center justify-between gap-1">
+                                {% if hc.status == 'PROHIBITED' %}
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-rose-100 text-rose-700 uppercase">Violation Notice</span>
+                                {% else %}
+                                    <span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-emerald-100 text-emerald-700 uppercase">Approved / Compliant</span>
+                                {% endif %}
+                                <span class="text-[10px] text-slate-400">{{ hc.created_at|date:"M d, Y" }}</span>
+                            </div>
+                            {% if hc.violations %}
+                                <p class="text-xs font-bold text-slate-800 mt-1 truncate">
+                                    {{ hc.violations|join:", " }}
+                                </p>
+                            {% endif %}
+                            {% if hc.deadline_date and hc.status == 'PROHIBITED' %}
+                                <p class="text-[11px] text-rose-700 font-semibold mt-0.5">
+                                    Deadline: <strong>{{ hc.deadline_date|date:"M d, Y" }}</strong>
+                                </p>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% if hc.reason_am or hc.reason %}
+                        <div class="mt-2 text-[11px] text-slate-700 bg-white/90 p-2 rounded-lg border border-slate-200/80">
+                            <strong>Policy Note:</strong> {{ hc.reason_am|default:hc.reason }}
+                        </div>
+                    {% endif %}
+                    {% if hc.recommendation and hc.status == 'PROHIBITED' %}
+                        <div class="mt-1 text-[11px] text-indigo-900 bg-indigo-50/70 p-2 rounded-lg border border-indigo-100">
+                            <strong>Barber Instructions:</strong> {{ hc.recommendation }}
+                        </div>
+                    {% endif %}
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+
         <!-- Announcements -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <h2 class="font-bold text-slate-800 text-lg mb-4 flex items-center">

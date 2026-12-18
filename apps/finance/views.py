@@ -14,6 +14,7 @@ from apps.finance.models import (
 from apps.academics.models import AcademicYear, Grade, AcademicPeriod
 from apps.students.models import StudentProfile
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
+from apps.finance.services_warnings import get_fee_warning_metrics, send_payment_due_warnings
 
 
 @login_required
@@ -74,53 +75,142 @@ def finance_dashboard(request):
                 messages.error(request, f"Error creating fee structure: {str(e)}")
             return redirect('finance:dashboard')
 
+        elif action == 'seed_standard_fees':
+            ay = getattr(request, 'academic_year', None) or AcademicYear.objects.filter(school=school, is_active=True).first()
+            if not ay:
+                ay = AcademicYear.objects.filter(school=school).order_by('-gregorian_start_date').first()
+            
+            if not ay:
+                messages.error(request, "Please create an Academic Year first before setting up fees.")
+                return redirect('finance:dashboard')
+
+            tuition_cat, _ = FeeCategory.objects.get_or_create(school=school, name="Monthly Tuition")
+            reg_cat, _ = FeeCategory.objects.get_or_create(school=school, name="Registration Fee")
+            mat_cat, _ = FeeCategory.objects.get_or_create(school=school, name="Educational Materials")
+
+            grades = Grade.objects.filter(school=school)
+            if not grades.exists():
+                messages.error(request, "No grades found for this school. Please configure grade levels first.")
+                return redirect('finance:dashboard')
+
+            import datetime
+            default_due = datetime.date.today() + datetime.timedelta(days=15)
+            created_count = 0
+            for gr in grades:
+                FeeStructure.objects.update_or_create(
+                    school=school, academic_year=ay, grade=gr, fee_category=tuition_cat,
+                    defaults={'amount': Decimal('2500.00'), 'due_date': default_due}
+                )
+                FeeStructure.objects.update_or_create(
+                    school=school, academic_year=ay, grade=gr, fee_category=reg_cat,
+                    defaults={'amount': Decimal('1000.00'), 'due_date': default_due}
+                )
+                created_count += 2
+
+            messages.success(request, f"Standard Ethiopian school fee structures initialized for {grades.count()} grade(s) in {ay.display_name} (Monthly Tuition: 2,500 ETB, Registration: 1,000 ETB).")
+            return redirect('finance:dashboard')
+
         elif action == 'generate_invoices':
             ay_id = request.POST.get('academic_year_id')
             grade_id = request.POST.get('grade_id')
+            fee_category_id = request.POST.get('fee_category_id')
+            billing_period = (request.POST.get('billing_period') or 'ANNUAL').strip().upper()
+            custom_due_date = request.POST.get('due_date')
             
             try:
                 ay = AcademicYear.objects.get(id=ay_id, school=school)
                 structures = FeeStructure.objects.filter(school=school, academic_year=ay)
                 if grade_id:
                     structures = structures.filter(grade_id=grade_id)
+                if fee_category_id:
+                    structures = structures.filter(fee_category_id=fee_category_id)
+
+                if not structures.exists():
+                    messages.error(
+                        request,
+                        f"Cannot generate invoices: No Fee Structures configured for {ay.display_name}. "
+                        f"Please click 'Seed Standard School Fees' or add a Fee Structure first."
+                    )
+                    return redirect('finance:dashboard')
 
                 enrollments = StudentEnrollment.objects.filter(school=school, academic_year=ay, status=EnrollmentStatus.ACTIVE)
                 if grade_id:
                     enrollments = enrollments.filter(grade_id=grade_id)
 
+                if not enrollments.exists():
+                    messages.error(
+                        request,
+                        f"Cannot generate invoices: No active enrolled students found for {ay.display_name}."
+                    )
+                    return redirect('finance:dashboard')
+
+                import datetime
+                period_tag = billing_period if billing_period and billing_period != 'ANNUAL' else ''
                 generated_count = 0
+                already_existed_count = 0
+                total_invoiced_batch = Decimal('0.00')
+
                 for enr in enrollments:
                     grade_structs = structures.filter(grade=enr.grade)
                     if not grade_structs.exists():
                         continue
                     
                     total = sum(s.amount for s in grade_structs)
-                    earliest_due = min(s.due_date for s in grade_structs)
-                    inv_no = f"INV-{ay.ethiopian_year}-{enr.student.student_id}"
+                    if custom_due_date:
+                        try:
+                            earliest_due = datetime.date.fromisoformat(custom_due_date)
+                        except ValueError:
+                            earliest_due = min(s.due_date for s in grade_structs)
+                    else:
+                        earliest_due = min(s.due_date for s in grade_structs)
 
-                    invoice, created = StudentInvoice.objects.get_or_create(
+                    # Build unique invoice number per period/month
+                    if period_tag:
+                        inv_no = f"INV-{ay.ethiopian_year}-{period_tag}-{enr.student.student_id}"
+                    else:
+                        inv_no = f"INV-{ay.ethiopian_year}-{enr.student.student_id}"
+
+                    # If invoice already exists with this exact invoice_number
+                    existing_inv = StudentInvoice.objects.filter(school=school, invoice_number=inv_no).first()
+                    if existing_inv:
+                        already_existed_count += 1
+                        continue
+
+                    invoice = StudentInvoice.objects.create(
                         school=school,
                         student=enr.student,
                         academic_year=ay,
                         invoice_number=inv_no,
-                        defaults={
-                            'total_amount': total,
-                            'due_date': earliest_due,
-                            'status': InvoiceStatus.UNPAID
-                        }
+                        total_amount=total,
+                        due_date=earliest_due,
+                        status=InvoiceStatus.UNPAID
                     )
-                    if created:
-                        for s in grade_structs:
-                            InvoiceItem.objects.create(invoice=invoice, fee_category=s.fee_category, amount=s.amount)
-                        FinancialTransaction.objects.create(
-                            school=school, invoice=invoice, transaction_type=TransactionType.DEBIT,
-                            amount=total, reference=f"DEBIT-{inv_no}", created_by=request.user
-                        )
-                        from apps.finance.discount_service import DiscountService
-                        DiscountService.apply_discount_to_invoice(invoice, user=request.user)
-                        generated_count += 1
 
-                messages.success(request, f"Successfully generated {generated_count} student invoice(s).")
+                    for s in grade_structs:
+                        InvoiceItem.objects.create(invoice=invoice, fee_category=s.fee_category, amount=s.amount)
+
+                    FinancialTransaction.objects.create(
+                        school=school, invoice=invoice, transaction_type=TransactionType.DEBIT,
+                        amount=total, reference=f"DEBIT-{inv_no}", created_by=request.user
+                    )
+                    
+                    from apps.finance.discount_service import DiscountService
+                    DiscountService.apply_discount_to_invoice(invoice, user=request.user)
+                    generated_count += 1
+                    total_invoiced_batch += invoice.remaining_balance
+
+                if generated_count > 0:
+                    period_name_disp = billing_period.replace('_', ' ').title() if billing_period != 'ANNUAL' else 'Annual Term'
+                    messages.success(
+                        request,
+                        f"Successfully generated {generated_count} student invoice(s) for {period_name_disp} totaling ETB {total_invoiced_batch:,.2f}. "
+                        f"{f'({already_existed_count} students already had invoices generated).' if already_existed_count else ''}"
+                    )
+                else:
+                    messages.warning(
+                        request,
+                        f"All {already_existed_count} student(s) in the selected grade already have an existing invoice for this billing period."
+                    )
             except Exception as e:
                 messages.error(request, f"Error generating invoices: {str(e)}")
             return redirect('finance:dashboard')
@@ -128,10 +218,13 @@ def finance_dashboard(request):
     recent_invoices = invoices.select_related('student', 'academic_year').order_by('-created_at')[:20]
     pending_manual_auths = ManualPaymentAuthorization.objects.filter(school=school, status=ManualPaymentStatus.PENDING).select_related('payment__invoice__student', 'submitted_by')
 
+    warning_metrics = get_fee_warning_metrics(school)
+
     return render(request, 'finance/dashboard.html', {
         'total_invoiced': total_invoiced,
         'total_paid': total_paid,
         'outstanding_balance': outstanding_balance,
+        'warning_metrics': warning_metrics,
         'fee_categories': fee_categories,
         'fee_structures': fee_structures,
         'grades': grades,
@@ -139,6 +232,26 @@ def finance_dashboard(request):
         'recent_invoices': recent_invoices,
         'pending_manual_auths': pending_manual_auths,
     })
+
+
+@login_required
+def send_payment_warnings_view(request):
+    school = getattr(request, 'school', None)
+    if not school and getattr(request.user, 'school', None):
+        school = request.user.school
+
+    if request.user.role not in [UserRole.SUPER_ADMIN, UserRole.SCHOOL_ADMIN, UserRole.ACCOUNTANT, UserRole.PRINCIPAL]:
+        messages.error(request, "Unauthorized access to dispatch payment warnings.")
+        return redirect('finance:dashboard')
+
+    if request.method == 'POST':
+        filter_type = request.POST.get('filter_type', 'OVERDUE')
+        res = send_payment_due_warnings(school, filter_type=filter_type, request=request)
+        messages.success(
+            request,
+            f"Payment warnings processed! Dispatched {res['sent_sms_count']} SMS and {res['sent_email_count']} Email alerts across {res['total_invoices']} matching student invoice(s)."
+        )
+    return redirect('finance:dashboard')
 
 
 @login_required

@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
+    <!-- Breadcrumb & Header -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-slate-200">
+        <div>
+            <div class="flex items-center gap-2 text-xs text-slate-500 mb-1">
+                <a href="{% url 'hr:payroll_list' %}" class="hover:text-indigo-600 font-semibold transition">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>Payroll Periods
+                </a>
+                <span>/</span>
+                <span class="text-slate-800 font-bold">{{ period.name }}</span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight flex items-center gap-2.5">
+                <i class="fa-solid fa-receipt text-indigo-600"></i>
+                {{ period.name }} — Staff Payroll Summary
+            </h1>
+            <p class="text-xs text-slate-500 mt-1 font-mono">
+                Date Range: {{ period.start_date }} – {{ period.end_date }} &bull; Working Days Divisor: {{ period.working_days|default:22 }} days
+                {% if period.deduct_absences %}
+                &bull; <span class="text-rose-600 font-semibold"><i class="fa-solid fa-user-xmark mr-0.5"></i>Attendance Cuts Active</span>
+                {% endif %}
+            </p>
+        </div>
+        <div class="flex items-center gap-2">
+            <form method="post" action="{% url 'hr:process_payroll' period.id %}">
+                {% csrf_token %}
+                <button type="submit" 
+                        class="bg-white hover:bg-slate-50 border border-slate-300 text-slate-700 font-bold px-4 py-2.5 rounded-xl text-xs shadow-sm transition flex items-center gap-1.5"
+                        title="Sync latest attendance records and recalculate salaries">
+                    <i class="fa-solid fa-rotate text-indigo-600"></i> Recalculate Payroll
+                </button>
+            </form>
+            <button onclick="window.print()" class="bg-slate-900 hover:bg-slate-800 text-white font-bold px-4 py-2.5 rounded-xl text-xs shadow transition flex items-center gap-1.5">
+                <i class="fa-solid fa-print"></i> Print Payroll Sheet
+            </button>
+        </div>
+    </div>
+
+    <!-- Executive Metrics Grid -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Total Staff</p>
+            <p class="text-xl font-extrabold text-slate-900 mt-1">{{ staff_count }}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5 font-medium">Teachers &amp; Staff</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[10px] uppercase font-bold text-slate-400">Gross Basic Salaries</p>
+            <p class="text-xl font-extrabold text-slate-900 mt-1 font-mono">{{ total_gross|floatformat:2 }}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">Base Total (ETB)</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-rose-200 bg-rose-50/40 shadow-xs">
+            <p class="text-[10px] uppercase font-bold text-rose-600">Attendance Cuts</p>
+            <p class="text-xl font-extrabold text-rose-700 mt-1 font-mono">-{{ total_att_deductions|floatformat:2 }}</p>
+            <p class="text-[10px] text-rose-600 mt-0.5 font-semibold">Absence &amp; Tardiness</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-xs">
+            <p class="text-[10px] uppercase font-bold text-slate-400">All Deductions</p>
+            <p class="text-xl font-extrabold text-slate-800 mt-1 font-mono">-{{ total_deductions|floatformat:2 }}</p>
+            <p class="text-[10px] text-slate-500 mt-0.5">Tax, Pension, Absences</p>
+        </div>
+        <div class="bg-white p-4 rounded-2xl border border-indigo-200 bg-indigo-50/50 shadow-xs col-span-2 lg:col-span-1">
+            <p class="text-[10px] uppercase font-bold text-indigo-700">Net Payable</p>
+            <p class="text-xl font-extrabold text-indigo-900 mt-1 font-mono">{{ total_net|floatformat:2 }}</p>
+            <p class="text-[10px] text-indigo-600 mt-0.5 font-semibold">Total Disbursed (ETB)</p>
+        </div>
+    </div>
+
+    <!-- Staff Payslips Table -->
+    <div class="bg-white rounded-2xl border border-slate-200 shadow-xs overflow-hidden">
+        <div class="px-6 py-4 bg-slate-50/80 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="text-sm font-bold text-slate-900">Staff Payslip Breakdown</h2>
+                <p class="text-[11px] text-slate-500">Itemized attendance deductions, allowances, and net payable salaries.</p>
+            </div>
+            <div class="text-xs text-slate-500">
+                Processed on: <span class="font-mono font-semibold text-slate-800">{{ period.processed_at|date:"M d, Y H:i"|default:"Recently" }}</span>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-slate-200 text-xs">
+                <thead class="bg-slate-50 uppercase font-bold text-slate-500 text-[10px] tracking-wider">
+                    <tr>
+                        <th class="px-5 py-3 text-left">Employee</th>
+                        <th class="px-5 py-3 text-right">Basic Salary</th>
+                        <th class="px-5 py-3 text-center">Period Attendance</th>
+                        <th class="px-5 py-3 text-right">Attendance Cut</th>
+                        <th class="px-5 py-3 text-right">Other Deductions</th>
+                        <th class="px-5 py-3 text-right">Allowances</th>
+                        <th class="px-5 py-3 text-right font-extrabold text-indigo-900">Net Salary</th>
+                        <th class="px-5 py-3 text-center">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 bg-white">
+                    {% for p in payslips %}
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="px-5 py-4">
+                            <div class="font-bold text-slate-900 text-sm">
+                                {{ p.staff_user.get_full_name|default:p.staff_user.username }}
+                            </div>
+                            <div class="text-[11px] text-slate-500">
+                                {{ p.staff_user.get_role_display }}
+                            </div>
+                        </td>
+                        <td class="px-5 py-4 text-right font-mono font-bold text-slate-900">
+                            {{ p.basic_salary }}
+                        </td>
+                        <td class="px-5 py-4 text-center">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-100 text-[10px] font-mono">
+                                <span class="text-emerald-700 font-bold" title="Present Days">{{ p.present_days }}P</span>
+                                <span class="text-slate-300">|</span>
+                                <span class="{% if p.absent_days > 0 %}text-rose-600 font-extrabold{% else %}text-slate-500{% endif %}" title="Unexcused Absent Days">{{ p.absent_days }}A</span>
+                                <span class="text-slate-300">|</span>
+                                <span class="{% if p.late_days > 0 %}text-amber-600 font-bold{% else %}text-slate-500{% endif %}" title="Late Arrivals">{{ p.late_days }}L</span>
+                                <span class="text-slate-300">|</span>
+                                <span class="text-blue-600" title="Excused / Medical Leaves">{{ p.excused_days }}E</span>
+                            </div>
+                        </td>
+                        <td class="px-5 py-4 text-right font-mono font-bold {% if p.attendance_deduction_total > 0 %}text-rose-600{% else %}text-slate-400{% endif %}">
+                            {% if p.attendance_deduction_total > 0 %}
+                            -{{ p.attendance_deduction_total }}
+                            {% else %}
+                            0.00
+                            {% endif %}
+                        </td>
+                        <td class="px-5 py-4 text-right font-mono text-slate-600">
+                            -{{ p.total_deductions|default:"0.00" }}
+                        </td>
+                        <td class="px-5 py-4 text-right font-mono text-emerald-600">
+                            +{{ p.total_allowances|default:"0.00" }}
+                        </td>
+                        <td class="px-5 py-4 text-right font-mono font-extrabold text-indigo-900 text-sm">
+                            {{ p.net_salary }} ETB
+                        </td>
+                        <td class="px-5 py-4 text-center">
+                            <a href="{% url 'hr:payslip_detail' p.id %}" 
+                               class="bg-slate-100 hover:bg-indigo-600 hover:text-white text-slate-700 font-bold px-3 py-1.5 rounded-lg text-xs transition inline-flex items-center gap-1">
+                                <i class="fa-solid fa-file-invoice"></i> Payslip
+                            </a>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="8" class="px-6 py-12 text-center text-slate-400 text-xs">
+                            No payslips generated for this period. Click "Recalculate Payroll" to generate payslips.
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

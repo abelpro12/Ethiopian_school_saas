@@ -1,0 +1,385 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Student Performance Monitoring (E/S/N/P) | {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6">
+    <!-- Header Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-indigo-900/40">
+        <div class="absolute -right-10 -bottom-10 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-20 top-0 w-48 h-48 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold mb-3 border border-indigo-400/30">
+                    <i class="fa-solid fa-graduation-cap"></i> Seattle Academy Pedagogical Framework
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Student Performance Monitoring</h1>
+                <p class="text-slate-300 text-sm mt-1 max-w-2xl leading-relaxed">
+                    Lesson & Bi-Weekly performance tracking across <b>Attendance</b>, <b>Punctuality</b>, <b>Class Participation</b>, <b>Homework</b>, and <b>Learning Progress</b> using the official Seattle Academy <b>E, S, N, P</b> rubric.
+                </p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3">
+                <button type="button" onclick="document.getElementById('rubricModal').classList.remove('hidden')" class="btn-secondary text-xs sm:text-sm bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-circle-info text-indigo-400 mr-2"></i> View Grading Rubric
+                </button>
+                <button type="button" onclick="document.getElementById('createSheetModal').classList.remove('hidden')" class="btn-primary text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg shadow-emerald-900/30">
+                    <i class="fa-solid fa-plus mr-2"></i> New Monitoring Sheet
+                </button>
+            </div>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-800/80">
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-4 border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-medium block">Total Sheets Recorded</span>
+                <span class="text-2xl sm:text-3xl font-black text-white mt-1 block">{{ total_sheets }}</span>
+                <span class="text-[11px] text-slate-400 mt-0.5 block"><i class="fa-solid fa-calendar-check text-indigo-400 mr-1"></i> Active Term</span>
+            </div>
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-4 border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-medium block">Evaluations Logged</span>
+                <span class="text-2xl sm:text-3xl font-black text-white mt-1 block">{{ total_evaluated }}</span>
+                <span class="text-[11px] text-emerald-400 mt-0.5 block"><i class="fa-solid fa-user-check mr-1"></i> Student-Lesson entries</span>
+            </div>
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-4 border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-medium block">High Performers (E)</span>
+                <span class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1 block">{{ excellent_count }}</span>
+                <span class="text-[11px] text-slate-400 mt-0.5 block">Exceeding standard</span>
+            </div>
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-4 border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-medium block">Needs Intervention (N/P)</span>
+                <span class="text-2xl sm:text-3xl font-black text-amber-400 mt-1 block">{{ flagged_intervention }}</span>
+                <span class="text-[11px] text-rose-300 mt-0.5 block"><i class="fa-solid fa-triangle-exclamation mr-1"></i> Targeted support flagged</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Class Section</label>
+                <select name="section_id" class="input-field text-xs sm:text-sm">
+                    <option value="">All Class Sections</option>
+                    {% for sec in sections %}
+                    <option value="{{ sec.id }}" {% if selected_section_id == sec.id %}selected{% endif %}>
+                        Grade {{ sec.grade.name }} - Section {{ sec.name }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Subject</label>
+                <select name="subject_id" class="input-field text-xs sm:text-sm">
+                    <option value="">All Subjects</option>
+                    {% for subj in subjects %}
+                    <option value="{{ subj.id }}" {% if selected_subject_id == subj.id %}selected{% endif %}>
+                        {{ subj.name }} ({{ subj.code }})
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if is_admin %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Subject Teacher</label>
+                <select name="teacher_id" class="input-field text-xs sm:text-sm">
+                    <option value="">All Teachers</option>
+                    {% for t in teachers %}
+                    <option value="{{ t.id }}" {% if selected_teacher_id == t.id %}selected{% endif %}>
+                        {{ t.get_full_name|default:t.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Observation Date</label>
+                <input type="date" name="date" value="{{ date_filter }}" class="input-field text-xs sm:text-sm">
+            </div>
+            <div class="flex items-end gap-2">
+                <button type="submit" class="btn-primary w-full text-xs sm:text-sm py-2.5">
+                    <i class="fa-solid fa-filter mr-1.5"></i> Apply Filter
+                </button>
+                <a href="{% url 'assessments:student_monitoring' %}" class="btn-secondary text-xs sm:text-sm py-2.5 px-3" title="Clear Filters">
+                    <i class="fa-solid fa-rotate-left"></i>
+                </a>
+            </div>
+        </form>
+    </div>
+
+    <!-- Sheets Table -->
+    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-4 sm:p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+                <h2 class="text-base font-bold text-slate-800">Recorded Bi-Weekly & Lesson Sheets</h2>
+                <p class="text-xs text-slate-500">Subject teachers record performance using Seattle Academy's E, S, N, P standard.</p>
+            </div>
+            <span class="text-xs font-semibold text-slate-500 bg-slate-100 px-3 py-1 rounded-full">
+                Showing {{ sheets|length }} sheet(s)
+            </span>
+        </div>
+
+        <div class="table-wrap">
+            <table class="w-full text-left text-xs sm:text-sm">
+                <thead class="bg-slate-50 text-slate-600 uppercase text-[11px] font-bold tracking-wider border-b border-slate-100">
+                    <tr>
+                        <th class="py-3 px-4">Class & Subject</th>
+                        <th class="py-3 px-4">Evaluation Date</th>
+                        <th class="py-3 px-4">Subject Teacher</th>
+                        <th class="py-3 px-4 text-center">Evaluated Students</th>
+                        <th class="py-3 px-4 text-center">Performance Breakdown</th>
+                        <th class="py-3 px-4 text-center">Interventions</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 text-slate-700">
+                    {% for sheet in sheets %}
+                    <tr class="hover:bg-slate-50/80 transition">
+                        <td class="py-3.5 px-4 font-semibold text-slate-900">
+                            <div class="flex items-center gap-3">
+                                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center font-bold text-xs shrink-0 border border-indigo-100">
+                                    {{ sheet.section.grade.name }}
+                                </div>
+                                <div>
+                                    <span class="font-bold text-slate-800 block">Grade {{ sheet.section.grade.name }} - Section {{ sheet.section.name }}</span>
+                                    <span class="text-xs text-slate-500 font-medium">{{ sheet.subject.name }} ({{ sheet.subject.code }})</span>
+                                </div>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <span class="font-medium text-slate-800 block">{{ sheet.date|date:"M d, Y" }}</span>
+                            <span class="text-[11px] text-slate-400">{{ sheet.week_label }}</span>
+                        </td>
+                        <td class="py-3.5 px-4 font-medium text-slate-700">
+                            {{ sheet.teacher.get_full_name|default:sheet.teacher.username }}
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-slate-100 text-slate-700 border border-slate-200">
+                                <i class="fa-solid fa-users mr-1.5 text-slate-400"></i> {{ sheet.total_students }}
+                            </span>
+                        </td>
+                        <td class="py-3.5 px-4">
+                            <!-- Quick mini bar breakdown -->
+                            <div class="flex items-center justify-center gap-1.5 text-[11px] font-bold">
+                                <span class="px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200" title="Excellent">E</span>
+                                <span class="px-2 py-0.5 rounded bg-blue-50 text-blue-700 border border-blue-200" title="Satisfactory">S</span>
+                                <span class="px-2 py-0.5 rounded bg-amber-50 text-amber-700 border border-amber-200" title="Need Improvement">N</span>
+                                <span class="px-2 py-0.5 rounded bg-rose-50 text-rose-700 border border-rose-200" title="Poor">P</span>
+                            </div>
+                        </td>
+                        <td class="py-3.5 px-4 text-center">
+                            {% if sheet.flagged_intervention_count > 0 %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-200">
+                                <i class="fa-solid fa-triangle-exclamation mr-1.5 text-amber-600"></i> {{ sheet.flagged_intervention_count }} Flagged
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                <i class="fa-solid fa-circle-check mr-1.5 text-emerald-500"></i> On Track
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3.5 px-4 text-right">
+                            <div class="inline-flex items-center gap-1">
+                                <a href="{% url 'assessments:monitoring_sheet_entry' sheet.id %}" class="btn-primary text-xs py-1.5 px-3 bg-indigo-600 hover:bg-indigo-700">
+                                    <i class="fa-solid fa-pen-to-square mr-1"></i> Enter / Edit
+                                </a>
+                                <a href="{% url 'assessments:print_official_monitoring_sheet' sheet.id %}" target="_blank" class="btn-secondary text-xs py-1.5 px-2.5 text-slate-600 hover:text-slate-900" title="Print Official Seattle Academy Sheet (PDF/A4)">
+                                    <i class="fa-solid fa-print"></i>
+                                </a>
+                                {% if is_admin or user == sheet.teacher %}
+                                <form method="POST" action="{% url 'assessments:delete_monitoring_sheet' sheet.id %}" onsubmit="return confirm('Are you sure you want to delete this monitoring sheet?');" class="inline">
+                                    {% csrf_token %}
+                                    <button type="submit" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-600 transition" title="Delete Sheet">
+                                        <i class="fa-solid fa-trash-can"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-slate-400">
+                            <div class="max-w-md mx-auto">
+                                <i class="fa-solid fa-clipboard-list text-4xl text-slate-300 mb-3 block"></i>
+                                <p class="text-sm font-semibold text-slate-600">No student monitoring sheets found.</p>
+                                <p class="text-xs text-slate-400 mt-1">Click <b>New Monitoring Sheet</b> above to initialize a bi-weekly evaluation for your class section.</p>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Create New Monitoring Sheet -->
+<div id="createSheetModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-100">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-4">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-file-circle-plus"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800 text-base">New Monitoring Sheet</h3>
+                    <p class="text-xs text-slate-500">Initialize Seattle Academy Student Performance Sheet</p>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('createSheetModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form method="POST" action="{% url 'assessments:create_monitoring_sheet' %}" class="space-y-4">
+            {% csrf_token %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Class Section *</label>
+                <select name="section_id" required class="input-field text-sm">
+                    <option value="" disabled selected>Select class section...</option>
+                    {% for sec in sections %}
+                    <option value="{{ sec.id }}">Grade {{ sec.grade.name }} - Section {{ sec.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Subject *</label>
+                <select name="subject_id" required class="input-field text-sm">
+                    <option value="" disabled selected>Select subject...</option>
+                    {% for subj in subjects %}
+                    <option value="{{ subj.id }}">{{ subj.name }} ({{ subj.code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if is_admin %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Subject Teacher (Optional)</label>
+                <select name="teacher_id" class="input-field text-sm">
+                    <option value="">Current User ({{ user.get_full_name|default:user.username }})</option>
+                    {% for t in teachers %}
+                    <option value="{{ t.id }}">{{ t.get_full_name|default:t.username }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Observation Date *</label>
+                    <input type="date" name="date" required value="{% now 'Y-m-d' %}" class="input-field text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-700 mb-1">Period / Cycle Label</label>
+                    <input type="text" name="week_label" value="Weeks 1-2 Bi-Weekly" placeholder="e.g. Weeks 1-2" class="input-field text-sm">
+                </div>
+            </div>
+            <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Lesson Topic / Focus (Optional)</label>
+                <input type="text" name="notes" placeholder="e.g. Quadratic equations, Essay writing, etc." class="input-field text-sm">
+            </div>
+
+            <div class="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('createSheetModal').classList.add('hidden')" class="btn-secondary text-xs sm:text-sm py-2">
+                    Cancel
+                </button>
+                <button type="submit" class="btn-primary text-xs sm:text-sm py-2 px-5 bg-indigo-600 hover:bg-indigo-700">
+                    <i class="fa-solid fa-arrow-right mr-1.5"></i> Load Student Grid
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Rubric Guidance & Criteria Explanation -->
+<div id="rubricModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-3xl w-full max-h-[85vh] overflow-y-auto p-6 sm:p-8 shadow-2xl border border-slate-100">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-6">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fa-solid fa-book-bookmark"></i>
+                </div>
+                <div>
+                    <h3 class="font-bold text-slate-800 text-lg">Seattle Academy Monitoring Rubric</h3>
+                    <p class="text-xs text-slate-500">Official definitions for Attendance, Punctuality, Participation, Homework & Progress</p>
+                </div>
+            </div>
+            <button type="button" onclick="document.getElementById('rubricModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <!-- Rating Scale Cards -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
+            <div class="p-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-lg">E</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 bg-emerald-200/60 rounded">4 Pts</span>
+                </div>
+                <span class="font-bold text-xs mt-1 block">Excellent</span>
+                <p class="text-[11px] text-emerald-800 mt-1 leading-snug">Exceeds standard; role model in engagement and tasks.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-blue-50 border border-blue-200 text-blue-900">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-lg">S</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 bg-blue-200/60 rounded">2-3 Pts</span>
+                </div>
+                <span class="font-bold text-xs mt-1 block">Satisfactory</span>
+                <p class="text-[11px] text-blue-800 mt-1 leading-snug">Meets standard learning, punctuality, and homework goals.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-lg">N</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 bg-amber-200/60 rounded">2 Pts</span>
+                </div>
+                <span class="font-bold text-xs mt-1 block">Need Improvement</span>
+                <p class="text-[11px] text-amber-800 mt-1 leading-snug">Requires attention and extra support. Flagged for intervention.</p>
+            </div>
+            <div class="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-900">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-lg">P</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 bg-rose-200/60 rounded">1 Pt</span>
+                </div>
+                <span class="font-bold text-xs mt-1 block">Poor</span>
+                <p class="text-[11px] text-rose-800 mt-1 leading-snug">Urgent academic intervention and parent notification needed.</p>
+            </div>
+        </div>
+
+        <!-- Official Criteria Table -->
+        <div class="space-y-4">
+            {% for criterion in rubric_criteria %}
+            <div class="p-4 rounded-2xl border border-slate-200 bg-slate-50/50">
+                <h4 class="font-bold text-slate-800 text-sm mb-2 flex items-center gap-2">
+                    <i class="fa-solid fa-check-circle text-indigo-500"></i> {{ criterion.name }}
+                </h4>
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-2 text-xs">
+                    <div class="p-2.5 rounded-xl bg-white border border-emerald-100">
+                        <span class="font-bold text-emerald-700 block text-[11px] mb-1">Excellent (4)</span>
+                        <p class="text-slate-600 text-[11px] leading-relaxed">{{ criterion.descriptors.4 }}</p>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white border border-blue-100">
+                        <span class="font-bold text-blue-700 block text-[11px] mb-1">Satisfactory (2-3)</span>
+                        <p class="text-slate-600 text-[11px] leading-relaxed">{{ criterion.descriptors.3 }}</p>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white border border-amber-100">
+                        <span class="font-bold text-amber-700 block text-[11px] mb-1">Needs Improvement (2)</span>
+                        <p class="text-slate-600 text-[11px] leading-relaxed">{{ criterion.descriptors.2 }}</p>
+                    </div>
+                    <div class="p-2.5 rounded-xl bg-white border border-rose-100">
+                        <span class="font-bold text-rose-700 block text-[11px] mb-1">Poor (1)</span>
+                        <p class="text-slate-600 text-[11px] leading-relaxed">{{ criterion.descriptors.1 }}</p>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="mt-6 pt-4 border-t border-slate-100 text-right">
+            <button type="button" onclick="document.getElementById('rubricModal').classList.add('hidden')" class="btn-primary text-xs sm:text-sm py-2 px-5">
+                Close Rubric Guide
+            </button>
+        </div>
+    </div>
+</div>
+{% endblock %}

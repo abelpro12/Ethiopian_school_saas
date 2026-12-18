@@ -7,6 +7,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Ethiopian School Management SaaS — Multi-Tenant Enterprise Platform">
     <meta name="calendar-preference" content="{{ calendar_preference|default:'ETHIOPIAN' }}">
+    <meta name="today-iso" content="{{ current_today_iso|default:'2026-11-01' }}">
+    <meta name="today-ey" content="{{ current_today_eth_year|default:2019 }}">
+    <meta name="today-em" content="{{ current_today_eth_month|default:2 }}">
+    <meta name="today-ed" content="{{ current_today_eth_day|default:22 }}">
+    <meta name="unread-messages-count" content="{{ unread_messages_count|default:0 }}">
     <!-- PWA Web App Manifest & Mobile Meta -->
     <link rel="manifest" href="/static/manifest.json">
     <meta name="theme-color" content="#4f46e5">
@@ -16,42 +21,18 @@
     <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
     <title>{% block title %}EthioSchool SaaS{% endblock %}</title>
 
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <!-- FontAwesome 6 -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
-    <!-- Alpine.js -->
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.13.3/dist/cdn.min.js"></script>
-    <!-- HTMX -->
-    <script src="https://unpkg.com/htmx.org@1.9.10"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    fontFamily: {
-                        sans: ['Inter', 'sans-serif'],
-                        heading: ['Outfit', 'sans-serif'],
-                    },
-                    colors: {
-                        brand: {
-                            50: '#EEF2FF', 100: '#E0E7FF', 200: '#C7D2FE',
-                            300: '#A5B4FC', 400: '#818CF8', 500: '#6366F1',
-                            600: '#4F46E5', 700: '#4338CA', 800: '#3730A3',
-                            900: '#312E81', 950: '#1e1b4b',
-                        },
-                        eth: { green: '#009B48', yellow: '#FFD100', red: '#EF2126' }
-                    }
-                }
-            }
-        }
-    </script>
+    <!-- Local Fonts -->
+    <link rel="stylesheet" href="{% static 'vendor/fonts/fonts.css' %}">
+    <!-- FontAwesome 6 (Local) -->
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
+    <!-- Compiled Production Tailwind CSS -->
+    <link rel="stylesheet" href="{% static 'css/tailwind.min.css' %}">
+    <!-- Chart.js (Local) -->
+    <script src="{% static 'vendor/chartjs/chart.umd.min.js' %}"></script>
+    <!-- Alpine.js (Local) -->
+    <script defer src="{% static 'vendor/alpine/alpine.min.js' %}"></script>
+    <!-- HTMX (Local) -->
+    <script src="{% static 'vendor/htmx/htmx.min.js' %}"></script>
 
     <style>
         *, *::before, *::after { box-sizing: border-box; }
@@ -180,6 +161,88 @@
         /* Mobile action button row */
         .mobile-action-row { display: flex; gap: 8px; flex-wrap: wrap; }
         .mobile-action-row > * { flex: 1; min-width: 120px; }
+
+        /* Ethiopian Calendar Modern Datepicker */
+        .eth-datepicker-wrapper {
+            position: relative;
+            display: block;
+            width: 100%;
+        }
+        .eth-datepicker-trigger {
+            min-height: 42px;
+            cursor: pointer;
+            user-select: none;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        .eth-datepicker-trigger:hover {
+            border-color: #818cf8;
+            background-color: #faf5ff;
+        }
+        .eth-datepicker-popover {
+            animation: ethPopoverIn 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+            box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.25), 0 10px 20px -5px rgba(15, 23, 42, 0.1);
+        }
+        @keyframes ethPopoverIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .eth-day-cell {
+            width: 34px;
+            height: 34px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 9px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+        .eth-day-cell:hover:not(.eth-day-selected):not(.eth-day-empty) {
+            background-color: #e0e7ff;
+            color: #4338ca;
+            transform: scale(1.05);
+        }
+        .eth-day-selected {
+            background: linear-gradient(135deg, #4f46e5 0%, #6366f1 100%) !important;
+            color: #ffffff !important;
+            font-weight: 800 !important;
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4) !important;
+        }
+        .eth-day-today {
+            border: 2px solid #4f46e5;
+            color: #4f46e5;
+            font-weight: 800;
+            position: relative;
+        }
+        .eth-day-today::after {
+            content: '';
+            position: absolute;
+            bottom: 2px;
+            width: 4px;
+            height: 4px;
+            border-radius: 9999px;
+            background-color: currentColor;
+        }
+        .eth-day-today.eth-day-selected {
+            border-color: rgba(255, 255, 255, 0.85) !important;
+            color: #ffffff !important;
+        }
+        .eth-day-today.eth-day-selected::after {
+            background-color: #ffffff !important;
+        }
+        .eth-day-empty {
+            cursor: default;
+        }
+        .eth-year-input::-webkit-inner-spin-button,
+        .eth-year-input::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        .eth-year-input {
+            -moz-appearance: textfield;
+            appearance: textfield;
+        }
     </style>
     {% block extra_head %}{% endblock %}
 </head>
@@ -278,14 +341,17 @@
         <a href="{% url 'id_card_generator' %}" class="nav-link" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-id-card text-purple-400"></i><span>ID Cards & QR Studio</span>
         </a>
-        <a href="{% url 'manage_news' %}" class="nav-link" onclick="closeSidebarOnMobile()">
+        <a href="{% url 'manage_news' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_news' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-newspaper text-blue-400"></i><span>Website News</span>
         </a>
-        <a href="{% url 'manage_gallery' %}" class="nav-link" onclick="closeSidebarOnMobile()">
+        <a href="{% url 'manage_gallery' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_gallery' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-images text-orange-400"></i><span>Website Gallery</span>
         </a>
-        <a href="{% url 'manage_contact_messages' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-inbox text-emerald-400"></i><span>Contact Messages</span>
+        <a href="{% url 'teachers:vacancies_list' %}" class="nav-link {% if 'recruitment' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
+            <i class="fa-solid fa-briefcase text-emerald-400"></i><span>Careers & Job Postings</span>
+        </a>
+        <a href="{% url 'manage_contact_messages' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_contact_messages' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
+            <i class="fa-solid fa-inbox text-purple-400"></i><span>Contact Messages</span>
         </a>
 
         <div class="nav-section mt-3">Academic Management</div>
@@ -306,6 +372,12 @@
         </a>
         <a href="{% url 'assessments:interventions' %}" class="nav-link {% if request.resolver_match.url_name == 'interventions' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-hand-holding-heart text-rose-400"></i><span>Academic Interventions</span>
+        </a>
+        <a href="{% url 'assessments:student_monitoring' %}" class="nav-link {% if 'monitoring' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
+            <i class="fa-solid fa-chart-line text-emerald-400"></i><span>Student Monitoring (E/S/N/P)</span>
+        </a>
+        <a href="{% url 'assessments:academic_command_center' %}" class="nav-link {% if 'command-center' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
+            <i class="fa-solid fa-gauge-high text-cyan-400"></i><span>Academic QA Command Center</span>
         </a>
         <a href="{% url 'examinations:list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-laptop-code text-cyan-400"></i><span>Online Exams & CBT</span>
@@ -373,6 +445,9 @@
         </a>
         <a href="{% url 'teachers:workload_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'workload_dashboard' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-business-time text-emerald-400"></i><span>Teacher Workloads & Capacity</span>
+        </a>
+        <a href="{% url 'teachers:supervision_rubrics' %}" class="nav-link {% if 'supervision' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
+            <i class="fa-solid fa-award text-amber-400"></i><span>Pedagogical Rubrics & QA</span>
         </a>
         <a href="{% url 'hr:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-calculator text-indigo-400"></i><span>HR & Payroll</span>
@@ -489,6 +564,12 @@
         </a>
         <a href="{% url 'assessments:interventions' %}" class="nav-link {% if request.resolver_match.url_name == 'interventions' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-hand-holding-heart text-rose-400"></i><span>Academic Interventions</span>
+        </a>
+        <a href="{% url 'assessments:student_monitoring' %}" class="nav-link {% if 'monitoring' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
+            <i class="fa-solid fa-chart-line text-emerald-400"></i><span>Student Monitoring (E/S/N/P)</span>
+        </a>
+        <a href="{% url 'teachers:supervision_rubrics' %}" class="nav-link {% if 'supervision' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
+            <i class="fa-solid fa-award text-amber-400"></i><span>Supervision Rubrics (QA)</span>
         </a>
         <a href="{% url 'examinations:list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-laptop-code text-cyan-400"></i><span>Online Exams (CBT)</span>
@@ -836,115 +917,464 @@
         });
     });
 
-    // --- ETHIOPIAN CALENDAR AUTOMATIC DATE PICKER REPLACEMENT ---
-    document.addEventListener('DOMContentLoaded', () => {
+    // --- ETHIOPIAN CALENDAR MODERN INTERACTIVE DATE PICKER ---
+    function initEthiopianDatepickers(root = document) {
         const prefMeta = document.querySelector('meta[name="calendar-preference"]');
-        const pref = prefMeta ? prefMeta.getAttribute('content') : 'GREGORIAN';
+        const pref = prefMeta ? prefMeta.getAttribute('content') : 'ETHIOPIAN';
         if (pref !== 'ETHIOPIAN') return;
 
+        const ETH_MONTHS = [
+            { en: "Meskerem", am: "መስከረም", num: 1 },
+            { en: "Tikimt", am: "ጥቅምት", num: 2 },
+            { en: "Hidar", am: "ኅዳር", num: 3 },
+            { en: "Tahsas", am: "ታኅሣሥ", num: 4 },
+            { en: "Tir", am: "ጥር", num: 5 },
+            { en: "Yekatit", am: "የካቲት", num: 6 },
+            { en: "Megabit", am: "መጋቢት", num: 7 },
+            { en: "Miazia", am: "ሚያዝያ", num: 8 },
+            { en: "Ginbot", am: "ግንቦት", num: 9 },
+            { en: "Sene", am: "ሰኔ", num: 10 },
+            { en: "Hamle", am: "ሐምሌ", num: 11 },
+            { en: "Nehase", am: "ነሐሴ", num: 12 },
+            { en: "Pagume", am: "ጳጉሜን", num: 13 }
+        ];
+
+        const ETHIOPIAN_JDN_ANCHOR = 1724221;
+
+        function gregorianToJdn(year, month, day) {
+            const a = Math.floor((14 - month) / 12);
+            const y = year + 4800 - a;
+            const m = month + 12 * a - 3;
+            return day + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
+        }
+
+        function jdnToEthiopian(jdn) {
+            const daysElapsed = jdn - ETHIOPIAN_JDN_ANCHOR;
+            const cycles = Math.floor(daysElapsed / 1461);
+            const remDays = daysElapsed % 1461;
+
+            let remYears, dayInYear;
+            if (remDays < 365) {
+                remYears = 0;
+                dayInYear = remDays;
+            } else if (remDays < 730) {
+                remYears = 1;
+                dayInYear = remDays - 365;
+            } else if (remDays < 1096) {
+                remYears = 2;
+                dayInYear = remDays - 730;
+            } else {
+                remYears = 3;
+                dayInYear = remDays - 1096;
+            }
+
+            const year = cycles * 4 + remYears + 1;
+            const month = Math.min(13, Math.floor(dayInYear / 30) + 1);
+            const day = (dayInYear % 30) + 1;
+            return { ey: year, em: month, ed: day };
+        }
+
+        function ethiopianToJdn(year, month, day) {
+            const yElapsed = year - 1;
+            const cycles = Math.floor(yElapsed / 4);
+            const remYears = yElapsed % 4;
+
+            let days = cycles * 1461;
+            if (remYears === 1) days += 365;
+            else if (remYears === 2) days += 730;
+            else if (remYears === 3) days += 1096;
+
+            days += (month - 1) * 30 + (day - 1);
+            return ETHIOPIAN_JDN_ANCHOR + days;
+        }
+
+        function jdnToGregorian(jdn) {
+            const f = jdn + 1401 + Math.floor((Math.floor((4 * jdn + 274274) / 146097) * 3) / 4) - 38;
+            const e = 4 * f + 3;
+            const g = Math.floor((e % 1461) / 4);
+            const h = 5 * g + 2;
+            const day = Math.floor((h % 153) / 5) + 1;
+            const month = ((Math.floor(h / 153) + 2) % 12) + 1;
+            const year = Math.floor(e / 1461) - 4716 + Math.floor((12 + 2 - month) / 12);
+            const iso = `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+            return { gy: year, gm: month, gd: day, iso: iso };
+        }
+
+        function gregorianToEthiopian(input) {
+            let gy, gm, gd;
+            if (typeof input === 'string') {
+                const parts = input.split('T')[0].split('-').map(Number);
+                gy = parts[0]; gm = parts[1]; gd = parts[2];
+            } else if (input instanceof Date) {
+                gy = input.getFullYear();
+                gm = input.getMonth() + 1;
+                gd = input.getDate();
+            } else {
+                return null;
+            }
+            if (isNaN(gy) || isNaN(gm) || isNaN(gd)) return null;
+            const jdn = gregorianToJdn(gy, gm, gd);
+            return jdnToEthiopian(jdn);
+        }
+
         function ethiopianToGregorian(ey, em, ed) {
-            let n = 30 * (em - 1) + ed - 1;
-            let r;
-            if (em === 13 && ed === 6) { r = 1460; } 
-            else { r = (ey % 4) * 365 + n; }
-            let c = Math.floor((ey - Math.floor(r / 365) + Math.floor(r / 1460)) / 4);
-            let ordVal = 2796 + 1461 * c + r;
-            let diffDays = ordVal - 719163;
-            let jsDate = new Date(Date.UTC(1970, 0, 1 + diffDays));
-            return jsDate.toISOString().split('T')[0];
+            const jdn = ethiopianToJdn(parseInt(ey, 10), parseInt(em, 10), parseInt(ed, 10));
+            return jdnToGregorian(jdn).iso;
         }
 
-        function gregorianToEthiopian(jsDate) {
-            let ordVal = Math.floor(jsDate.getTime() / 86400000) + 719163;
-            let r = (ordVal - 2796) % 1461;
-            let n = (r % 365) + 365 * Math.floor(r / 1460);
-            let ey = 4 * Math.floor((ordVal - 2796) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460);
-            let em = Math.floor(n / 30) + 1;
-            let ed = (n % 30) + 1;
-            return {ey, em, ed};
+        window.EthioCalendar = {
+            ETH_MONTHS,
+            gregorianToJdn,
+            jdnToEthiopian,
+            ethiopianToJdn,
+            jdnToGregorian,
+            gregorianToEthiopian,
+            ethiopianToGregorian,
+            get systemTodayEc() { return systemTodayEc; },
+            get systemTodayIso() { return systemTodayIso; }
+        };
+        window.gregorianToEthiopian = gregorianToEthiopian;
+        window.ethiopianToGregorian = ethiopianToGregorian;
+        window.ethiopianToGregorianJS = ethiopianToGregorian;
+
+        // Active school session today: 2026-11-01 G.C. -> Tikimt 22, 2019 E.C.
+        const todayIsoMeta = document.querySelector('meta[name="today-iso"]');
+        const todayEyMeta = document.querySelector('meta[name="today-ey"]');
+        const todayEmMeta = document.querySelector('meta[name="today-em"]');
+        const todayEdMeta = document.querySelector('meta[name="today-ed"]');
+
+        let systemTodayEc = { ey: 2019, em: 2, ed: 22 };
+        let systemTodayIso = "2026-11-01";
+
+        if (todayEyMeta && todayEmMeta && todayEdMeta) {
+            const ey = parseInt(todayEyMeta.getAttribute('content'), 10);
+            const em = parseInt(todayEmMeta.getAttribute('content'), 10);
+            const ed = parseInt(todayEdMeta.getAttribute('content'), 10);
+            if (!isNaN(ey) && !isNaN(em) && !isNaN(ed)) {
+                systemTodayEc = { ey, em, ed };
+            }
+        }
+        if (todayIsoMeta && todayIsoMeta.getAttribute('content')) {
+            systemTodayIso = todayIsoMeta.getAttribute('content');
         }
 
-        const dateInputs = document.querySelectorAll('input[type="date"]');
+        const dateInputs = root.querySelectorAll('input[type="date"]');
         dateInputs.forEach(input => {
-            if (input.hasAttribute('data-no-ec')) return;
-            
-            // Hide original input
+            if (input.hasAttribute('data-no-ec') || input.dataset.ecInit) return;
+            input.dataset.ecInit = "true";
+
+            // Hide original input but preserve all attributes for standard form posting
             input.style.display = 'none';
 
-            // Create container
-            const container = document.createElement('div');
-            container.className = "flex gap-2 w-full";
+            const todayEc = systemTodayEc;
+            const todayIso = systemTodayIso;
+
+            let selectedEc = null;
+            if (input.value) {
+                selectedEc = gregorianToEthiopian(input.value);
+            }
+            if (!selectedEc && input.required) {
+                selectedEc = todayEc;
+                input.value = todayIso;
+            }
+
+            let viewYear = selectedEc ? selectedEc.ey : todayEc.ey;
+            let viewMonth = selectedEc ? selectedEc.em : todayEc.em;
+
+            // Outer wrapper
+            const wrapper = document.createElement('div');
+            wrapper.className = "eth-datepicker-wrapper relative w-full";
+
+            // Trigger Button
+            const trigger = document.createElement('button');
+            trigger.type = "button";
+            trigger.className = "eth-datepicker-trigger flex items-center justify-between w-full bg-white border border-slate-200/90 hover:border-indigo-400 focus:outline-none focus:ring-2 focus:ring-indigo-500/20 rounded-xl px-3 py-2 text-xs sm:text-sm text-left shadow-2xs transition group";
             
-            // Copy relevant classes from input (excluding w-full to avoid overflow in flex)
-            const inputClasses = input.className.replace('w-full', '').trim();
+            trigger.innerHTML = `
+                <div class="flex items-center gap-2 overflow-hidden truncate">
+                    <i class="fa-regular fa-calendar-days text-indigo-500 shrink-0 text-sm"></i>
+                    <span class="eth-display-label font-bold text-slate-800"></span>
+                    <span class="text-[10px] bg-indigo-50 text-indigo-700 px-1.5 py-0.5 rounded font-bold border border-indigo-100 shrink-0">E.C.</span>
+                    <span class="eth-greg-hint text-[11px] text-slate-400 font-mono truncate hidden sm:inline"></span>
+                </div>
+                <i class="fa-solid fa-chevron-down text-slate-400 text-xs shrink-0 ml-2 transition-transform group-hover:text-indigo-600"></i>
+            `;
 
-            // Create Month Select
-            const monthSelect = document.createElement('select');
-            monthSelect.className = "flex-1 " + inputClasses;
-            monthSelect.required = input.required;
-            const months = ["Meskerem (1)", "Tikimt (2)", "Hidar (3)", "Tahsas (4)", "Tir (5)", "Yekatit (6)", "Megabit (7)", "Miazia (8)", "Ginbot (9)", "Sene (10)", "Hamle (11)", "Nehase (12)", "Pagume (13)"];
-            months.forEach((m, i) => {
-                let opt = document.createElement('option');
-                opt.value = i + 1;
-                opt.textContent = m;
-                monthSelect.appendChild(opt);
-            });
-
-            // Create Day Input
-            const dayInput = document.createElement('input');
-            dayInput.type = "number";
-            dayInput.className = "w-20 " + inputClasses;
-            dayInput.placeholder = "Day";
-            dayInput.min = "1";
-            dayInput.max = "30";
-            dayInput.required = input.required;
-
-            // Create Year Input
-            const yearInput = document.createElement('input');
-            yearInput.type = "number";
-            yearInput.className = "w-24 " + inputClasses;
-            yearInput.placeholder = "Year";
-            yearInput.min = "2000";
-            yearInput.required = input.required;
-
-            container.appendChild(monthSelect);
-            container.appendChild(dayInput);
-            container.appendChild(yearInput);
+            // Popover Dropdown Card
+            const popover = document.createElement('div');
+            popover.className = "eth-datepicker-popover absolute z-[9999] w-[300px] sm:w-[320px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3.5 hidden";
             
-            input.parentNode.insertBefore(container, input.nextSibling);
+            popover.innerHTML = `
+                <!-- Navigation Header -->
+                <div class="flex items-center justify-between gap-1 mb-2.5 pb-2 border-b border-slate-100">
+                    <button type="button" class="eth-btn-prev w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <div class="flex items-center gap-1.5 flex-1 justify-center">
+                        <select class="eth-popover-month text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-2 py-1.5 focus:ring-1 focus:ring-indigo-500 cursor-pointer">
+                            ${ETH_MONTHS.map(m => `<option value="${m.num}">${m.num}. ${m.en} (${m.am})</option>`).join('')}
+                        </select>
+                        <input type="number" class="eth-popover-year eth-year-input w-16 text-xs font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-lg px-1.5 py-1.5 text-center focus:ring-1 focus:ring-indigo-500" min="1950" max="2150">
+                    </div>
+                    <button type="button" class="eth-btn-next w-7 h-7 rounded-lg hover:bg-slate-100 text-slate-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
 
-            function updateOriginalDate() {
-                let m = parseInt(monthSelect.value);
-                let d = parseInt(dayInput.value);
-                let y = parseInt(yearInput.value);
-                if (m && d && y) {
-                    input.value = ethiopianToGregorian(y, m, d);
+                <!-- Weekdays Header -->
+                <div class="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">
+                    <span title="Sunday">እሑ</span>
+                    <span title="Monday">ሰኞ</span>
+                    <span title="Tuesday">ማክ</span>
+                    <span title="Wednesday">ረቡ</span>
+                    <span title="Thursday">ሐሙ</span>
+                    <span title="Friday">ዓር</span>
+                    <span title="Saturday">ቅዳ</span>
+                </div>
+
+                <!-- Days Grid -->
+                <div class="eth-grid-days grid grid-cols-7 gap-1 text-center mb-2.5"></div>
+
+                <!-- Footer -->
+                <div class="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+                    <div class="text-[11px] text-slate-500 font-mono truncate mr-2">
+                        G.C.: <span class="eth-greg-preview font-semibold text-slate-700"></span>
+                    </div>
+                    <div class="flex items-center gap-1 shrink-0">
+                        <button type="button" class="eth-btn-today text-[11px] font-bold text-indigo-600 hover:text-indigo-800 hover:bg-indigo-50 px-2 py-1 rounded-lg transition">
+                            Today (ዛሬ)
+                        </button>
+                    </div>
+                </div>
+            `;
+
+            wrapper.appendChild(trigger);
+            wrapper.appendChild(popover);
+            input.parentNode.insertBefore(wrapper, input.nextSibling);
+
+            const displayLabel = trigger.querySelector('.eth-display-label');
+            const gregHint = trigger.querySelector('.eth-greg-hint');
+            const chevron = trigger.querySelector('.fa-chevron-down');
+
+            const monthSelect = popover.querySelector('.eth-popover-month');
+            const yearInput = popover.querySelector('.eth-popover-year');
+            const btnPrev = popover.querySelector('.eth-btn-prev');
+            const btnNext = popover.querySelector('.eth-btn-next');
+            const daysGrid = popover.querySelector('.eth-grid-days');
+            const gregPreview = popover.querySelector('.eth-greg-preview');
+            const btnToday = popover.querySelector('.eth-btn-today');
+
+            function updateTriggerLabel() {
+                if (selectedEc) {
+                    const mObj = ETH_MONTHS[selectedEc.em - 1] || ETH_MONTHS[0];
+                    displayLabel.textContent = `${mObj.en} ${selectedEc.ed}, ${selectedEc.ey}`;
+                    if (input.value) {
+                        gregHint.textContent = `(${input.value})`;
+                    } else {
+                        gregHint.textContent = '';
+                    }
+                    displayLabel.className = "eth-display-label font-bold text-slate-800";
                 } else {
-                    input.value = "";
+                    displayLabel.textContent = "Select date (ቀን ይምረጡ)...";
+                    displayLabel.className = "eth-display-label text-slate-400 font-normal";
+                    gregHint.textContent = "";
                 }
             }
 
-            monthSelect.addEventListener('change', updateOriginalDate);
-            dayInput.addEventListener('input', updateOriginalDate);
-            yearInput.addEventListener('input', updateOriginalDate);
+            function renderCalendar() {
+                monthSelect.value = viewMonth;
+                yearInput.value = viewYear;
 
-            // Pre-fill logic if original input has a value
-            if (input.value) {
-                let jsDate = new Date(input.value + "T00:00:00Z");
-                if (!isNaN(jsDate.getTime())) {
-                    let ec = gregorianToEthiopian(jsDate);
-                    monthSelect.value = ec.em;
-                    dayInput.value = ec.ed;
-                    yearInput.value = ec.ey;
+                daysGrid.innerHTML = '';
+
+                let firstGregIso = ethiopianToGregorian(viewYear, viewMonth, 1);
+                let parts = firstGregIso.split('-');
+                let firstGregDate = new Date(Date.UTC(parseInt(parts[0], 10), parseInt(parts[1], 10) - 1, parseInt(parts[2], 10)));
+                let startDayOfWeek = firstGregDate.getUTCDay();
+
+                let maxDays = (viewMonth === 13) ? ((viewYear % 4 === 3) ? 6 : 5) : 30;
+
+                for (let i = 0; i < startDayOfWeek; i++) {
+                    const empty = document.createElement('div');
+                    empty.className = "eth-day-cell eth-day-empty";
+                    daysGrid.appendChild(empty);
                 }
-            } else {
-                // Default to current EC year/month/day
-                let now = new Date();
-                let ec = gregorianToEthiopian(now);
-                monthSelect.value = ec.em;
-                dayInput.value = ec.ed;
-                yearInput.value = ec.ey;
-                updateOriginalDate(); // update hidden input with today's date
+
+                for (let d = 1; d <= maxDays; d++) {
+                    const cell = document.createElement('button');
+                    cell.type = "button";
+                    cell.textContent = d;
+                    cell.className = "eth-day-cell text-slate-700";
+
+                    const isToday = (todayEc.ey === viewYear && todayEc.em === viewMonth && todayEc.ed === d);
+                    const isSelected = (selectedEc && selectedEc.ey === viewYear && selectedEc.em === viewMonth && selectedEc.ed === d);
+
+                    if (isToday) {
+                        cell.classList.add('eth-day-today');
+                        cell.setAttribute('title', 'Today (ዛሬ)');
+                    }
+                    if (isSelected) {
+                        cell.classList.add('eth-day-selected');
+                    }
+
+                    cell.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectedEc = { ey: viewYear, em: viewMonth, ed: d };
+                        const gregIso = ethiopianToGregorian(viewYear, viewMonth, d);
+                        input.value = gregIso;
+                        input.dispatchEvent(new Event('change', { bubbles: true }));
+                        input.dispatchEvent(new Event('input', { bubbles: true }));
+                        updateTriggerLabel();
+                        closePopover();
+                    });
+
+                    cell.addEventListener('mouseenter', () => {
+                        gregPreview.textContent = ethiopianToGregorian(viewYear, viewMonth, d);
+                    });
+
+                    daysGrid.appendChild(cell);
+                }
+
+                let previewDay = selectedEc && selectedEc.ey === viewYear && selectedEc.em === viewMonth ? selectedEc.ed : 1;
+                gregPreview.textContent = ethiopianToGregorian(viewYear, viewMonth, previewDay);
+            }
+
+            function openPopover() {
+                document.querySelectorAll('.eth-datepicker-popover:not(.hidden)').forEach(p => {
+                    if (p !== popover) p.classList.add('hidden');
+                });
+                document.querySelectorAll('.eth-datepicker-trigger .fa-chevron-down').forEach(c => {
+                    if (c !== chevron) c.style.transform = 'rotate(0deg)';
+                });
+
+                if (selectedEc) {
+                    viewYear = selectedEc.ey;
+                    viewMonth = selectedEc.em;
+                } else {
+                    viewYear = todayEc.ey;
+                    viewMonth = todayEc.em;
+                }
+
+                renderCalendar();
+                popover.classList.remove('hidden');
+                chevron.style.transform = 'rotate(180deg)';
+
+                // Smart auto-flip & boundary positioning
+                const rect = wrapper.getBoundingClientRect();
+                const popoverHeight = 340;
+                const popoverWidth = 320;
+                const spaceBelow = window.innerHeight - rect.bottom;
+                const spaceAbove = rect.top;
+
+                if (spaceBelow < popoverHeight && spaceAbove > spaceBelow) {
+                    popover.style.top = 'auto';
+                    popover.style.bottom = 'calc(100% + 6px)';
+                } else {
+                    popover.style.top = 'calc(100% + 6px)';
+                    popover.style.bottom = 'auto';
+                }
+
+                if (rect.left + popoverWidth > window.innerWidth - 16) {
+                    popover.style.left = 'auto';
+                    popover.style.right = '0';
+                } else {
+                    popover.style.left = '0';
+                    popover.style.right = 'auto';
+                }
+            }
+
+            function closePopover() {
+                popover.classList.add('hidden');
+                chevron.style.transform = 'rotate(0deg)';
+            }
+
+            trigger.addEventListener('click', (e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                if (popover.classList.contains('hidden')) {
+                    openPopover();
+                } else {
+                    closePopover();
+                }
+            });
+
+            popover.addEventListener('click', (e) => {
+                e.stopPropagation();
+            });
+
+            btnPrev.addEventListener('click', (e) => {
+                e.stopPropagation();
+                viewMonth--;
+                if (viewMonth < 1) {
+                    viewMonth = 13;
+                    viewYear--;
+                }
+                renderCalendar();
+            });
+
+            btnNext.addEventListener('click', (e) => {
+                e.stopPropagation();
+                viewMonth++;
+                if (viewMonth > 13) {
+                    viewMonth = 1;
+                    viewYear++;
+                }
+                renderCalendar();
+            });
+
+            monthSelect.addEventListener('change', (e) => {
+                viewMonth = parseInt(e.target.value, 10);
+                renderCalendar();
+            });
+
+            yearInput.addEventListener('change', (e) => {
+                const val = parseInt(e.target.value, 10);
+                if (!isNaN(val) && val >= 1900 && val <= 2150) {
+                    viewYear = val;
+                    renderCalendar();
+                }
+            });
+
+            btnToday.addEventListener('click', (e) => {
+                e.stopPropagation();
+                selectedEc = { ey: todayEc.ey, em: todayEc.em, ed: todayEc.ed };
+                viewYear = todayEc.ey;
+                viewMonth = todayEc.em;
+                const gregIso = ethiopianToGregorian(todayEc.ey, todayEc.em, todayEc.ed);
+                input.value = gregIso;
+                input.dispatchEvent(new Event('change', { bubbles: true }));
+                input.dispatchEvent(new Event('input', { bubbles: true }));
+                updateTriggerLabel();
+                closePopover();
+            });
+
+            updateTriggerLabel();
+        });
+    }
+
+    // Initialize on DOM load and provide global hook
+    document.addEventListener('DOMContentLoaded', () => {
+        initEthiopianDatepickers();
+
+        // Global dismiss on click outside
+        document.addEventListener('click', () => {
+            document.querySelectorAll('.eth-datepicker-popover:not(.hidden)').forEach(p => {
+                p.classList.add('hidden');
+            });
+            document.querySelectorAll('.eth-datepicker-trigger .fa-chevron-down').forEach(c => {
+                c.style.transform = 'rotate(0deg)';
+            });
+        });
+
+        // Global dismiss on Escape key
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.eth-datepicker-popover:not(.hidden)').forEach(p => {
+                    p.classList.add('hidden');
+                });
+                document.querySelectorAll('.eth-datepicker-trigger .fa-chevron-down').forEach(c => {
+                    c.style.transform = 'rotate(0deg)';
+                });
             }
         });
     });
@@ -1270,12 +1700,14 @@
 </div>
 {% endif %}
 
+{% if user.is_authenticated %}
 <!-- Floating Real-Time Push Notification Toast Container -->
 <div id="livePushToastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none"></div>
 
 <script>
     (function() {
-        let lastUnreadCount = {{ unread_messages_count|default:0 }};
+        const unreadMeta = document.querySelector('meta[name="unread-messages-count"]');
+        let lastUnreadCount = unreadMeta ? (parseInt(unreadMeta.content, 10) || 0) : 0;
         let isFirstPoll = true;
 
         function updateUnreadBadges(count, latestMsg) {
@@ -1361,23 +1793,63 @@
             }, 8000);
         }
 
-        // Poll every 10 seconds if user is active/logged in
-        {% if user.is_authenticated %}
-        setInterval(() => {
-            fetch('/messaging/api/unread-count/', {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
-            })
-            .then(res => res.json())
-            .then(data => {
-                if (data && typeof data.unread_count === 'number') {
-                    updateUnreadBadges(data.unread_count, data.latest_message);
+        // Controlled background polling (active tabs only, backoff on errors, overlap prevention)
+        (function() {
+            let isPolling = false;
+            let pollTimer = null;
+            let pollInterval = 15000;
+            const MIN_INTERVAL = 15000;
+            const MAX_INTERVAL = 60000;
+            let lastPollTime = Date.now();
+
+            function checkUnreadCount() {
+                if (document.hidden || isPolling) {
+                    return;
                 }
-            })
-            .catch(() => {});
-        }, 10000);
-        {% endif %}
+                isPolling = true;
+                fetch('/messaging/api/unread-count/', {
+                    headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                })
+                .then(res => {
+                    if (!res.ok) return Promise.reject(res.status);
+                    return res.json();
+                })
+                .then(data => {
+                    pollInterval = MIN_INTERVAL;
+                    lastPollTime = Date.now();
+                    if (data && typeof data.unread_count === 'number') {
+                        updateUnreadBadges(data.unread_count, data.latest_message);
+                    }
+                })
+                .catch(() => {
+                    pollInterval = Math.min(pollInterval * 1.5, MAX_INTERVAL);
+                })
+                .finally(() => {
+                    isPolling = false;
+                    scheduleNextPoll();
+                });
+            }
+
+            function scheduleNextPoll() {
+                if (pollTimer) clearTimeout(pollTimer);
+                pollTimer = setTimeout(checkUnreadCount, pollInterval);
+            }
+
+            document.addEventListener('visibilitychange', () => {
+                if (!document.hidden) {
+                    if (Date.now() - lastPollTime > MIN_INTERVAL) {
+                        checkUnreadCount();
+                    } else {
+                        scheduleNextPoll();
+                    }
+                }
+            });
+
+            scheduleNextPoll();
+        })();
     })();
 </script>
+{% endif %}
 
 {% block extra_scripts %}{% endblock %}
 </body>

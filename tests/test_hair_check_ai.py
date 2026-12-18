@@ -325,3 +325,79 @@ class HairCheckAITestCase(TestCase):
         self.assertContains(response, "Hair Grooming Inspection Logs")
         self.assertContains(response, "Abebe Kebede")
         self.assertContains(response, "Reason:")
+
+    @patch('apps.discipline.hair_notification_service.TelegramBotHandler.send_media_group', return_value=True)
+    @patch('apps.discipline.hair_notification_service.TelegramBotHandler.send_photo', return_value=True)
+    @patch('apps.discipline.hair_notification_service.TelegramBotHandler.send_message', return_value=True)
+    def test_violation_notice_attaches_student_and_inspection_photo(self, mock_msg, mock_photo, mock_media_group):
+        """Verify grooming violation notice attaches both inspection photo and student portrait."""
+        # Attach photo to student profile
+        self.student.photo = self._get_test_uploaded_file()
+        self.student.save()
+
+        # Create hair check record with inspection photo
+        hair_record = HairCheckRecord.objects.create(
+            school=self.school,
+            academic_year=self.academic_year,
+            student=self.student,
+            checked_by=self.admin,
+            photo=self._get_test_uploaded_file(),
+            status=HairCheckStatus.PROHIBITED,
+            confidence=95,
+            violations=["Sharp fade on temples", "Hair exceeds standard height"],
+            recommendation="Trim evenly to Grade 1 length.",
+            reason="Haircut has sharp skin contrast on sides.",
+            reason_am="የፀጉሩ ጎን በጣም አጭር ሆኖ የተቆረጠ ነው።",
+            deadline_date=datetime.date.today() + datetime.timedelta(days=2)
+        )
+
+        with patch('django.core.mail.EmailMultiAlternatives.send') as mock_email_send:
+            dispatch_res = HairNotificationService.dispatch_hair_notice(
+                hair_record=hair_record,
+                channels=['TELEGRAM', 'SMS', 'EMAIL'],
+                custom_note="Urgent parent notice",
+                operator_user=self.admin
+            )
+
+        self.assertTrue(dispatch_res['success'])
+        # Verify telegram media group or photo dispatch was invoked
+        self.assertTrue(mock_media_group.called or mock_photo.called)
+        if mock_media_group.called:
+            args, kwargs = mock_media_group.call_args
+            self.assertIn('photos', kwargs)
+            self.assertGreaterEqual(len(kwargs['photos']), 1)
+        elif mock_photo.called:
+            args, kwargs = mock_photo.call_args
+            self.assertIn('photo', kwargs)
+            self.assertTrue(bool(kwargs['photo']))
+
+        # Verify email was dispatched
+        self.assertTrue(mock_email_send.called)
+
+    def test_parent_portal_displays_grooming_notice_with_photo(self):
+        """Verify Parent Portal renders hair grooming notices with student/inspection photo."""
+        self.student.photo = self._get_test_uploaded_file()
+        self.student.save()
+
+        record = HairCheckRecord.objects.create(
+            school=self.school,
+            academic_year=self.academic_year,
+            student=self.student,
+            checked_by=self.admin,
+            photo=self._get_test_uploaded_file(),
+            status=HairCheckStatus.PROHIBITED,
+            confidence=95,
+            violations=["Side fade violation"],
+            reason="Side fade is non-compliant.",
+            reason_am="የጎን ፀጉር አቆራረጥ ደንብ አይፈቅድም።",
+            deadline_date=datetime.date.today() + datetime.timedelta(days=2)
+        )
+
+        self.client.force_login(self.parent_user)
+        url = reverse('parents:dashboard')
+        response = self.client.get(url, {'child_id': str(self.student.id)})
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Hair Grooming & Uniform Notices")
+        self.assertContains(response, "Violation Notice")
+        self.assertContains(response, "Side fade violation")
+

@@ -1,6 +1,72 @@
 {% extends 'base.html' %}
 
-{% block title %}Admissions Dashboard | {{ school.name }}{% endblock %}
+{% block title %}Admissions Dashboard | {{ school.name }}<!-- Modal: Notify All Waitlist Inquiries (1-Click Broadcast) -->
+<div id="notifyAllInquiriesModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-emerald-50/70">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shadow-xs">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900">Broadcast to Waitlist</h3>
+                    <p class="text-[11px] text-slate-500">Notify all waiting parents via SMS &amp; Email with 1 click</p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('notifyAllInquiriesModal').classList.add('hidden'); document.getElementById('notifyAllInquiriesModal').classList.remove('flex');"
+                    class="text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form method="post" class="p-6 space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="notify_all_inquiries">
+
+            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs text-slate-700 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-emerald-900 text-sm">Recipient Summary</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 font-extrabold text-xs">
+                        {{ inquiries_pending_count }} Parent{{ inquiries_pending_count|pluralize }}
+                    </span>
+                </div>
+                <p class="text-slate-600 text-[11px] leading-relaxed">
+                    This will simultaneously dispatch personalized SMS text messages and Emails to all <strong>{{ inquiries_pending_count }}</strong> unnotified parents on the waitlist.
+                </p>
+            </div>
+
+            <!-- Channels Active -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-signal text-emerald-600"></i> Dispatch Channels Active:
+                </div>
+                <div class="flex items-center gap-2 pt-0.5">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                        <i class="fa-solid fa-message mr-1"></i>Hahu.io / SMS Gateway
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px]">
+                        <i class="fa-solid fa-envelope mr-1"></i>Email Service
+                    </span>
+                </div>
+                <p class="text-[10px] text-slate-500 pt-1">
+                    Each notification includes the student's name, target grade level, admissions office phone, and a direct 1-click link to the online admission application form.
+                </p>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('notifyAllInquiriesModal').classList.add('hidden'); document.getElementById('notifyAllInquiriesModal').classList.remove('flex');"
+                        class="px-4 py-2.5 text-slate-600 hover:bg-slate-100 font-bold rounded-xl text-xs transition">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i> Broadcast to All {{ inquiries_pending_count }} Parents Now
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}
 
 {% block content %}
 <div class="space-y-6 pb-8">
@@ -29,6 +95,80 @@
         </div>
     </div>
 
+    <!-- ADMISSION GATE STATUS & LOCK CONTROL WIDGET -->
+    <div class="p-5 sm:p-6 rounded-3xl bg-white border border-slate-200 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5 relative overflow-hidden">
+        <div class="flex items-start sm:items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl flex items-center justify-center text-2xl flex-shrink-0 shadow-sm {% if is_admission_open %}bg-emerald-100 text-emerald-600{% else %}bg-rose-100 text-rose-600{% endif %}">
+                {% if is_admission_open %}
+                <i class="fa-solid fa-door-open"></i>
+                {% else %}
+                <i class="fa-solid fa-lock"></i>
+                {% endif %}
+            </div>
+            <div>
+                <div class="flex items-center gap-2.5 flex-wrap">
+                    <h3 class="font-extrabold text-slate-900 text-lg">
+                        Admission Gate: 
+                        {% if is_admission_open %}
+                        <span class="text-emerald-600">OPEN (Accepting Applications)</span>
+                        {% else %}
+                        <span class="text-rose-600">LOCKED (Closed to Public)</span>
+                        {% endif %}
+                    </h3>
+                    <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider {% if is_admission_open %}bg-emerald-100 text-emerald-800 animate-pulse{% else %}bg-rose-100 text-rose-800{% endif %}">
+                        {% if is_admission_open %}● Live &amp; Accepting{% else %}🔒 Locked / Inquiries Only{% endif %}
+                    </span>
+                </div>
+                <p class="text-xs text-slate-500 mt-1">
+                    {% if is_admission_open %}
+                        Prospective parents can apply online.
+                        {% if admission_setting.closing_date %}
+                            Application deadline: <strong class="text-slate-800 font-mono">{{ admission_setting.closing_date|date:"M d, Y" }}</strong>
+                            {% if admission_setting.closing_date_ethiopian %}
+                            ({{ admission_setting.closing_date_ethiopian }})
+                            {% endif %}.
+                        {% else %}
+                            No automatic closing date set.
+                        {% endif %}
+                    {% else %}
+                        Public applications are blocked.
+                        {% if admission_setting.opening_date %}
+                            Scheduled to open on: <strong class="text-rose-600 font-mono">{{ admission_setting.opening_date|date:"M d, Y" }}</strong>
+                            {% if admission_setting.opening_date_ethiopian %}
+                            ({{ admission_setting.opening_date_ethiopian }})
+                            {% endif %}.
+                        {% else %}
+                            Locked indefinitely until reopened manually.
+                        {% endif %}
+                        Waitlist inquiries received: <strong class="text-brand-600 font-mono font-bold">{{ inquiries_pending_count|default:"0" }}</strong>
+                    {% endif %}
+                </p>
+            </div>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-shrink-0 flex-wrap">
+            <form method="post" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="toggle_gate">
+                {% if is_admission_open %}
+                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200 transition shadow-xs">
+                    <i class="fa-solid fa-lock"></i> Lock Admissions Now
+                </button>
+                {% else %}
+                <button type="submit" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/25 transition">
+                    <i class="fa-solid fa-lock-open"></i> Unlock &amp; Open Admissions
+                </button>
+                {% endif %}
+            </form>
+
+            <button onclick="document.getElementById('admissionGateModal').classList.remove('hidden'); document.getElementById('admissionGateModal').classList.add('flex');"
+                    class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs border border-slate-200 transition">
+                <i class="fa-solid fa-sliders"></i> Gate Settings &amp; Schedule
+            </button>
+        </div>
+    </div>
+
+
     <!-- Stats Row -->
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
         {% for status, label, color in admission_stats|default:'' %}
@@ -55,7 +195,14 @@
             <div class="p-4">
                 <div class="flex items-start justify-between gap-2 mb-2">
                     <div>
-                        <p class="font-bold text-slate-800 text-sm">{{ app.first_name }} {{ app.last_name }}</p>
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            <p class="font-bold text-slate-800 text-sm">{{ app.first_name }} {{ app.last_name }}</p>
+                            {% if app.is_existing_student %}
+                            <span class="text-[9px] bg-indigo-50 text-indigo-700 font-bold px-1.5 py-0.5 rounded">Returning</span>
+                            {% else %}
+                            <span class="text-[9px] bg-emerald-50 text-emerald-700 font-bold px-1.5 py-0.5 rounded">New</span>
+                            {% endif %}
+                        </div>
                         <p class="text-[11px] font-mono text-slate-400">{{ app.application_number }}</p>
                     </div>
                     {% if app.status == 'PENDING' %}
@@ -68,11 +215,23 @@
                     <span class="badge badge-blue flex-shrink-0">Registered</span>
                     {% endif %}
                 </div>
-                <div class="flex items-center gap-4 text-xs text-slate-500 mb-3">
+                <div class="flex items-center gap-3 text-xs text-slate-500 mb-2 flex-wrap">
                     <span><i class="fa-solid fa-user mr-1"></i>{{ app.get_gender_display }}</span>
                     <span><i class="fa-solid fa-graduation-cap mr-1"></i>Grade {{ app.grade_level }}</span>
                     <span><i class="fa-regular fa-calendar mr-1"></i>{{ app.created_at|date:"M d, Y" }}</span>
                 </div>
+
+                <!-- Mobile Appointment Badge -->
+                {% if app.appointment_date %}
+                <div class="mb-3 p-2 bg-emerald-50 rounded-xl border border-emerald-100 text-xs flex items-center justify-between">
+                    <div>
+                        <span class="font-mono font-bold text-emerald-800"><i class="fa-solid fa-ticket mr-1"></i>{{ app.queue_token }}</span>
+                        <span class="text-[11px] text-emerald-700 block">{{ app.appointment_date|date:"M d" }} &bull; {{ app.appointment_time_slot|truncatechars:18 }}</span>
+                    </div>
+                    <span class="text-[10px] text-slate-500">{{ app.assigned_station|default:"Desk 1" }}</span>
+                </div>
+                {% endif %}
+
                 <a href="{% url 'students:review_application' app.id %}"
                    class="w-full flex items-center justify-center gap-2 bg-brand-600 hover:bg-brand-700 text-white font-bold text-xs px-4 py-2.5 rounded-xl transition">
                     <i class="fa-solid fa-eye"></i> Review Application
@@ -93,9 +252,9 @@
                     <tr>
                         <th class="py-3 px-4 rounded-l-lg">App Number</th>
                         <th class="py-3 px-4">Applicant Name</th>
-                        <th class="py-3 px-4">Gender</th>
+                        <th class="py-3 px-4">Category</th>
                         <th class="py-3 px-4">Grade</th>
-                        <th class="py-3 px-4">Date Applied</th>
+                        <th class="py-3 px-4">Arrival Appointment / Token</th>
                         <th class="py-3 px-4">Status</th>
                         <th class="py-3 px-4 rounded-r-lg">Actions</th>
                     </tr>
@@ -104,10 +263,36 @@
                     {% for app in applications %}
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3 px-4 font-mono text-slate-600 text-xs">{{ app.application_number }}</td>
-                        <td class="py-3 px-4 font-semibold text-slate-800">{{ app.first_name }} {{ app.last_name }}</td>
-                        <td class="py-3 px-4 text-slate-600">{{ app.get_gender_display }}</td>
+                        <td class="py-3 px-4 font-semibold text-slate-800">
+                            {{ app.first_name }} {{ app.last_name }}
+                            <span class="block text-[10px] text-slate-400 font-normal">Applied {{ app.created_at|date:"M d, Y" }}</span>
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if app.is_existing_student %}
+                            <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                                <i class="fa-solid fa-rotate text-[10px]"></i> Returning
+                            </span>
+                            {% else %}
+                            <span class="text-xs font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full inline-flex items-center gap-1">
+                                <i class="fa-solid fa-seedling text-[10px]"></i> New
+                            </span>
+                            {% endif %}
+                        </td>
                         <td class="py-3 px-4 text-slate-600">Grade {{ app.grade_level }}</td>
-                        <td class="py-3 px-4 text-slate-500">{{ app.created_at|date:"M d, Y" }}</td>
+                        <td class="py-3 px-4">
+                            {% if app.appointment_date %}
+                            <div class="flex flex-col">
+                                <span class="font-bold text-xs font-mono text-emerald-800 flex items-center gap-1">
+                                    <i class="fa-solid fa-ticket text-emerald-600 text-[10px]"></i> {{ app.queue_token }}
+                                </span>
+                                <span class="text-[11px] text-slate-500">
+                                    {{ app.appointment_date|date:"M d, Y" }} ({{ app.appointment_time_slot|truncatechars:18 }})
+                                </span>
+                            </div>
+                            {% else %}
+                            <span class="text-amber-700 bg-amber-50 px-2 py-0.5 rounded-full text-[10px] font-bold">Unscheduled</span>
+                            {% endif %}
+                        </td>
                         <td class="py-3 px-4">
                             {% if app.status == 'PENDING' %}
                             <span class="badge badge-yellow">Pending Review</span>
@@ -137,6 +322,328 @@
                 </tbody>
             </table>
         </div>
+    </div>
+    <!-- WAITLIST & INQUIRIES RECEIVED WHILE ADMISSIONS LOCKED -->
+    <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
+        <div class="px-4 sm:px-6 py-4 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50/50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-brand-100 text-brand-700 flex items-center justify-center text-sm font-bold">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                    <h2 class="font-heading font-bold text-slate-800 text-sm sm:text-base flex items-center gap-2">
+                        Admission Inquiries &amp; Waitlist
+                        <span class="text-xs bg-brand-100 text-brand-800 px-2 py-0.5 rounded-full font-mono font-bold">{{ inquiries|length }}</span>
+                    </h2>
+                    <p class="text-[11px] text-slate-500">Prospective parents requesting notification when admissions open</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+                {% if inquiries_pending_count > 0 %}
+                <button onclick="document.getElementById('notifyAllInquiriesModal').classList.remove('hidden'); document.getElementById('notifyAllInquiriesModal').classList.add('flex');"
+                        class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-xs shadow-md shadow-emerald-600/25 transition hover:scale-105 active:scale-95">
+                    <i class="fa-solid fa-paper-plane"></i> Notify All Pending ({{ inquiries_pending_count }}) &bull; 1-Click
+                </button>
+                {% endif %}
+                <span class="px-3 py-1.5 rounded-full text-xs font-bold {% if inquiries_pending_count > 0 %}bg-amber-100 text-amber-800{% else %}bg-slate-100 text-slate-600{% endif %}">
+                    {{ inquiries_pending_count }} Pending Notification{{ inquiries_pending_count|pluralize }}
+                </span>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs whitespace-nowrap">
+                <thead class="bg-slate-100/60 text-slate-500 font-bold uppercase tracking-wider border-b border-slate-200">
+                    <tr>
+                        <th class="py-3 px-4">Parent / Guardian</th>
+                        <th class="py-3 px-4">Phone Number</th>
+                        <th class="py-3 px-4">Student &amp; Target Grade</th>
+                        <th class="py-3 px-4">Inquiry Notes</th>
+                        <th class="py-3 px-4">Submitted Date</th>
+                        <th class="py-3 px-4">Status</th>
+                        <th class="py-3 px-4 text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for inq in inquiries %}
+                    <tr class="hover:bg-slate-50/50 transition">
+                        <td class="py-3 px-4 font-bold text-slate-900">
+                            {{ inq.parent_name }}
+                            {% if inq.email %}<span class="block text-[10px] text-slate-400 font-normal">{{ inq.email }}</span>{% endif %}
+                        </td>
+                        <td class="py-3 px-4 font-mono font-bold text-slate-800">
+                            <a href="tel:{{ inq.phone_number }}" class="hover:text-brand-600 inline-flex items-center gap-1">
+                                <i class="fa-solid fa-phone text-[10px] text-emerald-500"></i> {{ inq.phone_number }}
+                            </a>
+                        </td>
+                        <td class="py-3 px-4">
+                            <span class="font-bold text-slate-800">Grade {{ inq.grade_level }}</span>
+                            {% if inq.student_name %}<span class="block text-[10px] text-slate-500">Student: {{ inq.student_name }}</span>{% endif %}
+                        </td>
+                        <td class="py-3 px-4 max-w-xs truncate text-slate-600" title="{{ inq.message }}">
+                            {{ inq.message|default:"Requested notification when admissions open" }}
+                        </td>
+                        <td class="py-3 px-4 text-slate-500 font-mono">{{ inq.created_at|date:"M d, Y H:i" }}</td>
+                        <td class="py-3 px-4">
+                            {% if inq.is_notified %}
+                            <div class="space-y-0.5">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 inline-flex items-center gap-1">
+                                    <i class="fa-solid fa-check text-[9px]"></i>Notified
+                                </span>
+                                <span class="block text-[9px] text-slate-400 font-mono">
+                                    {{ inq.notification_channel|default:"SMS" }} &bull; {{ inq.notified_at|date:"M d, H:i"|default:"Sent" }}
+                                </span>
+                            </div>
+                            {% else %}
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800">
+                                Pending Notification
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <div class="flex items-center justify-end gap-1.5">
+                                {% if not inq.is_notified %}
+                                <form method="post" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="notify_inquiry">
+                                    <input type="hidden" name="inquiry_id" value="{{ inq.id }}">
+                                    <button type="submit" 
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold text-[11px] shadow-xs transition"
+                                            title="Send personalized SMS and Email with application link">
+                                        <i class="fa-solid fa-paper-plane text-[10px]"></i> Send SMS &amp; Email
+                                    </button>
+                                </form>
+                                <form method="post" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="mark_inquiry_notified">
+                                    <input type="hidden" name="inquiry_id" value="{{ inq.id }}">
+                                    <button type="submit" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[10px] transition" title="Mark as notified without sending SMS/Email">
+                                        Mark Done
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form method="post" class="inline">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="action" value="notify_inquiry">
+                                    <input type="hidden" name="inquiry_id" value="{{ inq.id }}">
+                                    <button type="submit" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[10px] transition" title="Resend SMS and Email notification">
+                                        <i class="fa-solid fa-rotate-right text-[9px] mr-1"></i>Resend
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-slate-400">
+                            <i class="fa-solid fa-inbox text-3xl mb-2 block opacity-25"></i>
+                            <p class="text-xs">No waitlist inquiries yet. When admissions are locked, prospective parents can leave their contact details here.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Modal: Configure Admission Gate & Schedule -->
+<div id="admissionGateModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-xl overflow-hidden border border-slate-200">
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-sm shadow-xs">
+                    <i class="fa-solid fa-sliders"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900">Admission Gate &amp; Lock Settings</h3>
+                    <p class="text-[11px] text-slate-500">Configure online admission lock, scheduled opening, and deadlines</p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('admissionGateModal').classList.add('hidden'); document.getElementById('admissionGateModal').classList.remove('flex');"
+                    class="text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form method="post" class="p-6 space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="update_settings">
+
+            <!-- Lock / Unlock Master Switch -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-between">
+                <div>
+                    <label for="is_open_toggle" class="font-extrabold text-sm text-slate-800 block cursor-pointer">
+                        Admissions Open / Active
+                    </label>
+                    <p class="text-xs text-slate-500">
+                        When unchecked, the admission portal is locked and no applications will be accepted.
+                    </p>
+                </div>
+                <label class="relative inline-flex items-center cursor-pointer">
+                    <input type="checkbox" id="is_open_toggle" name="is_open" value="true" {% if admission_setting.is_open %}checked{% endif %} class="sr-only peer">
+                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                </label>
+            </div>
+
+            <!-- Schedule Dates -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Scheduled Opening Date
+                    </label>
+                    <input type="date" name="opening_date" value="{{ admission_setting.opening_date|date:'Y-m-d'|default:'' }}"
+                           class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                    <p class="text-[11px] text-slate-500 mt-1">Leave empty to keep open immediately when unlocked.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Closing Deadline
+                    </label>
+                    <input type="date" name="closing_date" value="{{ admission_setting.closing_date|date:'Y-m-d'|default:'' }}"
+                           class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                    <p class="text-[11px] text-slate-500 mt-1">Automatic lock after this date.</p>
+                </div>
+            </div>
+
+            <!-- Target Academic Year -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Target Academic Year
+                </label>
+                <select name="target_academic_year_id" class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                    <option value="">Default Active Academic Year</option>
+                    {% for ay in academic_years %}
+                    <option value="{{ ay.id }}" {% if admission_setting.target_academic_year_id == ay.id or not admission_setting.target_academic_year and ay.is_active %}selected{% endif %}>
+                        {{ ay.display_name }} {% if ay.is_active %}(Current Active Year){% endif %}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <!-- Public Announcements when Locked -->
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Locked Screen Headline
+                </label>
+                <input type="text" name="locked_title" value="{{ admission_setting.locked_title }}"
+                       placeholder="e.g. Seattle Academy Admissions Currently Closed"
+                       class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                    Announcement Message to Prospective Parents
+                </label>
+                <textarea name="locked_message" rows="3"
+                          class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm"
+                          placeholder="Explain when admissions will open, available grades, or instructions...">{{ admission_setting.locked_message }}</textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Admissions Office Phone
+                    </label>
+                    <input type="text" name="contact_phone" value="{{ admission_setting.contact_phone }}"
+                           placeholder="e.g. +251 911 234 567"
+                           class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
+                        Admissions Office Email
+                    </label>
+                    <input type="email" name="contact_email" value="{{ admission_setting.contact_email }}"
+                           placeholder="e.g. admissions@seattleacademy.edu.et"
+                           class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+                <input type="checkbox" id="inq_toggle" name="allow_inquiries_when_locked" value="true" {% if admission_setting.allow_inquiries_when_locked %}checked{% endif %}
+                       class="rounded border-slate-300 text-brand-600 focus:ring-brand-500">
+                <label for="inq_toggle" class="text-xs font-semibold text-slate-700 cursor-pointer">
+                    Enable Waitlist Inquiry Form when admissions are locked (collects parent contacts to notify when opened)
+                </label>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('admissionGateModal').classList.add('hidden'); document.getElementById('admissionGateModal').classList.remove('flex');"
+                        class="px-4 py-2 text-slate-600 hover:bg-slate-100 font-bold rounded-xl text-xs transition">
+                    Cancel
+                </button>
+                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-save"></i> Save Gate Settings
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+<!-- Modal: Notify All Waitlist Inquiries (1-Click Broadcast) -->
+<div id="notifyAllInquiriesModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-emerald-50/70">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shadow-xs">
+                    <i class="fa-solid fa-paper-plane"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900">Broadcast to Waitlist</h3>
+                    <p class="text-[11px] text-slate-500">Notify all waiting parents via SMS &amp; Email with 1 click</p>
+                </div>
+            </div>
+            <button onclick="document.getElementById('notifyAllInquiriesModal').classList.add('hidden'); document.getElementById('notifyAllInquiriesModal').classList.remove('flex');"
+                    class="text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+
+        <form method="post" class="p-6 space-y-4">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="notify_all_inquiries">
+
+            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs text-slate-700 space-y-2">
+                <div class="flex items-center justify-between">
+                    <span class="font-extrabold text-emerald-900 text-sm">Recipient Summary</span>
+                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 font-extrabold text-xs">
+                        {{ inquiries_pending_count }} Parent{{ inquiries_pending_count|pluralize }}
+                    </span>
+                </div>
+                <p class="text-slate-600 text-[11px] leading-relaxed">
+                    This will simultaneously dispatch personalized SMS text messages and Emails to all <strong>{{ inquiries_pending_count }}</strong> unnotified parents on the waitlist.
+                </p>
+            </div>
+
+            <!-- Channels Active -->
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-signal text-emerald-600"></i> Dispatch Channels Active:
+                </div>
+                <div class="flex items-center gap-2 pt-0.5">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                        <i class="fa-solid fa-message mr-1"></i>Hahu.io / SMS Gateway
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px]">
+                        <i class="fa-solid fa-envelope mr-1"></i>Email Service
+                    </span>
+                </div>
+                <p class="text-[10px] text-slate-500 pt-1">
+                    Each notification includes the student's name, target grade level, admissions office phone, and a direct 1-click link to the online admission application form.
+                </p>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
+                <button type="button" onclick="document.getElementById('notifyAllInquiriesModal').classList.add('hidden'); document.getElementById('notifyAllInquiriesModal').classList.remove('flex');"
+                        class="px-4 py-2.5 text-slate-600 hover:bg-slate-100 font-bold rounded-xl text-xs transition">
+                    Cancel
+                </button>
+                <button type="submit"
+                        class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane"></i> Broadcast to All {{ inquiries_pending_count }} Parents Now
+                </button>
+            </div>
+        </form>
     </div>
 </div>
 {% endblock %}

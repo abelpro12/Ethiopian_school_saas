@@ -118,7 +118,8 @@
         <!-- Selected Student Badge Card -->
         <div id="selectedStudentCard" class="hidden p-3.5 bg-indigo-50/70 border border-indigo-100 rounded-2xl flex items-center justify-between">
           <div class="flex items-center gap-3">
-            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-indigo-700 text-white font-bold flex items-center justify-center text-sm shadow">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-indigo-500 to-indigo-700 text-white font-bold flex items-center justify-center text-sm shadow overflow-hidden relative">
+              <img id="selectedStudentPhoto" class="hidden w-full h-full object-cover" alt="Student photo" />
               <span id="selectedStudentInitials">ST</span>
             </div>
             <div>
@@ -547,9 +548,10 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdownList.innerHTML = matches.map(s => `
       <div class="p-3 hover:bg-slate-50 cursor-pointer flex items-center justify-between text-xs transition" data-id="${s.id}">
         <div class="flex items-center gap-2.5">
-          <div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-[11px]">
-            ${s.full_name.slice(0, 2).toUpperCase()}
-          </div>
+          ${s.photo_url
+            ? `<img src="${s.photo_url}" class="w-7 h-7 rounded-lg object-cover border border-slate-200" alt="${s.full_name}" />`
+            : `<div class="w-7 h-7 rounded-lg bg-indigo-100 text-indigo-700 font-bold flex items-center justify-center text-[11px]">${s.full_name.slice(0, 2).toUpperCase()}</div>`
+          }
           <div>
             <div class="font-bold text-slate-800">${s.full_name}</div>
             <div class="text-[10px] text-slate-500">${s.class_str} &bull; ID: ${s.student_id}</div>
@@ -582,7 +584,17 @@ document.addEventListener('DOMContentLoaded', function() {
     dropdownList.classList.add('hidden');
     clearStudentBtn.classList.remove('hidden');
 
-    selectedStudentInitials.textContent = student.full_name.slice(0, 2).toUpperCase();
+    const photoEl = document.getElementById('selectedStudentPhoto');
+    if (student.photo_url && photoEl) {
+      photoEl.src = student.photo_url;
+      photoEl.classList.remove('hidden');
+      selectedStudentInitials.classList.add('hidden');
+    } else {
+      if (photoEl) photoEl.classList.add('hidden');
+      selectedStudentInitials.classList.remove('hidden');
+      selectedStudentInitials.textContent = student.full_name.slice(0, 2).toUpperCase();
+    }
+
     selectedStudentName.textContent = student.full_name;
     selectedStudentClass.textContent = student.class_str;
     selectedStudentID.textContent = 'ID: ' + student.student_id;
@@ -838,7 +850,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
     if (activePreviewTab === 'telegram') {
       if (isProhibited) {
-        output = `🚨 [Telegram Bot] የፀጉር አቆራረጥ ማስጠንቀቂያ | Hair Grooming Policy Notice\n` +
+        output = `📸 [Attached: Haircut Inspection Photo & Student Portrait]\n\n` +
+          `🚨 [Telegram Bot] የፀጉር አቆራረጥ ማስጠንቀቂያ | Hair Grooming Policy Notice\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━\n` +
           `👨‍🎓 ተማሪ / Student: ${studentName}\n` +
           `🏫 ክፍል / Class: ${classStr}\n` +
@@ -851,7 +864,8 @@ document.addEventListener('DOMContentLoaded', function() {
           (customNote ? `\n📝 ተጨማሪ ማስታወሻ / Note: ${customNote}\n` : '') +
           `\n— Seattle Academy Administration`;
       } else {
-        output = `🌟 [Telegram Bot] የፀጉር አቆራረጥ ምርመራ ውጤት | Grooming Inspection Passed\n` +
+        output = `📸 [Attached: Haircut Inspection Photo]\n\n` +
+          `🌟 [Telegram Bot] የፀጉር አቆራረጥ ምርመራ ውጤት | Grooming Inspection Passed\n` +
           `━━━━━━━━━━━━━━━━━━━━━━━━\n` +
           `👨‍🎓 ተማሪ / Student: ${studentName}\n` +
           `🏫 ክፍል / Class: ${classStr}\n` +
@@ -863,16 +877,17 @@ document.addEventListener('DOMContentLoaded', function() {
       }
     } else if (activePreviewTab === 'sms') {
       if (isProhibited) {
-        output = `[SMS Text]\nNotice from Seattle Academy: ${studentName.split(' ')[0]}'s haircut violates school grooming code (${violations[0] || 'Unapproved cut'}). ` +
+        output = `[SMS Text]\nNotice from Seattle Academy: ${studentName.split(' ')[0]}'s haircut violates school grooming code (${violations[0] || 'Unapproved cut'}). Photo & details sent to Telegram/Email. ` +
           `Our policy requires an even, uniform cut to ensure equality & focus. Please have a barber trim it evenly (Grade 1/2) by ${deadlineDateStr}. Thank you!`;
       } else {
         output = `[SMS Text]\nSeattle Academy: ${studentName.split(' ')[0]}'s haircut was inspected today and complies with school grooming standards. Thank you for supporting our discipline and uniform guidelines!`;
       }
     } else {
       if (isProhibited) {
-        output = `[Email Letter]\nSubject: [Seattle Academy] Hair Grooming Policy Notice: ${studentName}\n\n` +
+        output = `[Email Letter with Attached Student & Haircut Photos]\nSubject: [Seattle Academy] Hair Grooming Policy Notice: ${studentName}\n\n` +
           `Dear Parent of ${studentName} (${classStr}),\n\n` +
           `During routine grooming inspection, your child's haircut was evaluated as non-compliant with Ethiopian school dress code.\n\n` +
+          `[Embedded: 📸 Haircut Violation Photo & 👨‍🎓 Student ID Photo]\n\n` +
           `Detected Violation(s):\n${violationsText}\n\n` +
           `Why This Rule Matters:\n${effectiveReasonEn}\n\n` +
           `Required Barber Action:\n${recText}\n` +

@@ -347,7 +347,8 @@ def homeroom_portal(request):
         enrollments = enrollments.filter(academic_year=current_ay)
     enrollments = enrollments.select_related('student')
 
-    today = datetime.date.today()
+    from apps.academics.ethiopian_date import get_current_today
+    today = get_current_today()
     if current_ay and current_ay.gregorian_start_date and current_ay.gregorian_end_date:
         if current_ay.gregorian_start_date <= today <= current_ay.gregorian_end_date:
             default_date = today

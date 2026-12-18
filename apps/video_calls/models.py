@@ -13,6 +13,7 @@ class MeetingType(models.TextChoices):
     STAFF_MEETING = 'STAFF_MEETING', 'Staff / Department Meeting'
     DIRECT_CALL = 'DIRECT_CALL', 'Direct 1-on-1 Consultation'
     GUEST_CONSULTATION = 'GUEST_CONSULTATION', 'Special Guest / VIP & External Call'
+    JOB_INTERVIEW = 'JOB_INTERVIEW', 'Teacher Recruitment Interview / Demo Lesson'
     GENERAL = 'GENERAL', 'General Meeting / Assembly'
 
 
@@ -138,6 +139,10 @@ class VideoMeeting(TenantAwareModel):
     @property
     def active_participant_count(self):
         return self.attendances.filter(left_at__isnull=True).count()
+
+    @property
+    def meeting_id(self):
+        return self.id
 
     @property
     def total_attendee_count(self):

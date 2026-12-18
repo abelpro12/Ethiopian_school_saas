@@ -1,3 +1,4 @@
+import datetime
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
 from apps.tenants.models import TenantAwareModel
@@ -194,7 +195,17 @@ class StudentMark(TenantAwareModel):
     def __str__(self):
         return f"{self.enrollment.student.full_name} - {self.assessment_component.name}: {self.mark_value} ({self.letter_grade or '-'})"
 
+    def clean(self):
+        super().clean()
+        from django.core.exceptions import ValidationError
+        if self.school_id:
+            if self.enrollment_id and hasattr(self, 'enrollment') and self.enrollment and self.enrollment.school_id != self.school_id:
+                raise ValidationError("Enrollment does not belong to the mark's school tenant.")
+            if self.assessment_component_id and hasattr(self, 'assessment_component') and self.assessment_component and self.assessment_component.school_id != self.school_id:
+                raise ValidationError("Assessment component does not belong to the mark's school tenant.")
+
     def save(self, *args, **kwargs):
+        self.clean()
         if self.mark_value is not None and not self.letter_grade:
             try:
                 g_target = getattr(self.enrollment, 'grade', None)
@@ -604,5 +615,95 @@ class AcademicIntervention(TenantAwareModel):
 
     def __str__(self):
         return f"Intervention for {self.student.full_name} ({self.subject.code}) - {self.get_status_display()}"
+
+
+# ==============================================================================
+# Seattle Academy Student Lesson & Bi-Weekly Performance Monitoring Models
+# ==============================================================================
+
+class PerformanceRating(models.TextChoices):
+    EXCELLENT = 'E', 'E - Excellent'
+    SATISFACTORY = 'S', 'S - Satisfactory'
+    NEEDS_IMPROVEMENT = 'N', 'N - Need Improvement'
+    POOR = 'P', 'P - Poor'
+
+
+class StudentMonitoringSheet(TenantAwareModel):
+    """
+    Official Seattle Academy Student Performance Monitoring Sheet.
+    Recorded by Subject Teacher for every lesson and evaluated bi-weekly.
+    """
+    academic_year = models.ForeignKey(AcademicYear, on_delete=models.CASCADE, related_name='monitoring_sheets')
+    period = models.ForeignKey(AcademicPeriod, on_delete=models.SET_NULL, null=True, blank=True, related_name='monitoring_sheets')
+    teacher = models.ForeignKey(User, on_delete=models.CASCADE, related_name='monitoring_sheets')
+    subject = models.ForeignKey(Subject, on_delete=models.CASCADE, related_name='monitoring_sheets')
+    section = models.ForeignKey(Section, on_delete=models.CASCADE, related_name='monitoring_sheets')
+    date = models.DateField(default=datetime.date.today)
+    week_label = models.CharField(max_length=100, default='Bi-Weekly Evaluation', help_text="e.g. Weeks 1-2, Lesson 4, etc.")
+    date_of_report = models.DateField(default=datetime.date.today)
+    teacher_signature = models.CharField(max_length=100, blank=True, null=True)
+    notes = models.TextField(blank=True, null=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-date', '-created_at']
+
+    def __str__(self):
+        return f"Monitoring Sheet: {self.subject.code} - {self.section.name} ({self.date})"
+
+    @property
+    def total_students(self):
+        return self.entries.count()
+
+    @property
+    def flagged_intervention_count(self):
+        return self.entries.filter(models.Q(overall_performance__in=['N', 'P']) | models.Q(intervention_needed=True)).count()
+
+    @property
+    def unassigned_flagged_count(self):
+        return self.entries.filter(
+            models.Q(overall_performance__in=['N', 'P']) | models.Q(intervention_needed=True),
+            intervention__isnull=True
+        ).count()
+
+
+class StudentMonitoringEntry(TenantAwareModel):
+    """
+    Individual student lesson & bi-weekly evaluation record on the sheet.
+    Evaluates:
+    - Overall performance: E, S, N, P
+    - Attendance / punctuality: E, S, N, P
+    - Learning participation (Response to Teacher Que., Response to Student Que.): E, S, N, P
+    - Homework / class activities: E, S, N, P
+    - Learning progress: E, S, N, P
+    """
+    sheet = models.ForeignKey(StudentMonitoringSheet, on_delete=models.CASCADE, related_name='entries')
+    student = models.ForeignKey(StudentProfile, on_delete=models.CASCADE, related_name='monitoring_entries')
+    
+    overall_performance = models.CharField(max_length=2, choices=PerformanceRating.choices, default=PerformanceRating.SATISFACTORY)
+    attendance_punctuality = models.CharField(max_length=2, choices=PerformanceRating.choices, default=PerformanceRating.EXCELLENT)
+    teacher_question_response = models.CharField(max_length=2, choices=PerformanceRating.choices, default=PerformanceRating.SATISFACTORY)
+    student_question_response = models.CharField(max_length=2, choices=PerformanceRating.choices, default=PerformanceRating.SATISFACTORY)
+    homework_activities = models.CharField(max_length=2, choices=PerformanceRating.choices, default=PerformanceRating.SATISFACTORY)
+    learning_progress = models.CharField(max_length=2, choices=PerformanceRating.choices, default=PerformanceRating.SATISFACTORY)
+
+    intervention_needed = models.BooleanField(default=False, help_text="Flagged for students falling under N & P")
+    intervention = models.ForeignKey(AcademicIntervention, on_delete=models.SET_NULL, null=True, blank=True, related_name='source_monitoring_entries')
+    remarks = models.CharField(max_length=255, blank=True, null=True)
+
+    class Meta:
+        unique_together = ('sheet', 'student')
+        ordering = ['student__first_name', 'student__last_name']
+
+    def __str__(self):
+        return f"{self.student.full_name}: {self.overall_performance} on {self.sheet.date}"
+
+    def save(self, *args, **kwargs):
+        # Auto-flag for intervention if overall is N or P as instructed by Seattle Academy
+        if self.overall_performance in [PerformanceRating.NEEDS_IMPROVEMENT, PerformanceRating.POOR]:
+            self.intervention_needed = True
+        super().save(*args, **kwargs)
+
 
 

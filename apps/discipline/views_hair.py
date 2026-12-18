@@ -69,12 +69,25 @@ def hair_check_scanner_view(request):
             if p_user and TelegramAccountLink.objects.filter(user=p_user, is_verified=True).exists():
                 has_tg = True
 
+        photo_url = ''
+        if stu.photo:
+            try:
+                photo_url = stu.photo.url
+            except Exception:
+                photo_url = ''
+        elif getattr(stu, 'thumbnail', None):
+            try:
+                photo_url = stu.thumbnail.url
+            except Exception:
+                photo_url = ''
+
         students_list.append({
             'id': str(stu.id),
             'full_name': stu.full_name,
             'student_id': stu.student_id or stu.user.username,
             'class_str': class_str,
             'gender': stu.gender,
+            'photo_url': photo_url,
             'has_telegram': has_tg,
             'has_phone': has_phone,
             'has_email': has_email,
@@ -131,10 +144,23 @@ def hair_check_analyze_api(request):
             has_phone = any(r.get('phone') for r in recipients)
             has_email = any(r.get('email') for r in recipients)
             
+            photo_url = ''
+            if student.photo:
+                try:
+                    photo_url = student.photo.url
+                except Exception:
+                    photo_url = ''
+            elif getattr(student, 'thumbnail', None):
+                try:
+                    photo_url = student.thumbnail.url
+                except Exception:
+                    photo_url = ''
+
             student_info = {
                 'id': str(student.id),
                 'full_name': student.full_name,
                 'student_id': student.student_id,
+                'photo_url': photo_url,
                 'has_telegram': has_tg,
                 'has_phone': has_phone,
                 'has_email': has_email,
@@ -178,6 +204,10 @@ def hair_check_dispatch_api(request):
 
     student = get_object_or_404(StudentProfile, id=student_id, school=school)
     photo_file = request.FILES.get('photo')
+
+    # If no new photo file was provided in dispatch, fall back to student's enrolled profile photo
+    if not photo_file and student.photo:
+        photo_file = student.photo
 
     status = request.POST.get('status', 'PROHIBITED')
     confidence = int(request.POST.get('confidence', 90))

@@ -1,0 +1,372 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Appraisal: {{ rubric_def.title }} | {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6 pb-16 max-w-6xl mx-auto">
+    <!-- Breadcrumb & Top Bar -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'teachers:supervision_rubrics' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                    Official Supervision Form
+                </span>
+                <span class="text-xs text-slate-400 font-medium">{{ rubric_def.subtitle }}</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+                {{ rubric_def.title }}
+            </h1>
+        </div>
+    </div>
+
+    <form method="POST" id="rubricForm" class="space-y-6">
+        {% csrf_token %}
+
+        <!-- Sticky Live Scoring Bar -->
+        <div class="sticky top-4 z-40 bg-slate-900/95 backdrop-blur-md rounded-2xl p-4 text-white shadow-xl border border-slate-800 flex flex-wrap items-center justify-between gap-4 transition-all">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600/50 border border-indigo-400/40 flex items-center justify-center text-indigo-300 font-bold">
+                    <i class="fa-solid fa-calculator"></i>
+                </div>
+                <div>
+                    <span class="text-xs text-slate-400 font-medium block">Live Rubric Appraisal Score</span>
+                    <div class="flex items-baseline gap-2 mt-0.5">
+                        <span id="liveScore" class="text-2xl font-black text-white">0</span>
+                        <span class="text-xs text-slate-400">/ {{ rubric_def.max_score }} pts</span>
+                        <span id="livePercentage" class="text-sm font-bold text-indigo-300 ml-1">(0.0%)</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <div id="liveLevelBadge" class="px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-400 border border-slate-700">
+                    Pending Evaluation
+                </div>
+                <button type="submit" class="btn-primary text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg shadow-emerald-950/40">
+                    <i class="fa-solid fa-check-double mr-1.5"></i> Save Appraisal
+                </button>
+            </div>
+        </div>
+
+        <!-- Evaluation Header Metadata -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-4">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3">
+                1. Observation &amp; Educator Details
+            </h3>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Educator / Teacher <span class="text-rose-500">*</span>
+                    </label>
+                    <select name="teacher_id" required class="input-field text-xs sm:text-sm">
+                        <option value="">Select Teaching Staff Member...</option>
+                        {% for t in teachers %}
+                        <option value="{{ t.id }}" {% if preselected_teacher_id == t.id %}selected{% endif %}>
+                            {{ t.user.get_full_name|default:t.user.username }} {% if t.department %}({{ t.department.name }}){% endif %}
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Subject / Curriculum Area</label>
+                    <select name="subject_id" class="input-field text-xs sm:text-sm">
+                        <option value="">Select Subject (Optional)...</option>
+                        {% for subj in subjects %}
+                        <option value="{{ subj.id }}">{{ subj.name }} ({{ subj.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Class Section Observed</label>
+                    <select name="section_id" class="input-field text-xs sm:text-sm">
+                        <option value="">Select Class Section (Optional)...</option>
+                        {% for sec in sections %}
+                        <option value="{{ sec.id }}">Grade {{ sec.grade.name }} - Section {{ sec.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Evaluation Date <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="date" name="evaluation_date" value="{{ default_date }}" required class="input-field text-xs sm:text-sm">
+                </div>
+
+                <div class="sm:col-span-2">
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Observed Lesson Topic / Unit / Exam Title</label>
+                    <input type="text" name="lesson_topic" placeholder="e.g. Unit 4: Linear Equations & Coordinate Geometry" class="input-field text-xs sm:text-sm">
+                </div>
+            </div>
+        </div>
+
+        <!-- Rubric Criteria Evaluation Matrix -->
+        <div class="space-y-6">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-lg font-black text-slate-900 tracking-tight">2. Pedagogical Criteria Scoring Matrix</h3>
+                    <p class="text-xs text-slate-500 mt-0.5">Select one performance level (4, 3, 2, or 1) for each criterion based on observed evidence.</p>
+                </div>
+                <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">
+                    {{ rubric_def.criteria|length }} Criteria &bull; Scale: 1 - 4
+                </span>
+            </div>
+
+            {% for crit in rubric_def.criteria %}
+            <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm space-y-4" id="criterion-box-{{ crit.key }}">
+                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 border-b border-slate-100 pb-3">
+                    <div class="flex items-center gap-3">
+                        <span class="w-7 h-7 rounded-lg bg-slate-900 text-white font-bold text-xs flex items-center justify-center shrink-0">
+                            {{ forloop.counter }}
+                        </span>
+                        <h4 class="text-sm font-black text-slate-900">{{ crit.name }}</h4>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs text-slate-400">Awarded Score:</span>
+                        <span id="badge-score-{{ crit.key }}" class="px-2.5 py-0.5 rounded-md bg-slate-100 text-slate-600 text-xs font-black">
+                            Unrated
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Hidden Input for Form Submission -->
+                <input type="hidden" name="score_{{ crit.key }}" id="input-score-{{ crit.key }}" value="" required>
+
+                <!-- 4 Performance Level Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+                    <!-- Level 4: Excellent -->
+                    <div onclick="selectScore('{{ crit.key }}', 4)"
+                        id="card-{{ crit.key }}-4"
+                        class="p-4 rounded-2xl border-2 border-slate-200 hover:border-emerald-400 bg-slate-50/50 hover:bg-emerald-50/30 cursor-pointer transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 text-[11px] font-black">
+                                    4 &bull; {{ crit.levels.4.title }}
+                                </span>
+                                <span class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center radio-indicator"></span>
+                            </div>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                {{ crit.levels.4.text }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Level 3: Proficient -->
+                    <div onclick="selectScore('{{ crit.key }}', 3)"
+                        id="card-{{ crit.key }}-3"
+                        class="p-4 rounded-2xl border-2 border-slate-200 hover:border-blue-400 bg-slate-50/50 hover:bg-blue-50/30 cursor-pointer transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2 py-0.5 rounded bg-blue-100 text-blue-800 text-[11px] font-black">
+                                    3 &bull; {{ crit.levels.3.title }}
+                                </span>
+                                <span class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center radio-indicator"></span>
+                            </div>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                {{ crit.levels.3.text }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Level 2: Needs Improvement -->
+                    <div onclick="selectScore('{{ crit.key }}', 2)"
+                        id="card-{{ crit.key }}-2"
+                        class="p-4 rounded-2xl border-2 border-slate-200 hover:border-amber-400 bg-slate-50/50 hover:bg-amber-50/30 cursor-pointer transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2 py-0.5 rounded bg-amber-100 text-amber-800 text-[11px] font-black">
+                                    2 &bull; {{ crit.levels.2.title }}
+                                </span>
+                                <span class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center radio-indicator"></span>
+                            </div>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                {{ crit.levels.2.text }}
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Level 1: Poor -->
+                    <div onclick="selectScore('{{ crit.key }}', 1)"
+                        id="card-{{ crit.key }}-1"
+                        class="p-4 rounded-2xl border-2 border-slate-200 hover:border-rose-400 bg-slate-50/50 hover:bg-rose-50/30 cursor-pointer transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-2">
+                                <span class="px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[11px] font-black">
+                                    1 &bull; {{ crit.levels.1.title }}
+                                </span>
+                                <span class="w-4 h-4 rounded-full border-2 border-slate-300 flex items-center justify-center radio-indicator"></span>
+                            </div>
+                            <p class="text-xs text-slate-700 leading-relaxed">
+                                {{ crit.levels.1.text }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Qualitative Feedback & Action Plan -->
+        <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm space-y-5">
+            <h3 class="text-sm font-bold uppercase tracking-wider text-slate-700 border-b border-slate-100 pb-3">
+                3. Supervisory Feedback &amp; Action Plan
+            </h3>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Commendable Strengths &amp; Exemplary Practices
+                    </label>
+                    <textarea name="strengths" rows="4" placeholder="Highlight effective pedagogical strategies, student engagement techniques, and well-designed formative tasks..." class="input-field text-xs sm:text-sm"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">
+                        Areas for Growth &amp; Pedagogical Refinement
+                    </label>
+                    <textarea name="areas_for_improvement" rows="4" placeholder="Pinpoint specific gaps in question design, pacing, item discrimination, or remedial tracking..." class="input-field text-xs sm:text-sm"></textarea>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 mb-1">
+                    Action Plan &amp; Professional Development Commitments
+                </label>
+                <textarea name="action_plan" rows="3" placeholder="Concrete steps, peer observation follow-ups, or departmental workshops scheduled before next supervisory cycle..." class="input-field text-xs sm:text-sm"></textarea>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-4 border-t border-slate-100">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1">Supervising Evaluator Signature</label>
+                    <input type="text" name="evaluator_signature" value="{{ evaluator_name }}" required class="input-field text-xs sm:text-sm">
+                </div>
+            </div>
+        </div>
+
+        <!-- Bottom Form Actions -->
+        <div class="flex items-center justify-between pt-4">
+            <a href="{% url 'teachers:supervision_rubrics' %}" class="btn-secondary text-xs sm:text-sm text-slate-600 hover:bg-slate-100">
+                Cancel &bull; Return to Hub
+            </a>
+            <button type="submit" class="btn-primary text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg shadow-indigo-200">
+                <i class="fa-solid fa-floppy-disk mr-2"></i> Finalize &amp; Submit Appraisal
+            </button>
+        </div>
+    </form>
+</div>
+
+<script>
+const MAX_SCORE = {{ rubric_def.max_score }};
+const CRITERIA_KEYS = [{% for c in rubric_def.criteria %}'{{ c.key }}'{% if not forloop.last %},{% endif %}{% endfor %}];
+const currentScores = {};
+
+function selectScore(key, score) {
+    currentScores[key] = score;
+
+    // 1. Update hidden input
+    const input = document.getElementById(`input-score-${key}`);
+    if (input) input.value = score;
+
+    // 2. Update badge on criterion header
+    const badge = document.getElementById(`badge-score-${key}`);
+    if (badge) {
+        badge.innerText = `${score} / 4 pts`;
+        if (score === 4) badge.className = 'px-2.5 py-0.5 rounded-md bg-emerald-100 text-emerald-800 text-xs font-black';
+        else if (score === 3) badge.className = 'px-2.5 py-0.5 rounded-md bg-blue-100 text-blue-800 text-xs font-black';
+        else if (score === 2) badge.className = 'px-2.5 py-0.5 rounded-md bg-amber-100 text-amber-800 text-xs font-black';
+        else badge.className = 'px-2.5 py-0.5 rounded-md bg-rose-100 text-rose-800 text-xs font-black';
+    }
+
+    // 3. Update styling of the 4 cards for this criterion
+    [4, 3, 2, 1].forEach(s => {
+        const card = document.getElementById(`card-${key}-${s}`);
+        if (!card) return;
+        const indicator = card.querySelector('.radio-indicator');
+
+        if (s === score) {
+            if (s === 4) {
+                card.className = 'p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50 shadow-sm cursor-pointer transition-all flex flex-col justify-between ring-2 ring-emerald-500/20';
+                if (indicator) indicator.className = 'w-4 h-4 rounded-full border-2 border-emerald-600 bg-emerald-600 radio-indicator';
+            } else if (s === 3) {
+                card.className = 'p-4 rounded-2xl border-2 border-blue-600 bg-blue-50 shadow-sm cursor-pointer transition-all flex flex-col justify-between ring-2 ring-blue-500/20';
+                if (indicator) indicator.className = 'w-4 h-4 rounded-full border-2 border-blue-600 bg-blue-600 radio-indicator';
+            } else if (s === 2) {
+                card.className = 'p-4 rounded-2xl border-2 border-amber-500 bg-amber-50 shadow-sm cursor-pointer transition-all flex flex-col justify-between ring-2 ring-amber-500/20';
+                if (indicator) indicator.className = 'w-4 h-4 rounded-full border-2 border-amber-500 bg-amber-500 radio-indicator';
+            } else {
+                card.className = 'p-4 rounded-2xl border-2 border-rose-600 bg-rose-50 shadow-sm cursor-pointer transition-all flex flex-col justify-between ring-2 ring-rose-500/20';
+                if (indicator) indicator.className = 'w-4 h-4 rounded-full border-2 border-rose-600 bg-rose-600 radio-indicator';
+            }
+        } else {
+            card.className = 'p-4 rounded-2xl border-2 border-slate-200 hover:border-slate-300 bg-slate-50/50 cursor-pointer transition-all flex flex-col justify-between opacity-80 hover:opacity-100';
+            if (indicator) indicator.className = 'w-4 h-4 rounded-full border-2 border-slate-300 bg-transparent radio-indicator';
+        }
+    });
+
+    // 4. Recalculate Total Score & Percentage live
+    calculateTotal();
+}
+
+function calculateTotal() {
+    let sum = 0;
+    let evaluatedCount = 0;
+
+    CRITERIA_KEYS.forEach(k => {
+        if (currentScores[k]) {
+            sum += currentScores[k];
+            evaluatedCount++;
+        }
+    });
+
+    const liveScoreEl = document.getElementById('liveScore');
+    const livePctEl = document.getElementById('livePercentage');
+    const levelBadge = document.getElementById('liveLevelBadge');
+
+    if (liveScoreEl) liveScoreEl.innerText = sum;
+
+    const percentage = MAX_SCORE > 0 ? ((sum / MAX_SCORE) * 100).toFixed(1) : 0;
+    if (livePctEl) livePctEl.innerText = `(${percentage}%)`;
+
+    if (levelBadge) {
+        if (evaluatedCount === CRITERIA_KEYS.length) {
+            if (percentage >= 90.0) {
+                levelBadge.innerText = '★ Level: Excellent (≥90%)';
+                levelBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-emerald-500 text-white border border-emerald-400';
+            } else if (percentage >= 75.0) {
+                levelBadge.innerText = '✓ Level: Proficient (75-89%)';
+                levelBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-blue-500 text-white border border-blue-400';
+            } else if (percentage >= 60.0) {
+                levelBadge.innerText = '⚠ Level: Needs Improvement (60-74%)';
+                levelBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-amber-500 text-white border border-amber-400';
+            } else {
+                levelBadge.innerText = '✕ Level: Poor / Unsatisfactory (<60%)';
+                levelBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-rose-600 text-white border border-rose-400';
+            }
+        } else {
+            levelBadge.innerText = `${evaluatedCount} of ${CRITERIA_KEYS.length} Criteria Scored`;
+            levelBadge.className = 'px-3 py-1 rounded-full text-xs font-bold bg-slate-800 text-slate-300 border border-slate-700';
+        }
+    }
+}
+
+// Client validation ensuring all criteria are selected before submitting
+document.getElementById('rubricForm').addEventListener('submit', function(e) {
+    for (let k of CRITERIA_KEYS) {
+        if (!currentScores[k]) {
+            e.preventDefault();
+            alert("Please provide a rating for all criteria before submitting.");
+            const el = document.getElementById(`criterion-box-${k}`);
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            return false;
+        }
+    }
+});
+</script>
+{% endblock %}

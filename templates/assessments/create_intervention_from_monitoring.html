@@ -1,0 +1,309 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Prescribe Academic Intervention: {{ student.full_name }} | {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-4xl mx-auto space-y-6 pb-12">
+    <!-- Breadcrumb & Top Bar -->
+    <div class="flex items-center gap-3">
+        <a href="{% url 'assessments:monitoring_sheet_entry' sheet.id %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
+            <i class="fa-solid fa-arrow-left"></i>
+        </a>
+        <div>
+            <div class="flex items-center gap-2">
+                <span class="px-2.5 py-0.5 rounded-md bg-rose-50 text-rose-700 text-xs font-bold border border-rose-200">
+                    <i class="fa-solid fa-triangle-exclamation mr-1"></i> Bi-Weekly Performance Trigger
+                </span>
+                <span class="text-xs text-slate-400 font-medium">Seattle Academy Directive</span>
+            </div>
+            <h1 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight mt-0.5">
+                Prescribe Academic Intervention for {{ student.full_name }}
+            </h1>
+        </div>
+    </div>
+
+    <!-- Student & Trigger Evaluation Card -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 text-white shadow-xl relative overflow-hidden border border-indigo-900/40">
+        <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+            <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-rose-500 to-amber-500 flex items-center justify-center text-2xl font-black text-white shadow-lg">
+                    {{ entry.overall_performance }}
+                </div>
+                <div>
+                    <h2 class="text-lg font-bold text-white">{{ student.full_name }}</h2>
+                    <p class="text-xs text-slate-300">
+                        Admission No: <span class="font-mono text-indigo-300 font-semibold">{{ student.admission_number|default:student.id }}</span>
+                        &bull; Class: <span class="font-semibold text-white">Grade {{ sheet.section.grade.name }} - {{ sheet.section.name }}</span>
+                    </p>
+                    <p class="text-xs text-slate-300 mt-1">
+                        Subject: <span class="font-bold text-white">{{ sheet.subject.name }}</span>
+                        &bull; Teacher: <span class="text-indigo-200">{{ sheet.teacher.get_full_name|default:sheet.teacher.username }}</span>
+                    </p>
+                    {% if entry.remarks %}
+                    <div class="mt-3 px-3 py-2 rounded-xl bg-amber-500/20 border border-amber-400/30 text-amber-200 text-xs">
+                        <span class="text-[10px] uppercase font-bold tracking-wider text-amber-300 block mb-0.5">
+                            <i class="fa-solid fa-comment-dots mr-1"></i> Form 5 Lesson Remarks:
+                        </span>
+                        <span class="italic font-medium">"{{ entry.remarks }}"</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Mini ratings badge grid -->
+            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl p-3 border border-slate-700/60 text-xs space-y-1.5 min-w-[220px]">
+                <div class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Lesson Rubric Scores</div>
+                <div class="flex justify-between text-slate-300">
+                    <span>Attendance &amp; Punctuality:</span>
+                    <strong class="font-mono text-white">{{ entry.attendance_punctuality }}</strong>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span>Teacher Question Resp.:</span>
+                    <strong class="font-mono text-white">{{ entry.teacher_question_response }}</strong>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span>Student Questions Asked:</span>
+                    <strong class="font-mono text-white">{{ entry.student_question_response }}</strong>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span>Homework / Activities:</span>
+                    <strong class="font-mono text-white">{{ entry.homework_activities }}</strong>
+                </div>
+                <div class="flex justify-between text-slate-300">
+                    <span>Learning Progress:</span>
+                    <strong class="font-mono text-white">{{ entry.learning_progress }}</strong>
+                </div>
+            </div>
+        </div>
+
+        <div class="mt-4 pt-4 border-t border-slate-800/80 text-xs text-rose-300 flex items-center gap-2">
+            <i class="fa-solid fa-circle-exclamation text-rose-400"></i>
+            <span>Official Policy: <em>"Take some intervention for those students fall under N (Needs Improvement) &amp; P (Poor)."</em></span>
+        </div>
+    </div>
+
+    <!-- Intervention Form -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-sm">
+        <form method="POST" class="space-y-6">
+            {% csrf_token %}
+
+<style>
+    .intervention-option-card {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        padding: 1rem;
+        border-radius: 1rem;
+        border: 2px solid #e2e8f0;
+        background-color: #ffffff;
+        cursor: pointer;
+        transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+        user-select: none;
+    }
+    .intervention-option-card:hover {
+        border-color: #818cf8;
+        background-color: #fafbff;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px -2px rgba(99, 102, 241, 0.12);
+    }
+    .intervention-option-card.is-active,
+    .intervention-option-card:has(input[type="radio"]:checked) {
+        border-color: #4f46e5 !important;
+        background-color: #f5f7ff !important;
+        box-shadow: 0 4px 16px -2px rgba(79, 70, 229, 0.2) !important;
+    }
+    .intervention-option-card .radio-indicator {
+        width: 1.125rem;
+        height: 1.125rem;
+        border-radius: 9999px;
+        border: 2px solid #cbd5e1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.15s ease;
+        background-color: #ffffff;
+        flex-shrink: 0;
+    }
+    .intervention-option-card .radio-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 9999px;
+        background-color: #4f46e5;
+        transform: scale(0);
+        transition: transform 0.18s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+    .intervention-option-card.is-active .radio-indicator,
+    .intervention-option-card:has(input[type="radio"]:checked) .radio-indicator {
+        border-color: #4f46e5 !important;
+        box-shadow: 0 0 0 2px rgba(79, 70, 229, 0.2);
+    }
+    .intervention-option-card.is-active .radio-dot,
+    .intervention-option-card:has(input[type="radio"]:checked) .radio-dot {
+        transform: scale(1) !important;
+    }
+    .intervention-option-card.is-active .card-title,
+    .intervention-option-card:has(input[type="radio"]:checked) .card-title {
+        color: #312e81 !important;
+        font-weight: 800 !important;
+    }
+    .intervention-option-card .card-badge {
+        font-size: 9px;
+        font-weight: 700;
+        text-transform: uppercase;
+        padding: 1px 6px;
+        border-radius: 9999px;
+    }
+</style>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Intervention Type <span class="text-rose-500">*</span>
+                    {% if suggested_type %}
+                    <span class="ml-2 text-[11px] font-normal text-indigo-600 bg-indigo-50 px-2.5 py-0.5 rounded-full border border-indigo-200">
+                        <i class="fa-solid fa-wand-magic-sparkles mr-1"></i> Auto-recommended from remarks
+                    </span>
+                    {% endif %}
+                </label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3.5" id="interventionTypeGrid">
+                    {% for code, label in intervention_types %}
+                    <label class="intervention-option-card {% if code == suggested_type %}is-active{% elif not suggested_type and forloop.first %}is-active{% endif %}" data-code="{{ code }}">
+                        <input type="radio" name="intervention_type" value="{{ code }}" class="sr-only intervention-radio"
+                            {% if code == suggested_type %}checked{% elif not suggested_type and forloop.first %}checked{% endif %}>
+                        
+                        <div class="flex items-start justify-between gap-2 mb-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-xl flex items-center justify-center shrink-0 
+                                    {% if code == 'TUTORIAL' %}bg-indigo-100 text-indigo-700
+                                    {% elif code == 'PARENT_MEETING' %}bg-amber-100 text-amber-700
+                                    {% elif code == 'COUNSELING' %}bg-rose-100 text-rose-700
+                                    {% elif code == 'PEER_TUTORING' %}bg-sky-100 text-sky-700
+                                    {% elif code == 'BEHAVIOR_CONTRACT' %}bg-purple-100 text-purple-700
+                                    {% else %}bg-emerald-100 text-emerald-700{% endif %}">
+                                    {% if code == 'TUTORIAL' %}<i class="fa-solid fa-chalkboard-user text-sm"></i>
+                                    {% elif code == 'PARENT_MEETING' %}<i class="fa-solid fa-users text-sm"></i>
+                                    {% elif code == 'COUNSELING' %}<i class="fa-solid fa-heart-pulse text-sm"></i>
+                                    {% elif code == 'PEER_TUTORING' %}<i class="fa-solid fa-user-group text-sm"></i>
+                                    {% elif code == 'BEHAVIOR_CONTRACT' %}<i class="fa-solid fa-file-signature text-sm"></i>
+                                    {% else %}<i class="fa-solid fa-shapes text-sm"></i>{% endif %}
+                                </div>
+                                <div>
+                                    <span class="card-title text-xs font-bold text-slate-800 block leading-tight">{{ label }}</span>
+                                    {% if code == suggested_type %}
+                                    <span class="card-badge bg-indigo-100 text-indigo-800 border border-indigo-200 inline-block mt-0.5">Recommended</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            <div class="radio-indicator">
+                                <div class="radio-dot"></div>
+                            </div>
+                        </div>
+
+                        <span class="text-[11px] text-slate-500 leading-snug">
+                            {% if code == 'TUTORIAL' %}Scheduled remedial lessons &amp; skill reinforcement.
+                            {% elif code == 'PARENT_MEETING' %}Formal guardian consultation meeting.
+                            {% elif code == 'BEHAVIOR_CONTRACT' %}Targeted academic commitment agreement.
+                            {% elif code == 'PEER_TUTORING' %}Paired with top-performing student mentor.
+                            {% elif code == 'COUNSELING' %}Guidance &amp; emotional learning support.
+                            {% else %}Tailored academic remediation.{% endif %}
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Scheduled Session / Meeting Date <span class="text-rose-500">*</span>
+                    </label>
+                    <input type="date" name="scheduled_date" required value="{{ default_scheduled_date|default:'' }}"
+                        class="input-field text-sm">
+                    <p class="text-[11px] text-slate-400 mt-1">Recommended within 3-5 days of bi-weekly rating.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                        Assigned Supervising Educator
+                    </label>
+                    <input type="text" readonly
+                        value="{{ sheet.teacher.get_full_name|default:sheet.teacher.username }}"
+                        class="input-field text-sm bg-slate-100 text-slate-600 cursor-not-allowed">
+                    <p class="text-[11px] text-slate-400 mt-1">Subject teacher responsible for delivering the intervention.</p>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold uppercase tracking-wider text-slate-700 mb-2">
+                    Action Plan, Diagnostic Findings &amp; Goals <span class="text-rose-500">*</span>
+                </label>
+                <textarea name="action_plan" rows="5" required
+                    placeholder="Specific academic gaps identified in {{ sheet.subject.name }}, remedial strategies to be applied, homework reinforcement plan, and target re-assessment goals..."
+                    class="input-field text-sm leading-relaxed">{{ default_action_plan }}</textarea>
+            </div>
+
+            <div class="flex items-center justify-between pt-4 border-t border-slate-100">
+                <a href="{% url 'assessments:monitoring_sheet_entry' sheet.id %}" class="btn-secondary text-xs sm:text-sm text-slate-600 hover:bg-slate-100">
+                    Cancel &bull; Return to Sheet
+                </a>
+                <button type="submit" class="btn-primary text-xs sm:text-sm bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white shadow-lg shadow-indigo-200">
+                    <i class="fa-solid fa-circle-check mr-2"></i> Register Academic Intervention
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+function initInterventionTypeSelection() {
+    const cards = document.querySelectorAll('.intervention-option-card');
+    
+    function syncStates() {
+        cards.forEach(card => {
+            const radio = card.querySelector('input[type="radio"]');
+            if (radio && radio.checked) {
+                card.classList.add('is-active');
+            } else {
+                card.classList.remove('is-active');
+            }
+        });
+    }
+
+    cards.forEach(card => {
+        const radio = card.querySelector('input[type="radio"]');
+        
+        card.addEventListener('click', (e) => {
+            if (radio && !radio.checked) {
+                radio.checked = true;
+                radio.dispatchEvent(new Event('change', { bubbles: true }));
+            }
+        });
+
+        if (radio) {
+            radio.addEventListener('change', () => {
+                syncStates();
+            });
+        }
+    });
+
+    // Scheduled date fallback & input sync
+    const dateInput = document.querySelector('input[name="scheduled_date"]');
+    if (dateInput && !dateInput.value) {
+        const d = new Date();
+        d.setDate(d.getDate() + 3);
+        dateInput.value = d.toISOString().split('T')[0];
+        dateInput.dispatchEvent(new Event('input', { bubbles: true }));
+        dateInput.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    syncStates();
+}
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initInterventionTypeSelection);
+} else {
+    initInterventionTypeSelection();
+}
+</script>
+{% endblock %}

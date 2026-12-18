@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal
 from django.utils import timezone
 from django.db import models
 from apps.tenants.models import TenantAwareModel
@@ -329,6 +330,7 @@ class TeacherVacancy(TenantAwareModel):
     description = models.TextField()
     requirements = models.TextField(blank=True, null=True)
     status = models.CharField(max_length=20, choices=VacancyStatus.choices, default=VacancyStatus.OPEN)
+    is_featured = models.BooleanField(default=True, help_text="Show on public school landing page")
     created_by = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='created_vacancies')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -342,6 +344,11 @@ class TeacherVacancy(TenantAwareModel):
     @property
     def applications_count(self):
         return self.applications.count()
+
+
+class InterviewMode(models.TextChoices):
+    IN_PERSON = 'IN_PERSON', 'In-Person (On Campus)'
+    VIDEO_CALL = 'VIDEO_CALL', 'Remote Online Video Call'
 
 
 class TeacherApplication(TenantAwareModel):
@@ -360,7 +367,16 @@ class TeacherApplication(TenantAwareModel):
     # Examination & Assessment
     test_date = models.DateField(blank=True, null=True)
     test_score = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True)
+    
+    # Interview Scheduling (In-Person or Video Call)
     interview_date = models.DateField(blank=True, null=True)
+    interview_time = models.TimeField(blank=True, null=True)
+    interview_mode = models.CharField(max_length=20, choices=InterviewMode.choices, default=InterviewMode.IN_PERSON)
+    interview_location = models.CharField(max_length=200, blank=True, null=True, help_text="e.g. Main Admin Building, Room 204")
+    video_meeting = models.ForeignKey('video_calls.VideoMeeting', on_delete=models.SET_NULL, null=True, blank=True, related_name='teacher_interviews')
+    guest_video_url = models.URLField(max_length=500, blank=True, null=True)
+    interview_notification_sent = models.DateTimeField(blank=True, null=True)
+    
     interview_score = models.DecimalField(max_digits=5, decimal_places=2, blank=True, null=True)
     interviewer_notes = models.TextField(blank=True, null=True)
 
@@ -461,4 +477,82 @@ class TeacherApplication(TenantAwareModel):
             }
         )
         return profile
+
+
+# ==============================================================================
+# Seattle Academy Teacher Pedagogical Supervision & Quality Assurance Rubrics
+# ==============================================================================
+
+class RubricType(models.TextChoices):
+    LESSON_PLAN_DESIGN = 'LESSON_PLAN_DESIGN', 'Formative Assessment Design in Lesson Planning'
+    LESSON_IMPLEMENTATION = 'LESSON_IMPLEMENTATION', 'Formative Assessment Practice in Lesson Implementation'
+    EXAM_CONSTRUCTION = 'EXAM_CONSTRUCTION', 'Teachers\' Exam/Test Construction, Analysis & Remediation'
+
+
+class TeacherRubricEvaluation(TenantAwareModel):
+    """
+    Official Seattle Academy Teacher Pedagogical Supervision Appraisal.
+    Supports:
+    1. Formative assessment design in lesson planning (5 criteria, 1-4 scale)
+    2. Formative assessment practice in lesson plan implementation (4 criteria, 1-4 scale)
+    3. Teachers' exam/test construction, analysis, interpretation, and use of exam results (9 criteria, 1-4 scale)
+    """
+    teacher = models.ForeignKey(TeacherProfile, on_delete=models.CASCADE, related_name='rubric_evaluations')
+    evaluator = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True, related_name='conducted_teacher_evaluations')
+    rubric_type = models.CharField(max_length=30, choices=RubricType.choices, default=RubricType.LESSON_PLAN_DESIGN)
+    evaluation_date = models.DateField(default=datetime.date.today)
+    academic_year = models.ForeignKey(AcademicYear, on_delete=models.SET_NULL, null=True, blank=True)
+    subject = models.ForeignKey(Subject, on_delete=models.SET_NULL, null=True, blank=True)
+    section = models.ForeignKey(Section, on_delete=models.SET_NULL, null=True, blank=True)
+    lesson_topic = models.CharField(max_length=200, blank=True, null=True)
+
+    # Detailed criterion scores stored in JSON: { criterion_key: score_int (1-4) }
+    scores = models.JSONField(default=dict)
+    total_score = models.IntegerField(default=0)
+    max_score = models.IntegerField(default=0)
+    percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0.0)
+    performance_level = models.CharField(max_length=50, default='Proficient')
+
+    strengths = models.TextField(blank=True, null=True, help_text="Observed strengths and commendable instructional practices")
+    areas_for_improvement = models.TextField(blank=True, null=True, help_text="Pedagogical areas needing targeted improvement")
+    action_plan = models.TextField(blank=True, null=True, help_text="Prescribed follow-up actions, training, or remediation plan")
+    evaluator_signature = models.CharField(max_length=100, blank=True, null=True)
+
+    created_at = models.DateTimeField(auto_now_add=True)
+    updated_at = models.DateTimeField(auto_now=True)
+
+    class Meta:
+        ordering = ['-evaluation_date', '-created_at']
+
+    def __str__(self):
+        return f"{self.teacher.user.get_full_name() or self.teacher.user.username} - {self.get_rubric_type_display()} ({self.evaluation_date})"
+
+    def calculate_scores(self):
+        from apps.teachers.rubric_definitions import ALL_TEACHER_RUBRICS, calculate_rubric_performance_level
+        rubric_def = ALL_TEACHER_RUBRICS.get(self.rubric_type)
+        if not rubric_def:
+            return
+
+        self.max_score = rubric_def['max_score']
+        total = 0
+        for criterion in rubric_def['criteria']:
+            val = self.scores.get(criterion['key'])
+            if val is not None:
+                try:
+                    total += int(val)
+                except (ValueError, TypeError):
+                    pass
+        self.total_score = total
+        if self.max_score > 0:
+            self.percentage = round((Decimal(self.total_score) / Decimal(self.max_score)) * Decimal(100.0), 2)
+        else:
+            self.percentage = Decimal(0.0)
+
+        self.performance_level = calculate_rubric_performance_level(float(self.percentage))
+
+    def save(self, *args, **kwargs):
+        from decimal import Decimal
+        self.calculate_scores()
+        super().save(*args, **kwargs)
+
 

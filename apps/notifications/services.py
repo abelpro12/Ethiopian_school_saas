@@ -1,3 +1,5 @@
+import os
+import sys
 import abc
 import logging
 from django.core.mail import send_mail
@@ -17,6 +19,18 @@ class SMSProviderBase(abc.ABC):
         pass
 
 
+_UNSET = object()
+
+
+def _resolve_setting(name: str, default=None):
+    if hasattr(settings, name):
+        val = getattr(settings, name)
+        return val if val is not None else default
+    import os
+    val = os.environ.get(name)
+    return val if val is not None else default
+
+
 def _safe_console_print(text: str):
     import sys
     try:
@@ -30,11 +44,43 @@ def _safe_console_print(text: str):
             pass
 
 
+def is_sms_simulation_allowed() -> bool:
+    """
+    Returns True ONLY if simulation mode is explicitly permitted:
+    1. Environment variable SMS_SIMULATION_MODE is explicitly 'true' / '1' / 'yes' -> True
+       (If explicitly 'false' / '0' / 'no' -> False)
+    2. Django settings SMS_SIMULATION_MODE is explicitly True -> True
+       (If explicitly False -> False)
+    3. If testing (TESTING=True) or development (DEBUG=True), simulation is permitted.
+    
+    In production (DEBUG=False, TESTING=False, and no explicit SMS_SIMULATION_MODE),
+    simulation is strictly prohibited to prevent false-success reporting.
+    """
+    import os
+    env_mode = os.environ.get('SMS_SIMULATION_MODE', '').strip().lower()
+    if env_mode in ('true', '1', 'yes'):
+        return True
+    if env_mode in ('false', '0', 'no'):
+        return False
+
+    explicit_setting = getattr(settings, 'SMS_SIMULATION_MODE', None)
+    if explicit_setting is not None:
+        return bool(explicit_setting)
+
+    return bool(getattr(settings, 'DEBUG', False) or getattr(settings, 'TESTING', False))
+
+
 class MockSMSProvider(SMSProviderBase):
     is_live_gateway = False
 
     def send_sms(self, phone_number: str, message: str) -> bool:
         self.last_error = None
+        if not is_sms_simulation_allowed():
+            self.last_error = "SMS gateway unconfigured in production: MockSMSProvider cannot dispatch live SMS."
+            self.last_details = {'simulated': False, 'error': 'UNCONFIGURED_IN_PRODUCTION'}
+            logger.error("[MOCK SMS] Unconfigured provider invoked in production environment. Failing closed.")
+            return False
+
         self.last_details = {'simulated': True}
         logger.info(f"[MOCK SMS] Sent to {phone_number}: {message}")
         _safe_console_print(f"[SIMULATION SMS to {phone_number}]: {message}")
@@ -60,31 +106,37 @@ class HahuSMSProvider(SMSProviderBase):
 
     def __init__(
         self,
-        api_url: str = None,
-        api_secret: str = None,
-        device_id: str = None,
-        sim_slot: int = 1,
-        priority: int = 1
+        api_url: str = _UNSET,
+        api_secret: str = _UNSET,
+        device_id: str = _UNSET,
+        sim_slot: int = _UNSET,
+        priority: int = _UNSET
     ):
-        import os
         self.api_url = (
             api_url
-            if api_url is not None
-            else (getattr(settings, 'HAHU_API_URL', None) or os.environ.get('HAHU_API_URL') or "https://hahu.io/api/send/sms")
+            if api_url is not _UNSET
+            else (_resolve_setting('HAHU_API_URL') or "https://hahu.io/api/send/sms")
         )
         self.api_secret = (
             api_secret
-            if api_secret is not None
-            else (getattr(settings, 'HAHU_API_SECRET', None) or os.environ.get('HAHU_API_SECRET'))
+            if api_secret is not _UNSET
+            else _resolve_setting('HAHU_API_SECRET')
         )
         self.device_id = (
             device_id
-            if device_id is not None
-            else (getattr(settings, 'HAHU_DEVICE_ID', None) or os.environ.get('HAHU_DEVICE_ID'))
+            if device_id is not _UNSET
+            else _resolve_setting('HAHU_DEVICE_ID')
         )
-        self.sim_slot = sim_slot if sim_slot is not None else getattr(settings, 'HAHU_SIM_SLOT', 1)
-        self.priority = priority if priority is not None else getattr(settings, 'HAHU_PRIORITY', 1)
-
+        self.sim_slot = (
+            sim_slot
+            if sim_slot is not _UNSET
+            else (_resolve_setting('HAHU_SIM_SLOT') or 1)
+        )
+        self.priority = (
+            priority
+            if priority is not _UNSET
+            else (_resolve_setting('HAHU_PRIORITY') or 1)
+        )
     def normalize_phone(self, phone: str) -> str:
         cleaned = "".join(ch for ch in str(phone).strip() if ch.isdigit() or ch == '+')
         if cleaned.startswith("+251"):
@@ -102,15 +154,27 @@ class HahuSMSProvider(SMSProviderBase):
         self.last_error = None
         self.last_details = {}
 
-        if not self.api_secret or not self.device_id or self.api_secret in ('test_key', 'your_key_here'):
+        if not phone_number:
+            self.last_error = "Missing recipient phone number."
+            self.last_details = {'error': 'MISSING_PHONE'}
+            return False
+
+        has_creds = bool(self.api_secret and self.device_id and self.api_secret not in ('test_key', 'your_key_here'))
+        if not has_creds:
+            if not is_sms_simulation_allowed():
+                self.last_error = "Hahu.io credentials (API secret or Device ID) missing or unconfigured in production environment."
+                self.last_details = {'simulated': False, 'error': 'MISSING_CREDENTIALS'}
+                logger.error("[HahuSMS] Dispatch aborted: Missing Hahu credentials in production.")
+                return False
             logger.warning("[HahuSMS] No live API secret or Device ID configured. Simulating dispatch.")
             _safe_console_print(f"[HahuSMS SIMULATION to {phone_number}]: {message}")
             self.last_details = {'simulated': True}
             return True
 
-        is_test_run = 'test' in sys.argv or getattr(settings, 'TESTING', False)
-        force_simulation = os.environ.get('SMS_SIMULATION_MODE', 'False').lower() in ('true', '1', 'yes')
-        if force_simulation:
+        if is_sms_simulation_allowed() and (
+            getattr(settings, 'SMS_SIMULATION_MODE', False) or
+            os.environ.get('SMS_SIMULATION_MODE', '').strip().lower() in ('true', '1', 'yes')
+        ):
             logger.info(f"[HahuSMS FORCED SIMULATION to {phone_number}]: {message}")
             _safe_console_print(f"[HahuSMS SIMULATION to {phone_number}]: {message}")
             self.last_details = {'simulated': True}
@@ -163,17 +227,22 @@ class AfroMessageSMSProvider(SMSProviderBase):
     """
     is_live_gateway = True
 
-    def __init__(self, api_key: str = None, sender_name: str = None, identifier_id: str = None):
-        import os
+    def __init__(self, api_key: str = _UNSET, sender_name: str = _UNSET, identifier_id: str = _UNSET):
         self.api_key = (
             api_key
-            or getattr(settings, 'AFROMESSAGE_API_KEY', None)
-            or os.environ.get('AFROMESSAGE_API_KEY')
-            or os.environ.get('SMS_API_KEY')
+            if api_key is not _UNSET
+            else (_resolve_setting('AFROMESSAGE_API_KEY') or _resolve_setting('SMS_API_KEY'))
         )
-        self.sender_name = sender_name or getattr(settings, 'AFROMESSAGE_SENDER_NAME', None) or os.environ.get('AFROMESSAGE_SENDER_NAME')
-        self.identifier_id = identifier_id or getattr(settings, 'AFROMESSAGE_IDENTIFIER_ID', None) or os.environ.get('AFROMESSAGE_IDENTIFIER_ID')
-
+        self.sender_name = (
+            sender_name
+            if sender_name is not _UNSET
+            else _resolve_setting('AFROMESSAGE_SENDER_NAME')
+        )
+        self.identifier_id = (
+            identifier_id
+            if identifier_id is not _UNSET
+            else _resolve_setting('AFROMESSAGE_IDENTIFIER_ID')
+        )
     def normalize_ethiopian_phone(self, phone: str) -> str:
         cleaned = "".join(ch for ch in str(phone).strip() if ch.isdigit() or ch == '+')
         if cleaned.startswith("+251"):
@@ -190,14 +259,28 @@ class AfroMessageSMSProvider(SMSProviderBase):
         import os
         self.last_error = None
         self.last_details = {}
-        if not self.api_key or self.api_key in ('test_key', 'your_key_here'):
+
+        if not phone_number:
+            self.last_error = "Missing recipient phone number."
+            self.last_details = {'error': 'MISSING_PHONE'}
+            return False
+
+        has_creds = bool(self.api_key and self.api_key not in ('test_key', 'your_key_here'))
+        if not has_creds:
+            if not is_sms_simulation_allowed():
+                self.last_error = "AfroMessage credentials (API key) missing or unconfigured in production environment."
+                self.last_details = {'simulated': False, 'error': 'MISSING_CREDENTIALS'}
+                logger.error("[AfroMessage] Dispatch aborted: Missing API key in production.")
+                return False
             logger.warning("[AfroMessage] No live API key configured. Simulating dispatch.")
             _safe_console_print(f"[AfroMessage SIMULATION to {phone_number}]: {message}")
             self.last_details = {'simulated': True}
             return True
 
-        force_simulation = os.environ.get('SMS_SIMULATION_MODE', 'False').lower() in ('true', '1', 'yes')
-        if force_simulation:
+        if is_sms_simulation_allowed() and (
+            getattr(settings, 'SMS_SIMULATION_MODE', False) or
+            os.environ.get('SMS_SIMULATION_MODE', '').strip().lower() in ('true', '1', 'yes')
+        ):
             logger.info(f"[AfroMessage FORCED SIMULATION to {phone_number}]: {message}")
             _safe_console_print(f"[AfroMessage SIMULATION to {phone_number}]: {message}")
             self.last_details = {'simulated': True}
@@ -221,6 +304,15 @@ class AfroMessageSMSProvider(SMSProviderBase):
         try:
             res = requests.post("https://api.afromessage.com/api/send", json=payload, headers=headers, timeout=10)
             if res.status_code in (200, 201):
+                try:
+                    data = res.json()
+                except Exception:
+                    data = {}
+                if data.get('acknowledge') == 'error' or data.get('status') in ('error', 'failed', 'FAIL') or data.get('error'):
+                    err_msg = data.get('response', {}).get('message') or data.get('message') or "Unknown provider error"
+                    self.last_error = f"AfroMessage Error: {err_msg}"
+                    logger.error(f"[AfroMessage SMS FAILED] {err_msg}")
+                    return False
                 logger.info(f"[AfroMessage SMS SUCCESS] To: {phone} | HTTP {res.status_code}")
                 return True
             else:
@@ -242,25 +334,14 @@ class SMSEthiopiaProvider(SMSProviderBase):
     """
     is_live_gateway = True
 
-    def __init__(self, api_key: str = None):
-        import os
+    def __init__(self, api_key: str = _UNSET):
         self.api_key = (
             api_key
-            or getattr(settings, 'SMSETHIOPIA_API_KEY', None)
-            or os.environ.get('SMSETHIOPIA_API_KEY')
-            or os.environ.get('SMS_API_KEY')
+            if api_key is not _UNSET
+            else (_resolve_setting('SMSETHIOPIA_API_KEY') or _resolve_setting('SMS_API_KEY'))
         )
-        self.starter_key = (
-            getattr(settings, 'SMSETHIOPIA_STARTER_KEY', None)
-            or os.environ.get('SMSETHIOPIA_STARTER_KEY')
-            or 'FITG9PJW63M4OLWDDKYE1IUG1XLVMOBDKF48H0EJ'
-        )
-        self.dev_phone = (
-            getattr(settings, 'SMS_DEV_PHONE', None)
-            or os.environ.get('SMS_DEV_PHONE')
-            or '251937381801'
-        )
-
+        self.starter_key = _resolve_setting('SMSETHIOPIA_STARTER_KEY')
+        self.dev_phone = _resolve_setting('SMS_DEV_PHONE')
     def normalize_msisdn(self, phone: str) -> str:
         cleaned = "".join(ch for ch in str(phone).strip() if ch.isdigit())
         if cleaned.startswith("251"):
@@ -275,15 +356,29 @@ class SMSEthiopiaProvider(SMSProviderBase):
         import os, sys
         self.last_error = None
         self.last_details = {}
-        if not self.api_key or self.api_key in ('test_key', 'your_key_here'):
+
+        if not phone_number:
+            self.last_error = "Missing recipient phone number."
+            self.last_details = {'error': 'MISSING_PHONE'}
+            return False
+
+        has_creds = bool(self.api_key and self.api_key not in ('test_key', 'your_key_here'))
+        if not has_creds:
+            if not is_sms_simulation_allowed():
+                self.last_error = "SMSEthiopia credentials (API key) missing or unconfigured in production environment."
+                self.last_details = {'simulated': False, 'error': 'MISSING_CREDENTIALS'}
+                logger.error("[SMSEthiopia] Dispatch aborted: Missing API key in production.")
+                return False
             logger.warning("[SMSEthiopia] No live API key configured. Simulating dispatch.")
             _safe_console_print(f"[SMSEthiopia SIMULATION to {phone_number}]: {message}")
             self.last_details = {'simulated': True}
             return True
 
-        # Check if entire SMS simulation mode is forced via environment
-        force_simulation = os.environ.get('SMS_SIMULATION_MODE', 'False').lower() in ('true', '1', 'yes')
-        if force_simulation:
+        # Check if entire SMS simulation mode is forced via environment or settings
+        if is_sms_simulation_allowed() and (
+            getattr(settings, 'SMS_SIMULATION_MODE', False) or
+            os.environ.get('SMS_SIMULATION_MODE', '').strip().lower() in ('true', '1', 'yes')
+        ):
             logger.info(f"[SMSEthiopia FORCED SIMULATION to {phone_number}]: {message}")
             _safe_console_print(f"[SMSEthiopia SIMULATION to {phone_number}]: {message}")
             self.last_details = {'simulated': True}
@@ -306,13 +401,33 @@ class SMSEthiopiaProvider(SMSProviderBase):
         try:
             # 1. Primary dispatch attempt with configured API key
             res = requests.post("https://smsethiopia.com/api/sms/send", json=payload, headers=headers, timeout=12)
+            
+            err_text = ""
+            is_error_payload = False
             if res.status_code in (200, 201):
-                logger.info(f"[SMSEthiopia SMS SUCCESS] Dispatched to {msisdn} | HTTP {res.status_code}")
-                _safe_console_print(f"[SMSEthiopia SMS SUCCESS] Dispatched to {msisdn}: {res.text}")
-                self.last_details = {'direct_delivered': True, 'msisdn': msisdn}
-                return True
+                try:
+                    data = res.json()
+                except Exception:
+                    data = {}
 
-            err_text = res.text or ""
+                if isinstance(data, dict):
+                    if data.get('error') is True or data.get('status') in ('error', 'failed', 'FAIL'):
+                        is_error_payload = True
+                        err_text = data.get('error_message') or data.get('message') or data.get('error') or str(data)
+                    elif 'error_message' in data or 'error_code' in data:
+                        is_error_payload = True
+                        err_text = data.get('error_message') or str(data.get('error_code'))
+                    elif data.get('success') is False:
+                        is_error_payload = True
+                        err_text = data.get('message') or "Provider reported dispatch failure"
+
+                if not is_error_payload:
+                    logger.info(f"[SMSEthiopia SMS SUCCESS] Dispatched to {msisdn} | HTTP {res.status_code}")
+                    _safe_console_print(f"[SMSEthiopia SMS SUCCESS] Dispatched to {msisdn}: {res.text}")
+                    self.last_details = {'direct_delivered': True, 'msisdn': msisdn}
+                    return True
+            else:
+                err_text = res.text or ""
             is_sender_id_pending = (
                 "10006" in err_text
                 or "SenderID not approved" in err_text
@@ -332,7 +447,22 @@ class SMSEthiopiaProvider(SMSProviderBase):
                     headers={'KEY': self.starter_key, 'Content-Type': 'application/json'},
                     timeout=12
                 )
-                if res_starter.status_code in (200, 201):
+                starter_data = {}
+                try:
+                    starter_data = res_starter.json()
+                except Exception:
+                    starter_data = {}
+
+                starter_is_error = False
+                if isinstance(starter_data, dict):
+                    if starter_data.get('error') is True or starter_data.get('status') in ('error', 'failed', 'FAIL'):
+                        starter_is_error = True
+                    elif 'error_message' in starter_data or 'error_code' in starter_data:
+                        starter_is_error = True
+                    elif starter_data.get('success') is False:
+                        starter_is_error = True
+
+                if not starter_is_error and res_starter.status_code in (200, 201):
                     logger.info(f"[SMSEthiopia STARTER FALLBACK SUCCESS] Dispatched to {msisdn} | HTTP {res_starter.status_code}")
                     _safe_console_print(f"[SMSEthiopia STARTER FALLBACK SUCCESS] Dispatched to {msisdn}: {res_starter.text}")
                     self.last_details = {'direct_delivered': True, 'msisdn': msisdn, 'via': 'starter_fallback'}
@@ -348,21 +478,12 @@ class SMSEthiopiaProvider(SMSProviderBase):
             # Check if simulation/dev-mode fallback is allowed
             simulate_unwhitelisted = getattr(settings, 'SMS_SIMULATE_UNWHITELISTED', None)
             if simulate_unwhitelisted is None:
-                simulate_unwhitelisted = getattr(settings, 'DEBUG', False) or is_test_run or (
-                    os.environ.get('SMS_SIMULATE_UNWHITELISTED', 'True').lower() in ('true', '1', 'yes')
+                simulate_unwhitelisted = is_sms_simulation_allowed() and (
+                    os.environ.get('SMS_SIMULATE_UNWHITELISTED', 'False').lower() in ('true', '1', 'yes')
                 )
 
-            # 3. In test runs (mocked or headless), fulfill test assertions cleanly
-            if is_test_run and simulate_unwhitelisted:
-                if is_unwhitelisted:
-                    self.last_details = {'simulated': True, 'reason': 'STARTER_UNWHITELISTED_SIMULATED', 'msisdn': msisdn}
-                    return True
-                if is_sender_id_pending:
-                    self.last_details = {'simulated': True, 'reason': 'BUSINESS_SENDERID_PENDING_SIMULATED', 'msisdn': msisdn}
-                    return True
-
-            # 4. In DEBUG mode or simulation mode: fulfill unwhitelisted numbers via local simulation without cross-parent rerouting
-            if (is_unwhitelisted or is_sender_id_pending) and (getattr(settings, 'DEBUG', False) or simulate_unwhitelisted):
+            # In development/test simulation mode ONLY or when explicitly enabled via setting:
+            if (is_unwhitelisted or is_sender_id_pending) and simulate_unwhitelisted:
                 notice = (
                     f"[SMSEthiopia DEV NOTICE]: Recipient {msisdn} simulated locally for development testing (unwhitelisted on Starter campaign)."
                 )
@@ -379,7 +500,7 @@ class SMSEthiopiaProvider(SMSProviderBase):
             elif is_unwhitelisted:
                 self.last_error = (
                     f"SMSEthiopia Starter Account limitation: Recipient {msisdn} is not whitelisted in your "
-                    f"smsethiopia.com dashboard. Starter campaigns only deliver to verified numbers (+251937381801). "
+                    f"smsethiopia.com dashboard. Starter campaigns only deliver to verified numbers. "
                     f"To send real SMS to all parents, whitelist their number in smsethiopia.com or upgrade to an approved campaign or switch to AfroMessage."
                 )
             else:
@@ -513,12 +634,63 @@ class EmailService:
 
         success = cls.send_email(parent_user.email, subject, body)
         if success:
+            # Security: Do not persist temporary passwords in database notification logs.
+            # Record credential-free audit metadata for the sent activation email.
+            log_message = (
+                f"Parent Portal Welcome & Verification email dispatched to {parent_user.email}.\n"
+                f"Student: {student_name}\n"
+                f"Username: {parent_user.username}\n"
+                f"Credentials: [CONFIDENTIAL_CREDENTIAL_ISSUED]"
+            )
             NotificationLog.objects.create(
                 school=school,
                 recipient=parent_user,
                 channel='EMAIL',
                 subject=subject,
-                message=body,
+                message=log_message,
+                status='SENT'
+            )
+        return success
+
+    @classmethod
+    def send_user_invitation_email(cls, school, user, setup_url: str) -> bool:
+        """
+        Sends an account setup / invitation link to a newly created Teacher, Staff,
+        Student, or Parent. Avoids transmitting raw passwords.
+        """
+        if not user or not getattr(user, 'email', None):
+            return False
+
+        school_name = getattr(school, 'name', 'School')
+        user_name = user.get_full_name() or user.first_name or user.username
+        role_label = user.get_role_display() if hasattr(user, 'get_role_display') else 'Staff'
+
+        subject = f"🎓 [{school_name}] Activate Your {role_label} Account"
+        body = (
+            f"Dear {user_name},\n\n"
+            f"An account has been created for you at {school_name} with the role of {role_label}.\n\n"
+            f"🔑 ACCOUNT ACTIVATION:\n"
+            f"• Username: {user.username}\n"
+            f"• Setup Link: {setup_url}\n\n"
+            f"Please visit the setup link above to configure your personal password. "
+            f"This link is single-use and will expire in 3 days for security.\n\n"
+            f"Best regards,\n"
+            f"{school_name} Administration"
+        )
+        success = cls.send_email(user.email, subject, body)
+        if success:
+            log_message = (
+                f"Account activation invitation dispatched to {user.email}.\n"
+                f"Role: {role_label}\n"
+                f"Username: {user.username}\n"
+                f"Activation: [ONE_TIME_SETUP_LINK_ISSUED]"
+            )
+            NotificationLog.objects.create(
+                school=school,
+                recipient=user,
+                channel='EMAIL',
+                subject=subject,
+                message=log_message,
                 status='SENT'
             )
         return success
@@ -566,46 +738,30 @@ class NotificationService:
         if cls._sms_provider is not None:
             return cls._sms_provider
 
-        import sys
-        if getattr(settings, 'TESTING', False) or 'test' in sys.argv or 'pytest' in sys.modules:
-            return MockSMSProvider()
-
         # 1. Check Hahu.io SMS API secret and device ID (primary gateway)
-        hahu_secret = (
-            getattr(settings, 'HAHU_API_SECRET', None)
-            or os.environ.get('HAHU_API_SECRET')
-        )
-        hahu_device = (
-            getattr(settings, 'HAHU_DEVICE_ID', None)
-            or os.environ.get('HAHU_DEVICE_ID')
-        )
+        hahu_secret = _resolve_setting('HAHU_API_SECRET')
+        hahu_device = _resolve_setting('HAHU_DEVICE_ID')
         if hahu_secret and hahu_device and hahu_secret not in ('test_key', 'your_key_here'):
             return HahuSMSProvider(
-                api_url=getattr(settings, 'HAHU_API_URL', 'https://hahu.io/api/send/sms'),
+                api_url=_resolve_setting('HAHU_API_URL') or 'https://hahu.io/api/send/sms',
                 api_secret=hahu_secret,
                 device_id=hahu_device,
-                sim_slot=getattr(settings, 'HAHU_SIM_SLOT', 1),
-                priority=getattr(settings, 'HAHU_PRIORITY', 1),
+                sim_slot=_resolve_setting('HAHU_SIM_SLOT') or 1,
+                priority=_resolve_setting('HAHU_PRIORITY') or 1,
             )
 
         # 2. Check SMSEthiopia API key
-        smsethiopia_key = (
-            getattr(settings, 'SMSETHIOPIA_API_KEY', None)
-            or os.environ.get('SMSETHIOPIA_API_KEY')
-        )
+        smsethiopia_key = _resolve_setting('SMSETHIOPIA_API_KEY')
         if smsethiopia_key and smsethiopia_key not in ('test_key', 'your_key_here'):
             return SMSEthiopiaProvider(api_key=smsethiopia_key)
 
         # 3. Check AfroMessage API key
-        afromessage_key = (
-            getattr(settings, 'AFROMESSAGE_API_KEY', None)
-            or os.environ.get('AFROMESSAGE_API_KEY')
-        )
+        afromessage_key = _resolve_setting('AFROMESSAGE_API_KEY')
         if afromessage_key and afromessage_key not in ('test_key', 'your_key_here'):
             return AfroMessageSMSProvider(api_key=afromessage_key)
 
         # 4. Check generic SMS_API_KEY
-        generic_key = os.environ.get('SMS_API_KEY')
+        generic_key = _resolve_setting('SMS_API_KEY')
         if generic_key and generic_key not in ('test_key', 'your_key_here'):
             return SMSEthiopiaProvider(api_key=generic_key)
 
@@ -614,6 +770,21 @@ class NotificationService:
     @classmethod
     def set_sms_provider(cls, provider: SMSProviderBase):
         cls._sms_provider = provider
+
+    @classmethod
+    def send_sms(cls, phone_number: str, message: str) -> bool:
+        """
+        Direct SMS dispatch method on NotificationService.
+        Dispatches via active configured SMS provider, recording failure reasons if unsuccessful.
+        """
+        if not phone_number:
+            cls._last_failure_reason = "Missing recipient phone number."
+            return False
+        provider = cls.get_sms_provider()
+        success = provider.send_sms(phone_number, message)
+        if not success:
+            cls._last_failure_reason = getattr(provider, 'last_error', None) or "SMS Gateway unreachable"
+        return success
 
     @classmethod
     def send_notification(cls, school, recipient_user, channel: str, message: str, subject: str = None, category: str = 'announcement', phone_number: str = None, email_address: str = None):
@@ -646,11 +817,14 @@ class NotificationService:
             phone = phone_number or (getattr(recipient_user, 'phone', None) if recipient_user else None)
             if not phone and recipient_user and hasattr(recipient_user, 'parent_profile'):
                 phone = getattr(recipient_user.parent_profile, 'phone', None)
-            provider = cls.get_sms_provider()
-            success = provider.send_sms(phone, message)
-            if not success:
-                failure_reason = getattr(provider, 'last_error', None) or "SMS Gateway unreachable"
+            if not phone:
+                success = False
+                failure_reason = "Missing recipient phone number."
                 cls._last_failure_reason = failure_reason
+            else:
+                success = cls.send_sms(phone, message)
+                if not success:
+                    failure_reason = cls._last_failure_reason
 
         elif channel == NotificationChannel.TELEGRAM:
             success = TelegramService.send_telegram_message(recipient_user, message) if recipient_user else False

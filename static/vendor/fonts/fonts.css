@@ -1,0 +1,15 @@
+/* Local System Font Fallbacks for Inter and Outfit */
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: local('Inter'), local('Segoe UI'), local('Roboto'), local('Helvetica Neue'), sans-serif;
+}
+@font-face {
+  font-family: 'Outfit';
+  font-style: normal;
+  font-weight: 400 900;
+  font-display: swap;
+  src: local('Outfit'), local('Segoe UI'), local('Arial'), sans-serif;
+}

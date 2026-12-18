@@ -131,14 +131,29 @@ def seattle_academy_website_view(request):
         news_list = SchoolNews.objects.filter(school=school, is_published=True, is_featured=True).order_by('order', '-created_at')
         # Only show gallery items selected for main/home page display, respecting custom order sequence
         gallery_list = SchoolGallery.objects.filter(school=school, is_featured=True).order_by('order', '-created_at')
+
+        from apps.teachers.models import TeacherVacancy, VacancyStatus
+        from .views_careers import ensure_sample_vacancies
+        ensure_sample_vacancies(school)
+        # Only show open vacancies selected for main/home page display
+        vacancies = TeacherVacancy.objects.filter(
+            school=school, status=VacancyStatus.OPEN, is_featured=True
+        ).select_related('department', 'subject').order_by('application_deadline')[:4]
     else:
         news_list = []
         gallery_list = []
+        vacancies = []
+
+    from apps.students.models import AdmissionSetting
+    admission_setting = AdmissionSetting.get_for_school(school) if school else None
 
     return render(request, 'public/seattle_academy_home.html', {
         'news_list': news_list,
         'gallery_list': gallery_list,
-        'school': school
+        'vacancies': vacancies,
+        'school': school,
+        'admission_setting': admission_setting,
+        'is_admission_open': admission_setting.is_currently_open() if admission_setting else True,
     })
 
 
@@ -166,8 +181,12 @@ def seattle_academy_news_gallery_view(request):
 def seattle_academy_about_view(request):
     """Dedicated About Us page for Seattle Academy."""
     school = School.objects.filter(Q(code='SEA') | Q(code='SEATTLE') | Q(name__icontains='SEATTLE')).first()
+    from apps.students.models import AdmissionSetting
+    admission_setting = AdmissionSetting.get_for_school(school) if school else None
     return render(request, 'public/seattle_academy_about.html', {
-        'school': school
+        'school': school,
+        'admission_setting': admission_setting,
+        'is_admission_open': admission_setting.is_currently_open() if admission_setting else True,
     })
 
 
@@ -863,7 +882,7 @@ def admin_dashboard(request):
                     student.user.save()
                     student.current_password_display = new_password
                     student.save()
-                    messages.success(request, f"Student password updated to '{new_password}' for {student.full_name}.")
+                    messages.success(request, f"Student password updated successfully for {student.full_name}.")
                 elif target_type == 'PARENT':
                     parent = student.primary_guardian
                     if parent:
@@ -872,7 +891,7 @@ def admin_dashboard(request):
                         parent.user.save()
                         parent.current_password_display = new_password
                         parent.save()
-                        messages.success(request, f"Parent password updated to '{new_password}' for {student.full_name}'s guardian ({parent.user.username}).")
+                        messages.success(request, f"Parent password updated successfully for {student.full_name}'s guardian ({parent.user.username}).")
                     else:
                         messages.error(request, f"No parent profile linked to {student.full_name}.")
             return redirect('admin_dashboard')
@@ -947,6 +966,7 @@ def admin_dashboard(request):
     moe_report = EthiopianEducationReportingService.generate_standardized_report(school, current_ay) if current_ay else {}
 
     existing_parents = ParentProfile.objects.filter(school=school).select_related('user').prefetch_related(
+        'guardianships__student__enrollments__academic_year',
         'guardianships__student__enrollments__grade',
         'guardianships__student__enrollments__section'
     )
@@ -1446,11 +1466,27 @@ def initiate_chapa_payment_view(request, invoice_id):
 
 
 def health_check_view(request):
-    return JsonResponse({'status': 'healthy', 'database': 'healthy', 'service': 'Ethiopian School SaaS'})
+    try:
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1;")
+        db_status = 'healthy'
+    except Exception as e:
+        return JsonResponse({'status': 'unhealthy', 'database': 'error', 'detail': str(e)}, status=503)
+
+    return JsonResponse({'status': 'healthy', 'database': db_status, 'service': 'Ethiopian School SaaS'})
 
 
 def readiness_check_view(request):
-    return JsonResponse({'status': 'ready', 'database': 'connected', 'cache': 'operational'})
+    try:
+        from django.db import connection
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT 1;")
+        db_status = 'connected'
+    except Exception as e:
+        return JsonResponse({'status': 'not_ready', 'database': 'error', 'detail': str(e)}, status=503)
+
+    return JsonResponse({'status': 'ready', 'database': db_status, 'cache': 'operational'})
 
 
 @login_required
@@ -1561,6 +1597,8 @@ def user_management_view(request):
         )
     elif current_role == 'PARENT':
         users = users.prefetch_related('parent_profile__guardianships__student')
+    elif current_role == 'TEACHER':
+        users = users.select_related('teacher_profile')
 
     # Fetch Grades and Sections for dropdowns
     grades = Grade.objects.filter(school=school).order_by('level')

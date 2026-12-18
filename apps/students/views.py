@@ -322,16 +322,123 @@ def student_dashboard_view(request):
 @login_required
 def admissions_dashboard(request):
     """
-    Dashboard for admission officers to review new student applications.
+    Dashboard for admission officers to review new student applications,
+    toggle and configure the admission lock gate, and manage waitlist inquiries.
     """
+    import datetime
+    from apps.students.models import AdmissionSetting, AdmissionInquiry
+    from apps.academics.models import AcademicYear
+
     school = getattr(request, 'school', None)
     if not school and getattr(request.user, 'school', None):
         school = request.user.school
-        
+
+    setting = AdmissionSetting.get_for_school(school)
+
+    if request.method == 'POST':
+        action = request.POST.get('action')
+
+        # 1-Click Quick Toggle
+        if action == 'toggle_gate':
+            setting.is_open = not setting.is_open
+            setting.save()
+            if setting.is_currently_open():
+                messages.success(request, f"Student admissions for {school.name} are now OPEN. Prospective parents can submit applications.")
+            else:
+                messages.warning(request, f"Student admissions for {school.name} are now LOCKED. Public forms are closed and inquiry waitlist is active.")
+            return redirect('students:admissions')
+
+        # Comprehensive Settings Update
+        elif action == 'update_settings':
+            setting.is_open = (request.POST.get('is_open') in ['true', '1', 'on'])
+            
+            open_d = request.POST.get('opening_date', '').strip()
+            close_d = request.POST.get('closing_date', '').strip()
+            ay_id = request.POST.get('target_academic_year_id', '').strip()
+
+            setting.opening_date = datetime.date.fromisoformat(open_d) if open_d else None
+            setting.closing_date = datetime.date.fromisoformat(close_d) if close_d else None
+
+            if ay_id:
+                try:
+                    setting.target_academic_year = AcademicYear.objects.get(id=ay_id, school=school)
+                except AcademicYear.DoesNotExist:
+                    pass
+            else:
+                setting.target_academic_year = None
+
+            setting.locked_title = request.POST.get('locked_title', '').strip() or f"{school.name} Admissions Currently Closed"
+            setting.locked_message = request.POST.get('locked_message', '').strip() or "Online student admission for the upcoming academic year is currently closed."
+            setting.allow_inquiries_when_locked = (request.POST.get('allow_inquiries_when_locked') in ['true', '1', 'on'])
+            setting.contact_phone = request.POST.get('contact_phone', '').strip()
+            setting.contact_email = request.POST.get('contact_email', '').strip()
+            setting.save()
+
+            messages.success(request, "Admission gate settings and schedule updated successfully.")
+            return redirect('students:admissions')
+
+        elif action == 'notify_inquiry':
+            from apps.students.services_admission import dispatch_waitlist_inquiry_notification
+            inq_id = request.POST.get('inquiry_id')
+            if inq_id:
+                inq = AdmissionInquiry.objects.filter(id=inq_id, school=school).first()
+                if inq:
+                    res = dispatch_waitlist_inquiry_notification(inq, request=request)
+                    channels_desc = " + ".join(res['channels']) if res['channels'] else "SMS"
+                    messages.success(
+                        request,
+                        f"Opening notification dispatched successfully to {inq.parent_name} via {channels_desc}! "
+                        f"(Phone: {inq.phone_number}{f', Email: {inq.email}' if inq.email else ''})"
+                    )
+            return redirect('students:admissions')
+
+        elif action == 'notify_all_inquiries':
+            from apps.students.services_admission import dispatch_all_waitlist_inquiries
+            res = dispatch_all_waitlist_inquiries(school, request=request)
+            if res['notified_count'] > 0:
+                messages.success(
+                    request,
+                    f"Successfully broadcasted admissions opening notification to all {res['notified_count']} waitlist parent(s) with 1 click! "
+                    f"({res['sms_success_count']} SMS delivered, {res['email_success_count']} Emails delivered)."
+                )
+            else:
+                messages.info(request, "No pending waitlist inquiries found to notify.")
+            return redirect('students:admissions')
+
+        elif action == 'mark_inquiry_notified':
+            inq_id = request.POST.get('inquiry_id')
+            if inq_id:
+                inq = AdmissionInquiry.objects.filter(id=inq_id, school=school).first()
+                if inq:
+                    inq.is_notified = True
+                    inq.save()
+                    messages.success(request, f"Inquiry for {inq.parent_name} marked as notified.")
+            return redirect('students:admissions')
+
     applications = StudentApplication.objects.filter(school=school).order_by('-created_at')
-    
+    inquiries = AdmissionInquiry.objects.filter(school=school).order_by('-created_at')
+    academic_years = AcademicYear.objects.filter(school=school).order_by('-is_active', '-gregorian_start_date')
+
+    pending_count = applications.filter(status=ApplicationStatus.PENDING).count()
+    accepted_count = applications.filter(status=ApplicationStatus.ACCEPTED).count()
+    rejected_count = applications.filter(status=ApplicationStatus.REJECTED).count()
+    registered_count = applications.filter(status=ApplicationStatus.REGISTERED).count()
+
+    admission_stats = [
+        (pending_count, 'Pending Review', 'text-amber-500'),
+        (accepted_count, 'Accepted', 'text-emerald-500'),
+        (rejected_count, 'Rejected', 'text-red-500'),
+        (registered_count, 'Registered', 'text-blue-500'),
+    ]
+
     return render(request, 'students/admissions_dashboard.html', {
         'applications': applications,
+        'admission_setting': setting,
+        'is_admission_open': setting.is_currently_open() if setting else True,
+        'admission_stats': admission_stats,
+        'inquiries': inquiries,
+        'inquiries_pending_count': inquiries.filter(is_notified=False).count(),
+        'academic_years': academic_years,
     })
 
 @login_required
@@ -355,7 +462,44 @@ def review_application(request, application_id):
             application.reviewed_by = request.user
             application.save()
             messages.info(request, f"Application {application.application_number} rejected.")
+        elif action == 'schedule_appointment':
+            import datetime
+            from apps.students.services_admission import schedule_admission_appointment
+            date_str = request.POST.get('appointment_date')
+            time_slot = request.POST.get('appointment_time_slot', '').strip()
+            station = request.POST.get('assigned_station', '').strip()
+            req_docs = request.POST.get('required_documents', '').strip()
+
+            if date_str and time_slot:
+                try:
+                    parsed_d = datetime.date.fromisoformat(date_str)
+                    res = schedule_admission_appointment(
+                        application=application,
+                        appointment_date=parsed_d,
+                        appointment_time_slot=time_slot,
+                        assigned_station=station or None,
+                        required_documents=req_docs or None,
+                        request=request
+                    )
+                    messages.success(request, f"Scheduled campus verification visit for {application.first_name}! Token: {application.queue_token}. Notification sent via SMS & Email.")
+                except ValueError:
+                    messages.error(request, "Invalid appointment date format.")
+            else:
+                messages.error(request, "Please provide both appointment date and time window.")
             return redirect('students:review_application', application_id=application.id)
+
+        elif action == 'auto_schedule':
+            from apps.students.services_admission import auto_assign_admission_slot
+            res = auto_assign_admission_slot(application, request=request)
+            messages.success(request, f"Automatically staggered and scheduled slot: {application.appointment_date} ({application.appointment_time_slot}), Token: {application.queue_token}.")
+            return redirect('students:review_application', application_id=application.id)
+
+        elif action == 'resend_appointment_notification':
+            from apps.students.services_admission import dispatch_admission_appointment_notifications
+            res = dispatch_admission_appointment_notifications(application, request=request)
+            messages.success(request, f"Appointment pass re-sent to parent via SMS and Email.")
+            return redirect('students:review_application', application_id=application.id)
+
         elif action == 'register':
             from apps.accounts.models import User, UserRole
             from apps.parents.models import ParentProfile, GuardianRelationship
@@ -463,11 +607,14 @@ def review_application(request, application_id):
     )
     suggested_student_id = StudentProfile.generate_next_student_id(school)
 
+    from apps.students.services_admission import ADMISSION_SLOTS
+
     return render(request, 'students/review_application.html', {
         'application': application,
         'sections': sections,
         'existing_parents': existing_parents,
         'suggested_student_id': suggested_student_id,
+        'admission_slots': ADMISSION_SLOTS,
     })
 
 @login_required
@@ -734,7 +881,7 @@ def student_profile_admin_view(request, student_id):
                     student.user.save()
                     student.current_password_display = new_password
                     student.save()
-                    messages.success(request, f"Password for student '{student.full_name}' ({student.user.username}) updated to '{new_password}'.")
+                    messages.success(request, f"Password for student '{student.full_name}' ({student.user.username}) updated successfully.")
                 elif target_type == 'PARENT':
                     parent = student.primary_guardian
                     if parent:
@@ -743,7 +890,7 @@ def student_profile_admin_view(request, student_id):
                         parent.user.save()
                         parent.current_password_display = new_password
                         parent.save()
-                        messages.success(request, f"Password for parent '{parent.user.username}' updated to '{new_password}'.")
+                        messages.success(request, f"Password for parent '{parent.user.username}' updated successfully.")
                     else:
                         messages.error(request, "No parent profile linked to this student.")
             else:
@@ -902,7 +1049,7 @@ def student_profile_admin_view(request, student_id):
                     student=student
                 )
 
-            messages.success(request, f"Parent/Guardian '{parent_user.get_full_name() or parent_user.username}' created and linked successfully! (Username: {username}, Password: {password})")
+            messages.success(request, f"Parent/Guardian '{parent_user.get_full_name() or parent_user.username}' created and linked successfully! (Username: {username})")
             return redirect('students:admin_profile', student_id=student.id)
 
         elif action == 'link_existing_parent':

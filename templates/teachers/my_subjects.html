@@ -33,9 +33,12 @@
             </p>
             <p class="text-xs text-slate-500 mt-3"><i class="fa-solid fa-users mr-1"></i> {{ assignment.section.capacity }} Students (Max)</p>
         </div>
-        <div class="border-t border-slate-100 bg-slate-50 px-6 py-4">
+        <div class="border-t border-slate-100 bg-slate-50 px-6 py-4 flex flex-col gap-2">
             <a href="{% url 'teachers:assessments' assignment.id %}" class="w-full inline-flex justify-center items-center px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-xl text-white bg-brand-600 hover:bg-brand-700 transition">
                 <i class="fa-solid fa-pen-to-square mr-2"></i> Manage Marks
+            </a>
+            <a href="{% url 'assessments:student_monitoring' %}?section_id={{ assignment.section.id }}&subject_id={{ assignment.subject.id }}" class="w-full inline-flex justify-center items-center px-3 py-1.5 border border-slate-200 text-xs font-semibold rounded-xl text-slate-700 bg-white hover:bg-slate-100 transition">
+                <i class="fa-solid fa-chart-line text-emerald-600 mr-1.5"></i> Lesson Monitoring (E/S/N/P)
             </a>
         </div>
     </div>

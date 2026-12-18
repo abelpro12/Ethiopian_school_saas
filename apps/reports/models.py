@@ -42,12 +42,12 @@ class RegionalReportTemplate(models.Model):
     def __str__(self):
         return f"Report Template: {self.name}"
 
-class HistoricalTranscriptYear(models.Model):
+class HistoricalTranscriptYear(TenantAwareModel):
     """
     Stores legacy transcript data for students who completed earlier grades 
     before the school started using the SaaS.
     """
-    school = models.ForeignKey(School, on_delete=models.CASCADE, related_name='historical_transcripts')
+    school = models.ForeignKey('tenants.School', on_delete=models.CASCADE, related_name='historical_transcripts')
     student = models.ForeignKey('students.StudentProfile', on_delete=models.CASCADE, related_name='historical_transcripts')
     
     grade_name = models.CharField(max_length=50, help_text="e.g. Grade 9, Grade 10")

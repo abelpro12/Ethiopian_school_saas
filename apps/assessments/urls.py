@@ -1,5 +1,5 @@
 from django.urls import path
-from . import views, annual_views, views_grading, views_interventions, views_sms
+from . import views, annual_views, views_grading, views_interventions, views_sms, views_monitoring, views_leadership
 
 app_name = 'assessments'
 
@@ -44,6 +44,19 @@ urlpatterns = [
     path('interventions/create/', views_interventions.create_intervention_view, name='create_intervention'),
     path('interventions/<int:pk>/update/', views_interventions.update_intervention_view, name='update_intervention'),
     path('interventions/<int:pk>/sms/', views_interventions.send_parent_sms_view, name='send_parent_sms'),
+
+    # Seattle Academy Student Lesson & Bi-Weekly Performance Monitoring Routes (E, S, N, P)
+    path('monitoring/', views_monitoring.student_monitoring_dashboard, name='student_monitoring'),
+    path('monitoring/create/', views_monitoring.create_monitoring_sheet, name='create_monitoring_sheet'),
+    path('monitoring/<int:sheet_id>/', views_monitoring.student_monitoring_sheet_entry, name='monitoring_sheet_entry'),
+    path('monitoring/quick-save/', views_monitoring.quick_save_monitoring_entry, name='quick_save_monitoring_entry'),
+    path('monitoring/entry/<int:entry_id>/intervention/', views_monitoring.create_intervention_from_monitoring, name='create_intervention_from_monitoring'),
+    path('monitoring/<int:sheet_id>/formalize-interventions/', views_monitoring.batch_formalize_interventions, name='batch_formalize_interventions'),
+    path('monitoring/<int:sheet_id>/print/', views_monitoring.print_official_monitoring_sheet, name='print_official_monitoring_sheet'),
+    path('monitoring/<int:sheet_id>/delete/', views_monitoring.delete_monitoring_sheet, name='delete_monitoring_sheet'),
+
+    # Executive Academic Intelligence & Leadership Command Center (Seattle Academy QA)
+    path('command-center/', views_leadership.academic_command_center, name='academic_command_center'),
 
     # Annual Promotion Engine
     path('annual-dashboard/', annual_views.annual_dashboard, name='annual_dashboard'),

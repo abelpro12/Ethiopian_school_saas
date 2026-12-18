@@ -107,33 +107,33 @@
     <!-- MAIN HEADER -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md header-shadow transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
+            <div class="flex items-center justify-between h-20 gap-2 xl:gap-4">
                 
                 <!-- Logo Badge -->
-                <a href="{% url 'seattle_academy_home' %}" class="flex items-center gap-3.5 group">
-                    <div class="w-12 h-12 rounded-2xl bg-white p-1 shadow-md border border-slate-100 group-hover:scale-105 transition transform flex items-center justify-center overflow-hidden">
+                <a href="{% url 'seattle_academy_home' %}" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white p-1 shadow-md border border-slate-100 group-hover:scale-105 transition transform flex items-center justify-center shrink-0 overflow-hidden">
                         <img src="{% static 'images/seattle_academy_logo.png' %}" alt="Seattle Academy Emblem" class="w-full h-full object-contain">
                     </div>
-                    <div>
-                        <span class="font-heading font-extrabold text-2xl tracking-tight text-saBlue-600 group-hover:text-saBlue-700 transition">Seattle Academy</span>
-                        <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase">News, Events & Media Gallery</p>
+                    <div class="shrink-0">
+                        <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-saBlue-600 group-hover:text-saBlue-700 transition block leading-tight">Seattle Academy</span>
+                        <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase hidden 2xl:block">News, Events & Media Gallery</p>
                     </div>
                 </a>
 
                 <!-- Navigation & Portal Login -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 xl:gap-3 shrink-0">
                     <a href="{% url 'seattle_academy_home' %}" 
-                       class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-2">
+                       class="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-2 whitespace-nowrap">
                         <i class="fa-solid fa-house text-saBlue-600"></i>
                         Home
                     </a>
                     <a href="{% url 'seattle_academy_about' %}" 
-                       class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-2">
+                       class="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-2 whitespace-nowrap">
                         <i class="fa-solid fa-circle-info text-saOrange-500"></i>
                         About Us
                     </a>
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="px-5 py-2.5 rounded-xl bg-saBlue-600 hover:bg-saBlue-700 text-white font-bold text-xs shadow-md shadow-saBlue-600/30 transition flex items-center gap-2">
+                       class="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-saBlue-600 hover:bg-saBlue-700 text-white font-bold text-xs shadow-md shadow-saBlue-600/30 transition flex items-center gap-2 whitespace-nowrap">
                         <i class="fa-solid fa-lock text-saOrange-400"></i>
                         Portal Sign In
                     </a>
