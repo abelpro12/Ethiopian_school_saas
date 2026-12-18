@@ -275,7 +275,7 @@ AssertionError: <apps.notifications.services.MockSMSProvider object at 0x0000028
   - API documentation permission: Swagger/ReDoc restricted to authorized roles.
 - **Critical Security Flaws Found in Active Codebase:**
   1. **CRITICAL:** `apps/accounts/models.py` defines `current_password_plain = models.CharField(max_length=255, blank=True, null=True)`. In `User.set_password(self, raw_password)`: `self.current_password_plain = raw_password`. Similarly, `StudentProfile` and `ParentProfile` contain `current_password_display`. Migration `0003_remove_plaintext_password_storage` was reversed by migration `0004_user_current_password_plain`!
-  2. **HIGH:** Real/live API secrets hardcoded in test files (`tests/test_hahu_sms_provider.py` line 15: `"3c0ddcc92f951a2e65dc3d24076784c316170df7"`, `tests/test_report_card_sms.py` line 647: `"FITG9PJW63M4OLWDDKYE1IUG1XLVMOBDKF48H0EJ"`).
+  2. **HIGH:** Real/live API secrets hardcoded in test files (`tests/test_hahu_sms_provider.py` line 15: `"<REDACTED_HAHU_SECRET>"`, `tests/test_report_card_sms.py` line 647: `"<REDACTED_SMSETHIOPIA_KEY>"`).
   3. **HIGH:** `tests/api/test_rest_api.py` is a 7-line stub checking `endpoint.startswith("/api/v1/")`. DRF views have no automated authorization matrix tests.
   4. **MEDIUM:** CI workflow `.github/workflows/security.yml` defines `bandit` and `safety`, but neither tool is installed locally in `venv`.
 - **Recommendation:** Immediately purge plaintext password fields from all models and migrations; rotate any exposed API tokens; implement comprehensive OWASP Top 10 automated test suites.

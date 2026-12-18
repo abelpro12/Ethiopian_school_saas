@@ -88,7 +88,7 @@ The assessment identified **7 significant security vulnerabilities**:
   1. `tests/test_hahu_sms_provider.py` (lines 15–16):
      ```python
      api_secret="<REDACTED_HAHU_SECRET>",
-     device_id="00000000-0000-0000-1340-15b6e05d05d5",
+     device_id="<REDACTED_HAHU_DEVICE_ID>",
      ```
   2. `tests/test_report_card_sms.py` (line 647):
      ```python

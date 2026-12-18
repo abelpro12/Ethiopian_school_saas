@@ -12,8 +12,8 @@ class HahuSMSProviderTests(TestCase):
     def setUp(self):
         self.provider = HahuSMSProvider(
             api_url="https://hahu.io/api/send/sms",
-            api_secret="3c0ddcc92f951a2e65dc3d24076784c316170df7",
-            device_id="00000000-0000-0000-1340-15b6e05d05d5",
+            api_secret="test-hahu-secret-not-real",
+            device_id="00000000-0000-0000-0000-000000000000",
             sim_slot=1,
             priority=1
         )
@@ -44,8 +44,8 @@ class HahuSMSProviderTests(TestCase):
         self.assertEqual(args[0], "https://hahu.io/api/send/sms")
         self.assertIn("params", kwargs)
         params = kwargs["params"]
-        self.assertEqual(params["secret"], "3c0ddcc92f951a2e65dc3d24076784c316170df7")
-        self.assertEqual(params["device"], "00000000-0000-0000-1340-15b6e05d05d5")
+        self.assertEqual(params["secret"], "test-hahu-secret-not-real")
+        self.assertEqual(params["device"], "00000000-0000-0000-0000-000000000000")
         self.assertEqual(params["mode"], "devices")
         self.assertEqual(params["phone"], "+251937381801")
         self.assertEqual(params["message"], "Hello from Test Suite")
@@ -81,8 +81,8 @@ class HahuSMSProviderTests(TestCase):
 
     @override_settings(
         TESTING=False,
-        HAHU_API_SECRET="3c0ddcc92f951a2e65dc3d24076784c316170df7",
-        HAHU_DEVICE_ID="00000000-0000-0000-1340-15b6e05d05d5",
+        HAHU_API_SECRET="test-hahu-secret-not-real",
+        HAHU_DEVICE_ID="00000000-0000-0000-0000-000000000000",
         HAHU_API_URL="https://hahu.io/api/send/sms"
     )
     def test_notification_service_resolves_hahu_provider(self):

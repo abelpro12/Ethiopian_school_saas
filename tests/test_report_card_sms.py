@@ -644,7 +644,7 @@ class ReportCardSMSTests(TestCase):
         from unittest.mock import patch, MagicMock
 
         # 1. Test unwhitelisted with simulate_unwhitelisted = True
-        provider = SMSEthiopiaProvider(api_key="FITG9PJW63M4OLWDDKYE1IUG1XLVMOBDKF48H0EJ")
+        provider = SMSEthiopiaProvider(api_key="test-smsethiopia-key-not-real")
         from apps.notifications.services import MockSMSProvider
         try:
             NotificationService.set_sms_provider(provider)
