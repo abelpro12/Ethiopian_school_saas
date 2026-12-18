@@ -311,3 +311,56 @@ def setup_account_password(request, uidb64, token):
     resp = render(request, 'accounts/setup_password.html', {'user_obj': user, 'validlink': True})
     resp['Referrer-Policy'] = 'no-referrer'
     return resp
+
+
+@never_cache
+def forgot_password(request):
+    """
+    Self-service password reset request.
+
+    Emails the account's single-use, expiring setup link (the same token flow as
+    setup_account_password). The response is identical whether or not the
+    account exists, so it cannot be used to discover accounts. Rate limited per IP.
+    """
+    from django.core.mail import send_mail
+    from django.db.models import Q
+    from apps.accounts.utils import generate_account_setup_url
+
+    generic_msg = ("If an account with that username or email exists and has an email address, "
+                   "a password reset link has been sent. The link expires and can be used once.")
+
+    if request.method == 'POST':
+        identifier = (request.POST.get('identifier') or '').strip()[:150]
+        ip_hash = hashlib.sha256(get_trusted_client_ip(request).encode()).hexdigest()[:16]
+        try:
+            attempts = atomic_rate_limit_increment(cache, f"ratelimit:forgot_pw:{ip_hash}", timeout=900)
+        except Exception as exc:
+            logger.error(f"Rate limit cache failure on forgot-password: {exc}")
+            attempts = 0
+        if attempts > 10:
+            messages.error(request, "Too many reset requests from this network. Please wait 15 minutes.")
+            return redirect('forgot_password')
+
+        if identifier:
+            user = (User.objects
+                    .filter(Q(username__iexact=identifier) | Q(email__iexact=identifier), is_active=True)
+                    .exclude(email='').exclude(email__isnull=True)
+                    .first())
+            if user is not None:
+                link = generate_account_setup_url(request, user, invalidate_previous=False)
+                try:
+                    send_mail(
+                        subject="EthioSchool password reset",
+                        message=(f"Hello {user.get_full_name() or user.username},\n\n"
+                                 f"Use this link to choose a new password:\n{link}\n\n"
+                                 "If you did not ask for this, you can ignore this email."),
+                        from_email=getattr(settings, 'DEFAULT_FROM_EMAIL', None),
+                        recipient_list=[user.email],
+                        fail_silently=False,
+                    )
+                except Exception as exc:
+                    logger.error(f"Password reset email failed for user {user.pk}: {exc}")
+        messages.success(request, generic_msg)
+        return redirect('login')
+
+    return render(request, 'accounts/forgot_password.html')

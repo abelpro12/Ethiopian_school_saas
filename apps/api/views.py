@@ -22,7 +22,8 @@ from apps.students.models import StudentProfile
 from apps.attendance.models import AttendanceRecord
 from apps.assessments.models import StudentMark
 from apps.finance.models import StudentInvoice
-from .permissions import IsPasswordChangeCompleted
+from .permissions import IsPasswordChangeCompleted, RoleScopedAccess
+from core.permissions import roles as R
 from .serializers import (
     SchoolSerializer, AcademicYearSerializer, GradeSerializer, SectionSerializer,
     StudentProfileSerializer, AttendanceRecordSerializer, StudentMarkSerializer, StudentInvoiceSerializer,
@@ -31,8 +32,17 @@ from .serializers import (
 
 
 class TenantScopedViewSet(viewsets.ModelViewSet):
-    """Base ViewSet enforcing tenant isolation and password rotation on DRF API endpoints."""
-    permission_classes = [permissions.IsAuthenticated, IsPasswordChangeCompleted]
+    """Base ViewSet enforcing tenant isolation, role access and password rotation.
+
+    read_roles / write_roles: staff roles allowed to read / modify.
+    learner_lookup: ORM path from the model to StudentProfile ('' = the model is
+    StudentProfile). When set, students and parents only see their own / their
+    children's rows. When None the data is school-wide reference data.
+    """
+    permission_classes = [permissions.IsAuthenticated, IsPasswordChangeCompleted, RoleScopedAccess]
+    read_roles = R.STAFF
+    write_roles = R.ADMIN
+    learner_lookup = None
 
     def get_queryset(self):
         user = self.request.user
@@ -53,7 +63,14 @@ class TenantScopedViewSet(viewsets.ModelViewSet):
             if str(header_school_id) != str(school.id):
                 raise PermissionDenied("Cross-tenant access prohibited.")
 
-        return self.queryset.filter(school=school)
+        qs = self.queryset.filter(school=school)
+        role = R.role_of(user)
+        if role in R.LEARNERS and self.learner_lookup is not None:
+            prefix = f"{self.learner_lookup}__" if self.learner_lookup else ""
+            if role == 'STUDENT':
+                return qs.filter(**{f"{prefix}user": user})
+            return qs.filter(**{f"{prefix}guardianships__parent__user": user}).distinct()
+        return qs
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -100,21 +117,27 @@ class SchoolViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class AcademicYearViewSet(TenantScopedViewSet):
+    read_roles = R.STAFF | R.LEARNERS
     queryset = AcademicYear.objects.all().order_by('-gregorian_start_date', 'id')
     serializer_class = AcademicYearSerializer
 
 
 class GradeViewSet(TenantScopedViewSet):
+    read_roles = R.STAFF | R.LEARNERS
     queryset = Grade.objects.all().order_by('level', 'id')
     serializer_class = GradeSerializer
 
 
 class SectionViewSet(TenantScopedViewSet):
+    read_roles = R.STAFF | R.LEARNERS
     queryset = Section.objects.all().order_by('name', 'id')
     serializer_class = SectionSerializer
 
 
 class StudentProfileViewSet(TenantScopedViewSet):
+    read_roles = R.STAFF | R.LEARNERS
+    write_roles = R.REGISTRY
+    learner_lookup = ''  # the student record itself
     queryset = StudentProfile.objects.all().order_by('id')
     serializer_class = StudentProfileSerializer
     filter_backends = [filters.SearchFilter]
@@ -129,16 +152,25 @@ class StudentProfileViewSet(TenantScopedViewSet):
 
 
 class AttendanceRecordViewSet(TenantScopedViewSet):
+    read_roles = R.ACADEMIC_STAFF | R.LEARNERS
+    write_roles = R.ACADEMIC_STAFF
+    learner_lookup = 'student'
     queryset = AttendanceRecord.objects.all().order_by('-date', 'id')
     serializer_class = AttendanceRecordSerializer
 
 
 class StudentMarkViewSet(TenantScopedViewSet):
+    read_roles = R.ACADEMIC_STAFF | R.LEARNERS
+    write_roles = R.ACADEMIC_STAFF
+    learner_lookup = 'enrollment__student'
     queryset = StudentMark.objects.all().order_by('id')
     serializer_class = StudentMarkSerializer
 
 
 class StudentInvoiceViewSet(TenantScopedViewSet):
+    read_roles = R.FINANCE | R.LEARNERS
+    write_roles = R.FINANCE
+    learner_lookup = 'student'
     queryset = StudentInvoice.objects.all().order_by('id')
     serializer_class = StudentInvoiceSerializer
 

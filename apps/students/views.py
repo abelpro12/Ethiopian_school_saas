@@ -40,7 +40,7 @@ def student_dashboard_view(request):
             else:
                 student = None
 
-    if not student and getattr(user, 'role', None) not in ['SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL', 'REGISTRAR']:
+    if not student:
         messages.error(request, "Student profile not found.")
         return redirect('index')
 

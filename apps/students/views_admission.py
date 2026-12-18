@@ -1,5 +1,5 @@
 import uuid
-import random
+import secrets
 from django.shortcuts import render, redirect
 from django.contrib import messages
 
@@ -128,9 +128,9 @@ def public_admission_form_view(request):
         existing_id = request.POST.get('existing_student_id', '').strip()
 
         # Generate unique application number
-        app_number = f"APP-{school_code}-{random.randint(10000, 99999)}"
+        app_number = f"APP-{school_code}-{secrets.randbelow(90000) + 10000}"
         while StudentApplication.objects.filter(application_number=app_number).exists():
-            app_number = f"APP-{school_code}-{random.randint(10000, 99999)}"
+            app_number = f"APP-{school_code}-{secrets.randbelow(90000) + 10000}"
 
         app = StudentApplication.objects.create(
             school=school,

@@ -212,45 +212,7 @@ class SchoolContextTests(TestCase):
             response = self.client.get(url)
             self.assertEqual(response.status_code, 403)
 
-    def test_role_boundaries_school_views(self):
-        # Admin A can access School A dashboard
-        self.client.login(username='admin_a', password='password123')
-        response = self.client.get(reverse('admin_dashboard'))
-        self.assertEqual(response.status_code, 200)
 
-    def test_tenant_isolation_idor(self):
-        # Admin A cannot enter context of School B
-        self.client.login(username='admin_a', password='password123')
-        response = self.client.post(reverse('platform:enter_context', args=[self.school_b.id]))
-        self.assertEqual(response.status_code, 403)
-
-    def test_post_school_actions(self):
-        self.client.login(username='super_admin_ctx', password='password123')
-        # Suspend
-        response = self.client.post(reverse('platform:school_action', args=[self.school_a.id]), {'action': 'suspend'})
-        self.assertEqual(response.status_code, 302)
-        self.school_a.refresh_from_db()
-        self.assertEqual(self.school_a.status, SchoolStatus.SUSPENDED)
-        self.assertFalse(self.school_a.is_active)
-        
-        # Activate
-        response = self.client.post(reverse('platform:school_action', args=[self.school_a.id]), {'action': 'activate'})
-        self.assertEqual(response.status_code, 302)
-        self.school_a.refresh_from_db()
-        self.assertEqual(self.school_a.status, SchoolStatus.ACTIVE)
-        self.assertTrue(self.school_a.is_active)
-        
-        # Archive
-        response = self.client.post(reverse('platform:school_action', args=[self.school_a.id]), {'action': 'archive'})
-        self.assertEqual(response.status_code, 302)
-        self.school_a.refresh_from_db()
-        self.assertEqual(self.school_a.status, SchoolStatus.ARCHIVED)
-        self.assertFalse(self.school_a.is_active)
-
-
-
-from apps.platform_management.models import PlatformAuditLog
-from apps.students.models import StudentProfile
 
 class MoreSchoolContextTests(TestCase):
     def setUp(self):

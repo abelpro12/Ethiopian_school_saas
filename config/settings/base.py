@@ -133,6 +133,8 @@ MIDDLEWARE = [
 
     # Security: Redirect users with must_change_password=True to password change page
     'apps.accounts.middleware.ForcePasswordChangeMiddleware',
+    # Security: role-based route policy (core/permissions/roles.py)
+    'core.middleware.role_access.RoleAccessMiddleware',
     # User Active Presence Tracking
     'apps.accounts.middleware.UserPresenceMiddleware',
 ]
@@ -295,6 +297,10 @@ CELERY_BEAT_SCHEDULE = {
     'nightly_database_backup': {
         'task': 'apps.platform_management.tasks.run_automated_database_backup',
         'schedule': crontab(hour=2, minute=0),  # Runs at 2:00 AM every night
+    },
+    'daily_payment_reminders': {
+        'task': 'apps.communication.tasks.run_daily_payment_reminders',
+        'schedule': crontab(hour=9, minute=0),  # 9:00 AM (TIME_ZONE) every day
     },
 }
 CHAPA_SECRET_KEY = os.environ.get('CHAPA_SECRET_KEY', 'CHASECK_TEST-sample-secret-key-ethiopia')

@@ -1,4 +1,6 @@
 from django.http import JsonResponse, HttpResponse
+from django.core.exceptions import PermissionDenied
+from core.permissions.roles import can_access_student, has_role, FINANCE, REGISTRY
 from django.shortcuts import get_object_or_404, render, redirect
 from django.contrib.auth.decorators import login_required
 from apps.tenants.models import School
@@ -62,6 +64,12 @@ def verify_document_view(request, token):
         return HttpResponse("<h1 style='color:red;text-align:center;margin-top:20%'>Invalid or Revoked Document</h1>", status=404)
 
 
+def _require_student_access(request, student, staff_roles=None):
+    """Academic staff (or `staff_roles`) of the school, the student themself, or a linked guardian only."""
+    if not can_access_student(request.user, student, staff_roles):
+        raise PermissionDenied("You can only view your own (or your child's) records.")
+
+
 @login_required
 def download_report_card_pdf_view(request, student_id, period_id=None, semester_id=None):
     """
@@ -72,6 +80,7 @@ def download_report_card_pdf_view(request, student_id, period_id=None, semester_
     semester_id = period_id or semester_id
     school = getattr(request, 'school', None) or getattr(request.user, 'school', None)
     student = get_object_or_404(StudentProfile, id=student_id, school=school)
+    _require_student_access(request, student)
     current_ay = getattr(request, 'academic_year', None)
 
     # Defaulter Management restriction
@@ -407,6 +416,7 @@ def download_receipt_pdf_view(request, payment_id):
     school = request.school
     payment = get_object_or_404(Payment, id=payment_id, school=school)
     student = payment.invoice.student
+    _require_student_access(request, student, staff_roles=FINANCE)
 
     verify_url = request.build_absolute_uri(f"/verify/sample-receipt-token-{payment.tx_ref}/")
 
@@ -445,6 +455,7 @@ def download_transcript_pdf_view(request, student_id):
     else:
         student = get_object_or_404(StudentProfile, id=student_id)
         school = student.school
+    _require_student_access(request, student)
 
     if student.invoices.filter(status='UNPAID').exists():
         for invoice in student.invoices.filter(status='UNPAID'):
@@ -1189,6 +1200,9 @@ def official_transcript_preview_view(request):
     if not school:
         school = School.objects.first()
 
+    if request.method == 'POST' and not has_role(request.user, REGISTRY):
+        raise PermissionDenied("Only school administration can update official transcript details.")
+
     if request.method == 'POST' and school:
         reg = request.POST.get('registrar_name', '').strip()
         princ = request.POST.get('principal_name', '').strip()
@@ -1236,11 +1250,15 @@ def official_transcript_html_view(request, student_id):
     else:
         student = get_object_or_404(StudentProfile, id=student_id)
         school = student.school
+    _require_student_access(request, student)
 
     # Support smooth query parameter switching if ?student_id= is passed
     req_student_id = request.GET.get('student_id')
     if req_student_id and str(req_student_id) != str(student_id):
         return redirect('official_transcript_html_view', student_id=req_student_id)
+
+    if request.method == 'POST' and not has_role(request.user, REGISTRY):
+        raise PermissionDenied("Only school administration can update official transcript details.")
 
     if request.method == 'POST' and school:
         reg = request.POST.get('registrar_name', '').strip()
@@ -1286,6 +1304,7 @@ def official_transcript_html_view(request, student_id):
 def download_transfer_certificate_pdf_view(request, student_id):
     school = getattr(request, 'school', None) or getattr(request.user, 'school', None)
     student = get_object_or_404(StudentProfile, id=student_id, school=school)
+    _require_student_access(request, student)
     active_enrollment = StudentEnrollment.objects.filter(school=school, student=student).order_by('-enrollment_date').first()
     verify_url = request.build_absolute_uri(f"/verify/transfer-{student.student_id}/")
     
@@ -1318,6 +1337,7 @@ def download_transfer_certificate_pdf_view(request, student_id):
 def download_enrollment_certificate_pdf_view(request, student_id):
     school = getattr(request, 'school', None) or getattr(request.user, 'school', None)
     student = get_object_or_404(StudentProfile, id=student_id, school=school)
+    _require_student_access(request, student)
     active_enrollment = StudentEnrollment.objects.filter(school=school, student=student).order_by('-enrollment_date').first()
     verify_url = request.build_absolute_uri(f"/verify/enrollment-{student.student_id}/")
     

@@ -119,7 +119,7 @@ class VideoMeeting(TenantAwareModel):
 
     def save(self, *args, **kwargs):
         if not self.room_name:
-            school_prefix = (self.school.code if self.school else 'SCHOOL').replace(' ', '_').lower()
+            school_prefix = (self.school.code if self.school_id else 'SCHOOL').replace(' ', '_').lower()
             random_hex = secrets.token_hex(6)
             self.room_name = f"ethioschool_{school_prefix}_{random_hex}"
         

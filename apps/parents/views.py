@@ -40,6 +40,10 @@ def parent_dashboard_view(request):
                 messages.error(request, "Parent profile not found.")
                 return redirect('index')
 
+    if parent_profile is None:
+        messages.error(request, "No parent profile to display.")
+        return redirect('index')
+
     guardianships = GuardianRelationship.objects.filter(parent=parent_profile, school=school).select_related('student')
     children = [g.student for g in guardianships]
 

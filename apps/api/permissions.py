@@ -34,3 +34,21 @@ class IsPasswordChangeCompleted(BasePermission):
                 code=self.code
             )
         return True
+
+
+class RoleScopedAccess(BasePermission):
+    """Role gate for TenantScopedViewSet: read_roles for safe methods, write_roles otherwise.
+
+    Students and parents can never write through the API.
+    """
+    message = "You do not have permission to perform this action."
+
+    def has_permission(self, request, view):
+        from rest_framework.permissions import SAFE_METHODS
+        from core.permissions.roles import has_role, LEARNERS, role_of
+
+        if request.method in SAFE_METHODS:
+            return has_role(request.user, getattr(view, 'read_roles', frozenset()))
+        if role_of(request.user) in LEARNERS:
+            return False
+        return has_role(request.user, getattr(view, 'write_roles', frozenset()))

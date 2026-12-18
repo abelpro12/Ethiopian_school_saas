@@ -33,7 +33,7 @@ def academic_command_center(request):
     school = get_school(request)
     if not school:
         messages.error(request, "No active school context found.")
-        return redirect('dashboard')
+        return redirect('index')
 
     # Security check: Leadership and Admin roles
     user_role = getattr(request.user, 'role', None)
@@ -42,7 +42,7 @@ def academic_command_center(request):
     ]
     if not is_leadership:
         messages.error(request, "Access restricted to Academic Leadership, Principals, and Directors.")
-        return redirect('dashboard')
+        return redirect('index')
 
     ay, sem = get_active_term(request)
     grade_id = request.GET.get('grade_id')

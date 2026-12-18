@@ -246,6 +246,9 @@ def start_instant_call_view(request):
     """
     school = getattr(request, 'school', None)
     user = request.user
+    if school is None:
+        messages.error(request, "Select a school before starting a call.")
+        return redirect('video_calls:dashboard')
     current_ay = getattr(request, 'academic_year', None) or AcademicYear.objects.filter(school=school, is_active=True).first()
 
     recipient_id = request.GET.get('user_id')

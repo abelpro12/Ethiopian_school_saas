@@ -234,7 +234,7 @@ class StaffAttendanceView(LoginRequiredMixin, View):
     def get(self, request):
         if request.user.role not in [UserRole.SCHOOL_ADMIN, UserRole.SUPER_ADMIN, UserRole.PRINCIPAL]:
             messages.error(request, 'You do not have permission to record staff attendance.')
-            return redirect('core:home')
+            return redirect('index')
 
         school = get_school(request)
         from apps.academics.ethiopian_date import get_current_today
@@ -280,7 +280,7 @@ class StaffAttendanceView(LoginRequiredMixin, View):
     def post(self, request):
         if request.user.role not in [UserRole.SCHOOL_ADMIN, UserRole.SUPER_ADMIN, UserRole.PRINCIPAL]:
             messages.error(request, 'You do not have permission to record staff attendance.')
-            return redirect('core:home')
+            return redirect('index')
 
         school = get_school(request)
         date_str = request.POST.get('date', datetime.date.today().isoformat())
@@ -322,7 +322,7 @@ class StaffAttendanceExportView(LoginRequiredMixin, View):
     def get(self, request):
         if request.user.role not in [UserRole.SCHOOL_ADMIN, UserRole.SUPER_ADMIN, UserRole.PRINCIPAL, UserRole.HR_MANAGER]:
             messages.error(request, 'Permission denied.')
-            return redirect('core:home')
+            return redirect('index')
 
         school = get_school(request)
         month_str = request.GET.get('month')
