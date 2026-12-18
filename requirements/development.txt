@@ -5,4 +5,7 @@ coverage>=7.4.0
 # E2E Browser Automation & Testing
 playwright>=1.40.0
 pytest-playwright>=0.4.0
+# Lint & security gates used by CI (.github/workflows/ci_cd.yml)
+flake8>=7.0.0
+bandit>=1.7.0
 

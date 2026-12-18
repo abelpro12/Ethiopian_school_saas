@@ -6,7 +6,7 @@ from django.db.models import Count, Q, Avg
 from apps.students.models import StudentProfile, StudentApplication, ApplicationStatus, StudentStatus
 from apps.attendance.models import AttendanceRecord
 from apps.assessments.models import StudentMark, MarkStatus, AcademicPeriodResult
-from apps.academics.models import Section
+from apps.academics.models import Section, AcademicYear
 from apps.rankings.models import StudentRanking
 from apps.communication.models import Announcement
 from apps.documents.models import SchoolDocument
