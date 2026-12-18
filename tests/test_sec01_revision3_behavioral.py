@@ -255,8 +255,15 @@ class SEC01Revision3BehavioralTests(TestCase):
 
     def test_staging_settings_load_and_isolate_database_safely(self):
         """staging.py imports cleanly and isolates DATABASES to :memory: when no external DB env vars are set."""
-        from django.conf import settings
+        import importlib
+        import os
+        from unittest.mock import patch
         import config.settings.staging as staging_settings
+
+        db_env = ('DATABASE_URL', 'DB_NAME', 'POSTGRES_DB')
+        clean_env = {k: v for k, v in os.environ.items() if k not in db_env}
+        with patch.dict(os.environ, clean_env, clear=True):
+            staging_settings = importlib.reload(staging_settings)
 
         self.assertEqual(staging_settings.DATABASES['default']['NAME'], ':memory:')
         self.assertEqual(staging_settings.DATABASES['default']['ENGINE'], 'django.db.backends.sqlite3')

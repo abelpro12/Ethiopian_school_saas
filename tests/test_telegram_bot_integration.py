@@ -270,7 +270,9 @@ class TelegramBotIntegrationTests(TestCase):
         })
         self.assertEqual(res['status'], 'welcome_back')
 
-    def test_poller_thread_start_and_stop(self):
+    @patch('apps.notifications.telegram_bot.TelegramBotHandler.sync_updates', return_value=None)
+    @patch('apps.notifications.telegram_bot.TelegramBotHandler.get_token', return_value='test-token-not-real')
+    def test_poller_thread_start_and_stop(self, mock_token, mock_sync):
         """Verify background poller starts daemon thread and can be stopped cleanly."""
         TelegramBotHandler.start_background_poller(interval=10)
         self.assertTrue(TelegramBotHandler._poller_running)
