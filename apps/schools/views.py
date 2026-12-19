@@ -1461,30 +1461,6 @@ def initiate_chapa_payment_view(request, invoice_id):
     return redirect('parent_portal')
 
 
-def health_check_view(request):
-    try:
-        from django.db import connection
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT 1;")
-        db_status = 'healthy'
-    except Exception as e:
-        return JsonResponse({'status': 'unhealthy', 'database': 'error', 'detail': str(e)}, status=503)
-
-    return JsonResponse({'status': 'healthy', 'database': db_status, 'service': 'Ethiopian School SaaS'})
-
-
-def readiness_check_view(request):
-    try:
-        from django.db import connection
-        with connection.cursor() as cursor:
-            cursor.execute("SELECT 1;")
-        db_status = 'connected'
-    except Exception as e:
-        return JsonResponse({'status': 'not_ready', 'database': 'error', 'detail': str(e)}, status=503)
-
-    return JsonResponse({'status': 'ready', 'database': db_status, 'cache': 'operational'})
-
-
 @login_required
 def user_management_view(request):
     school = getattr(request, 'school', None)

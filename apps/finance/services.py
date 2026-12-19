@@ -1,6 +1,24 @@
 import datetime
+from decimal import Decimal
+
+from django.db import transaction
+
 from apps.schools.models import SchoolSetting
 from apps.finance.models import StudentInvoice, InvoiceStatus
+
+
+def credit_invoice(invoice, amount):
+    """Add a confirmed payment to an invoice and update its status.
+
+    Locks the invoice row, so two payments credited at the same moment can't
+    overwrite each other's paid_amount. Returns the refreshed invoice.
+    """
+    with transaction.atomic():
+        locked = StudentInvoice.objects.select_for_update().get(pk=invoice.pk)
+        locked.paid_amount += Decimal(amount)
+        locked.status = InvoiceStatus.PAID if locked.remaining_balance <= Decimal('0.00') else InvoiceStatus.PARTIALLY_PAID
+        locked.save()
+    return locked
 
 def get_school_financial_setting(school, key, default=False):
     setting = SchoolSetting.objects.filter(school=school, key=key).first()

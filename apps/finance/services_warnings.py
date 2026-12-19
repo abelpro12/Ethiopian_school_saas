@@ -2,6 +2,7 @@ import datetime
 import logging
 from django.conf import settings
 from django.core.mail import send_mail
+from django.urls import reverse
 from apps.finance.models import StudentInvoice, InvoiceStatus
 from apps.notifications.services import NotificationService
 
@@ -91,7 +92,7 @@ def send_payment_due_warnings(school, filter_type='OVERDUE', request=None):
         # Due date and days
         due_date_str = str(inv.due_date)
         ethiopian_due = inv.due_date_ethiopian
-        pay_path = f"/finance/parent/pay/{inv.id}/"
+        pay_path = reverse('finance:parent_pay', args=[inv.id])
         pay_url = request.build_absolute_uri(pay_path) if request else pay_path
 
         # Message formulation

@@ -5,7 +5,7 @@ from decimal import Decimal
 from django.conf import settings
 from django.core.exceptions import ImproperlyConfigured
 from django.db import transaction
-from apps.finance.models import StudentInvoice, Payment, PaymentStatus, InvoiceStatus, Receipt
+from apps.finance.models import StudentInvoice, Payment, PaymentStatus, Receipt
 from apps.reports.models import DocumentVerification
 
 
@@ -84,13 +84,8 @@ class ChapaService:
             payment.save()
 
             # Update invoice paid balance
-            invoice = payment.invoice
-            invoice.paid_amount += payment.amount_paid
-            if invoice.remaining_balance <= Decimal('0.00'):
-                invoice.status = InvoiceStatus.PAID
-            else:
-                invoice.status = InvoiceStatus.PARTIALLY_PAID
-            invoice.save()
+            from apps.finance.services import credit_invoice
+            invoice = credit_invoice(payment.invoice, payment.amount_paid)
 
             # Generate digital Receipt
             receipt, _ = Receipt.objects.get_or_create(

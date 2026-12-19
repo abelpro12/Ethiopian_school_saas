@@ -48,6 +48,8 @@ if _env_path.exists() and os.name == 'posix':
 # ─── HTTPS / TLS & PROXY SECURITY ───────────────────────────────────────────
 SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 SECURE_SSL_REDIRECT = True
+# Load-balancer / uptime probes often use plain HTTP inside the network; don't redirect them.
+SECURE_REDIRECT_EXEMPT = [r'^health/', r'^ready/$']
 SECURE_HSTS_SECONDS = 31536000          # 1 year
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True

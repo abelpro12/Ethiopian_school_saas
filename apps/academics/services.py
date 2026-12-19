@@ -328,6 +328,11 @@ class AcademicYearRolloverService:
     def execute_rollover(school, current_academic_year, target_academic_year=None, admin_user=None, default_allocation_strategy='BALANCED_CAPACITY', auto_enroll_subjects=True):
         from apps.enrollment.services import PromotionEvaluationEngine, StreamAllocationEngine, SectionAllocationEngine
 
+        already_done = not StudentEnrollment.objects.filter(
+            school=school, academic_year=current_academic_year, status=EnrollmentStatus.ACTIVE).exists()
+        if current_academic_year.status == AcademicYearStatus.ARCHIVED and already_done:
+            raise RolloverValidationError(
+                f"{current_academic_year.name} is already archived: its rollover has been done.")
         if not target_academic_year:
             target_academic_year, _, _ = AcademicConfigCloningService.auto_provision_next_academic_year(
                 school=school, source_year=current_academic_year
@@ -361,30 +366,42 @@ class AcademicYearRolloverService:
         graduated_count = 0
         subject_enrollments_count = 0
 
-        for decision in StudentPromotionDecision.objects.filter(school=school, academic_year=current_academic_year):
+        # Only students still active this year (a decision saved by an earlier preview must
+        # not promote someone who has since withdrawn or transferred).
+        unplaced = []
+        for decision in StudentPromotionDecision.objects.filter(
+                school=school, academic_year=current_academic_year,
+                enrollment__status=EnrollmentStatus.ACTIVE).select_related('enrollment__student', 'enrollment__grade'):
             enrollment = decision.enrollment
             student = enrollment.student
             decision_type = decision.admin_decision or decision.system_recommendation
 
-            if decision_type in [PromotionDecisionType.PROMOTED, PromotionDecisionType.PROMOTED_WITH_CONDITIONS]:
-                enrollment.status = EnrollmentStatus.PROMOTED
+            if decision_type in [PromotionDecisionType.PROMOTED, PromotionDecisionType.PROMOTED_WITH_CONDITIONS,
+                                 PromotionDecisionType.RETAINED]:
+                retained = decision_type == PromotionDecisionType.RETAINED
+                target_grade = enrollment.grade if retained else (decision.allocated_grade or enrollment.grade)
+                target_stream = enrollment.stream if retained else (decision.allocated_stream or enrollment.stream)
+                target_section = decision.allocated_section or Section.objects.filter(
+                    school=school, grade=target_grade, is_active=True).first()
+                if not target_section:
+                    unplaced.append((student, target_grade))
+                    continue
+
+                enrollment.status = EnrollmentStatus.RETAINED if retained else EnrollmentStatus.PROMOTED
                 enrollment.save()
-
-                target_grade = decision.allocated_grade or enrollment.grade
-                target_stream = decision.allocated_stream or enrollment.stream
-                target_section = decision.allocated_section or Section.objects.filter(school=school, grade=target_grade, is_active=True).first()
-
-                if target_section:
-                    new_enrollment = StudentEnrollment.objects.create(
-                        school=school,
-                        academic_year=target_academic_year,
-                        student=student,
-                        grade=target_grade,
-                        stream=target_stream,
-                        section=target_section,
-                        status=EnrollmentStatus.ACTIVE,
-                        admission_type=enrollment.admission_type
-                    )
+                new_enrollment = StudentEnrollment.objects.create(
+                    school=school,
+                    academic_year=target_academic_year,
+                    student=student,
+                    grade=target_grade,
+                    stream=target_stream,
+                    section=target_section,
+                    status=EnrollmentStatus.ACTIVE,
+                    admission_type=enrollment.admission_type
+                )
+                if retained:
+                    retained_count += 1
+                else:
                     PromotionHistory.objects.create(
                         school=school,
                         student=student,
@@ -394,35 +411,10 @@ class AcademicYearRolloverService:
                     )
                     promoted_count += 1
 
-                    if auto_enroll_subjects:
-                        sub_count = AcademicConfigCloningService.auto_enroll_student_in_subjects(
-                            school=school, enrollment=new_enrollment, academic_year=target_academic_year
-                        )
-                        subject_enrollments_count += sub_count
-
-            elif decision_type == PromotionDecisionType.RETAINED:
-                enrollment.status = EnrollmentStatus.RETAINED
-                enrollment.save()
-
-                target_section = decision.allocated_section or Section.objects.filter(school=school, grade=enrollment.grade, is_active=True).first()
-                if target_section:
-                    new_enrollment = StudentEnrollment.objects.create(
-                        school=school,
-                        academic_year=target_academic_year,
-                        student=student,
-                        grade=enrollment.grade,
-                        stream=enrollment.stream,
-                        section=target_section,
-                        status=EnrollmentStatus.ACTIVE,
-                        admission_type=enrollment.admission_type
+                if auto_enroll_subjects:
+                    subject_enrollments_count += AcademicConfigCloningService.auto_enroll_student_in_subjects(
+                        school=school, enrollment=new_enrollment, academic_year=target_academic_year
                     )
-                    retained_count += 1
-
-                    if auto_enroll_subjects:
-                        sub_count = AcademicConfigCloningService.auto_enroll_student_in_subjects(
-                            school=school, enrollment=new_enrollment, academic_year=target_academic_year
-                        )
-                        subject_enrollments_count += sub_count
 
             elif decision_type == PromotionDecisionType.GRADUATED:
                 enrollment.status = EnrollmentStatus.GRADUATED
@@ -430,6 +422,13 @@ class AcademicYearRolloverService:
                 student.status = EnrollmentStatus.GRADUATED
                 student.save()
                 graduated_count += 1
+
+        if unplaced:
+            # Raising rolls the whole rollover back (the method is atomic).
+            grades = sorted({g.name for _, g in unplaced if g is not None} or {'(no next grade)'})
+            raise RolloverValidationError(
+                f"{len(unplaced)} student(s) have no active section to move into "
+                f"({', '.join(grades)}). Create those sections, then run the rollover again.")
 
         current_academic_year.is_active = False
         current_academic_year.status = AcademicYearStatus.ARCHIVED

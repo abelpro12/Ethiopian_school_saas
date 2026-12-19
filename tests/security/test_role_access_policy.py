@@ -25,7 +25,9 @@ from core.permissions.roles import (
     LEARNERS, NAMESPACE_POLICY, PUBLIC_ROUTES, ROUTE_POLICY, allowed_roles_for,
 )
 
-SKIP_PREFIXES = ('admin/', 'static/', 'media/', '__debug__')
+# health/ and ready/ answer 503 by design when Redis or Celery is absent (as in tests);
+# tests/test_health_checks.py covers them.
+SKIP_PREFIXES = ('admin/', 'static/', 'media/', '__debug__', 'health/', 'ready/')
 # Pages that legitimately do outbound work or are logout links.
 NEVER_GET = {'logout'}
 

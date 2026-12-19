@@ -314,7 +314,14 @@ CELERY_BEAT_SCHEDULE = {
         'task': 'apps.communication.tasks.run_daily_payment_reminders',
         'schedule': crontab(hour=9, minute=0),  # 9:00 AM (TIME_ZONE) every day
     },
+    'celery_heartbeat': {
+        'task': 'apps.platform_management.tasks.celery_heartbeat',
+        'schedule': 60.0,
+        'options': {'expires': 55},
+    },
 }
+# /health/workers/ returns 503 when no worker has run the heartbeat for this long (seconds)
+CELERY_HEARTBEAT_MAX_AGE = int(os.environ.get('CELERY_HEARTBEAT_MAX_AGE', '300'))
 CHAPA_SECRET_KEY = os.environ.get('CHAPA_SECRET_KEY', 'CHASECK_TEST-sample-secret-key-ethiopia')
 CHAPA_PUBLIC_KEY = os.environ.get('CHAPA_PUBLIC_KEY', 'CHAPUBK_TEST-sample-public-key-ethiopia')
 CHAPA_WEBHOOK_SECRET = os.environ.get('CHAPA_WEBHOOK_SECRET', 'sample-webhook-secret-key')

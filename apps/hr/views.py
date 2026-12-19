@@ -68,9 +68,7 @@ class ContractListView(LoginRequiredMixin, View):
     def get(self, request):
         school = get_school(request)
         contracts = StaffContract.objects.filter(school=school).select_related('staff_user').order_by('-start_date') if school else []
-        form = StaffContractForm()
-        if school:
-            form.fields['staff_user'].queryset = User.objects.filter(school=school, role__in=[UserRole.TEACHER, UserRole.SCHOOL_ADMIN, UserRole.REGISTRAR, UserRole.ACCOUNTANT, UserRole.HR_MANAGER])
+        form = StaffContractForm(school=school)
 
         context = {
             'contracts': contracts,
@@ -81,7 +79,7 @@ class ContractListView(LoginRequiredMixin, View):
 
     def post(self, request):
         school = get_school(request)
-        form = StaffContractForm(request.POST, request.FILES)
+        form = StaffContractForm(request.POST, request.FILES, school=school)
         if form.is_valid():
             contract = form.save(commit=False)
             contract.school = school
@@ -99,7 +97,7 @@ class PayrollListView(LoginRequiredMixin, View):
     def get(self, request):
         school = get_school(request)
         periods = PayrollPeriod.objects.filter(school=school) if school else []
-        form = PayrollPeriodForm()
+        form = PayrollPeriodForm(school=school)
         context = {
             'periods': periods,
             'form': form,
@@ -109,7 +107,7 @@ class PayrollListView(LoginRequiredMixin, View):
 
     def post(self, request):
         school = get_school(request)
-        form = PayrollPeriodForm(request.POST)
+        form = PayrollPeriodForm(request.POST, school=school)
         if form.is_valid():
             period = form.save(commit=False)
             period.school = school
@@ -313,9 +311,7 @@ class PerformanceReviewView(LoginRequiredMixin, View):
     def get(self, request):
         school = get_school(request)
         reviews = StaffPerformanceReview.objects.filter(school=school).select_related('staff_user', 'reviewer').order_by('-review_date') if school else []
-        form = StaffPerformanceReviewForm()
-        if school:
-            form.fields['staff_user'].queryset = User.objects.filter(school=school, role__in=[UserRole.TEACHER, UserRole.SCHOOL_ADMIN, UserRole.REGISTRAR, UserRole.ACCOUNTANT, UserRole.HR_MANAGER])
+        form = StaffPerformanceReviewForm(school=school)
 
         context = {
             'reviews': reviews,
@@ -326,7 +322,7 @@ class PerformanceReviewView(LoginRequiredMixin, View):
 
     def post(self, request):
         school = get_school(request)
-        form = StaffPerformanceReviewForm(request.POST)
+        form = StaffPerformanceReviewForm(request.POST, school=school)
         if form.is_valid():
             review = form.save(commit=False)
             review.school = school
