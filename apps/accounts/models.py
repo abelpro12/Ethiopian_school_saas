@@ -27,6 +27,11 @@ class User(AbstractUser):
 
     # Security: must_change_password forces a password reset on first login.
     # NEVER store raw passwords in the database.
+    language = models.CharField(
+        max_length=10, blank=True, default='',
+        choices=[('en', 'English'), ('am', 'Amharic')],
+        help_text='Interface language; blank = browser/cookie choice.',
+    )
     must_change_password = models.BooleanField(
         default=False,
         help_text='If True, the user will be redirected to change their password on next login.'
@@ -149,3 +154,24 @@ class UserInvitation(TenantAwareModel):
 
     def __str__(self):
         return f"Invitation for {self.email} ({self.role}) - Accepted: {self.is_accepted}"
+
+
+class TwoFactorDevice(models.Model):
+    """TOTP authenticator for one user (RFC 6238, 30-second steps, 6 digits)."""
+    user = models.OneToOneField(User, on_delete=models.CASCADE, related_name='two_factor_device')
+    secret = models.CharField(max_length=64)
+    confirmed = models.BooleanField(default=False, help_text='True once the user proved they can generate codes.')
+    last_used_step = models.BigIntegerField(default=0, help_text='Last accepted TOTP time step; blocks code replay.')
+    created_at = models.DateTimeField(auto_now_add=True)
+    confirmed_at = models.DateTimeField(null=True, blank=True)
+
+    def __str__(self):
+        return f"2FA device for {self.user.username} ({'active' if self.confirmed else 'pending'})"
+
+
+class TwoFactorBackupCode(models.Model):
+    """Single-use recovery code, stored hashed like a password."""
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='two_factor_backup_codes')
+    code_hash = models.CharField(max_length=128)
+    used_at = models.DateTimeField(null=True, blank=True)
+    created_at = models.DateTimeField(auto_now_add=True)

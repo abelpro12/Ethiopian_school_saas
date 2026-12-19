@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load static %}
 <!DOCTYPE html>
 <html lang="en" class="h-full">
@@ -5,7 +6,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Sign in to Ethiopian School Management SaaS">
-    <title>Sign In — EthioSchool SaaS</title>
+    <title>{% translate "Sign In — EthioSchool SaaS" %}</title>
     <!-- Local Fonts -->
     <link rel="stylesheet" href="{% static 'vendor/fonts/fonts.css' %}">
     <!-- FontAwesome 6 (Local) -->
@@ -47,7 +48,7 @@
                 <i class="fa-solid fa-graduation-cap text-white text-2xl"></i>
             </div>
             <h1 class="text-3xl font-extrabold text-white tracking-tight font-heading">EthioSchool <span class="text-brand-400">SaaS</span></h1>
-            <p class="text-slate-400 text-sm mt-1">Multi-Tenant School Management Platform</p>
+            <p class="text-slate-400 text-sm mt-1">{% translate "Multi-Tenant School Management Platform" %}</p>
             <div class="eth-stripe w-24 mx-auto mt-4 rounded-full"></div>
         </div>
 
@@ -55,8 +56,8 @@
         <div class="bg-slate-900/80 border border-slate-700/50 rounded-3xl overflow-hidden card-glow">
             <div class="p-8 space-y-6">
                 <div>
-                    <h2 class="text-xl font-bold text-white font-heading">Welcome back</h2>
-                    <p class="text-sm text-slate-400 mt-1">Sign in to access your portal</p>
+                    <h2 class="text-xl font-bold text-white font-heading">{% translate "Welcome back" %}</h2>
+                    <p class="text-sm text-slate-400 mt-1">{% translate "Sign in to access your portal" %}</p>
                 </div>
 
                 <!-- Error Messages -->
@@ -74,8 +75,8 @@
                 <div class="flex items-start gap-3 p-4 bg-amber-900/40 border border-amber-700/50 rounded-xl text-sm text-amber-200">
                     <i class="fa-solid fa-shield-halved text-amber-400 mt-0.5"></i>
                     <div>
-                        <p class="font-bold text-amber-300">Account Temporarily Locked</p>
-                        <p class="text-xs mt-0.5 text-amber-400">Too many failed login attempts. Please wait <strong>1 hour</strong> and try again, or contact your system administrator.</p>
+                        <p class="font-bold text-amber-300">{% translate "Account Temporarily Locked" %}</p>
+                        <p class="text-xs mt-0.5 text-amber-400">{% translate "Too many failed login attempts. Please wait" %} <strong>{% translate "1 hour" %}</strong> {% translate "and try again, or contact your system administrator." %}</p>
                     </div>
                 </div>
                 {% endif %}
@@ -84,20 +85,20 @@
                 <form method="POST" action="" id="loginForm" class="space-y-4">
                     {% csrf_token %}
                     <div>
-                        <label for="usernameInput" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Username</label>
+                        <label for="usernameInput" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{% translate "Username" %}</label>
                         <div class="relative">
                             <i class="fa-solid fa-user absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
                             <input type="text" id="usernameInput" name="username" required autocomplete="username"
-                                placeholder="Enter your username"
+                                placeholder="{% translate 'Enter your username' %}"
                                 class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-500 pl-10 pr-4 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
                         </div>
                     </div>
                     <div>
-                        <label for="passwordInput" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">Password</label>
+                        <label for="passwordInput" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-1.5">{% translate "Password" %}</label>
                         <div class="relative">
                             <i class="fa-solid fa-lock absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-sm"></i>
                             <input type="password" id="passwordInput" name="password" required autocomplete="current-password"
-                                placeholder="Enter your password"
+                                placeholder="{% translate 'Enter your password' %}"
                                 class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-500 pl-10 pr-12 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
                             <button type="button" onclick="togglePwd()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition">
                                 <i id="eyeIcon" class="fa-regular fa-eye text-sm"></i>
@@ -108,29 +109,30 @@
                     <button type="submit"
                         class="w-full bg-gradient-to-r from-brand-600 to-purple-600 hover:from-brand-500 hover:to-purple-500 text-white font-bold py-3.5 rounded-xl text-sm shadow-lg shadow-brand-600/30 transition transform active:scale-[.98] flex items-center justify-center gap-2">
                         <i class="fa-solid fa-right-to-bracket"></i>
-                        Sign In to Dashboard
+                        {% translate "Sign In to Dashboard" %}
                     </button>
                     <p class="text-center text-xs mt-3">
-                        <a href="{% url 'forgot_password' %}" class="text-slate-400 hover:text-white underline">Forgot your password?</a>
+                        <a href="{% url 'forgot_password' %}" class="text-slate-400 hover:text-white underline">{% translate "Forgot your password?" %}</a>
                     </p>
                 </form>
+                <div class="text-center mt-4">{% include "includes/language_switcher.html" with select_class="bg-white/10 border border-white/20 text-slate-200 text-xs font-bold rounded-full p-1.5 px-3 cursor-pointer" %}</div>
             </div>
 
             <!-- Platform Info Banner -->
             <div class="bg-slate-950/60 px-8 py-4 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-600">
-                <span><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> Secure Multi-Tenant Architecture</span>
+                <span><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> {% translate "Secure Multi-Tenant Architecture" %}</span>
                 <span class="flex items-center gap-1.5">
                     <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    All systems operational
+                    {% translate "All systems operational" %}
                 </span>
             </div>
         </div>
 
         <div class="text-center text-xs text-slate-500 mt-6 space-y-1.5">
-            <p>Ethiopian School Management SaaS — Enterprise v2.0</p>
+            <p>{% translate "Ethiopian School Management SaaS — Enterprise v2.0" %}</p>
             <p>
                 <a href="/seattle-academy/login/" class="text-purple-400 hover:text-purple-300 font-medium hover:underline inline-flex items-center gap-1.5 transition">
-                    <i class="fa-solid fa-school text-xs"></i> Switch to Seattle Academy School Portal Sign-In
+                    <i class="fa-solid fa-school text-xs"></i> {% translate "Switch to Seattle Academy School Portal Sign-In" %}
                 </a>
             </p>
         </div>

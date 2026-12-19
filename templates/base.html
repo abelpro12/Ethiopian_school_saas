@@ -1,3 +1,4 @@
+{% load i18n %}
 {% load static %}
 <!DOCTYPE html>
 <html lang="en" class="h-full">
@@ -262,15 +263,15 @@
         <div class="flex items-center gap-3">
             {% if active_school and active_school.logo %}
             <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-lg shadow-blue-600/30 flex-shrink-0 border border-slate-700/50 overflow-hidden">
-                <img src="{{ active_school.logo.url }}" alt="School Logo" class="w-full h-full object-contain">
+                <img src="{{ active_school.logo.url }}" alt="{% translate 'School Logo' %}" class="w-full h-full object-contain">
             </div>
             {% elif user.school and user.school.logo %}
             <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-lg shadow-blue-600/30 flex-shrink-0 border border-slate-700/50 overflow-hidden">
-                <img src="{{ user.school.logo.url }}" alt="School Logo" class="w-full h-full object-contain">
+                <img src="{{ user.school.logo.url }}" alt="{% translate 'School Logo' %}" class="w-full h-full object-contain">
             </div>
             {% elif active_school and active_school.code == 'SEA' or active_school and active_school.code == 'SEATTLE' or user.school and user.school.code == 'SEA' or user.school and user.school.code == 'SEATTLE' %}
             <div class="w-10 h-10 rounded-xl bg-white p-1 flex items-center justify-center shadow-lg shadow-blue-600/30 flex-shrink-0 border border-slate-700/50 overflow-hidden">
-                <img src="{% static 'images/seattle_academy_logo.png' %}" alt="Seattle Academy Logo" class="w-full h-full object-contain">
+                <img src="{% static 'images/seattle_academy_logo.png' %}" alt="{% translate 'Seattle Academy Logo' %}" class="w-full h-full object-contain">
             </div>
             {% else %}
             <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-brand-600 to-amber-500 flex items-center justify-center shadow-lg shadow-brand-600/30 flex-shrink-0">
@@ -282,7 +283,7 @@
                 <p class="font-heading font-extrabold text-white text-sm leading-tight truncate">
                     {% if active_school %}{{ active_school.name }}{% elif user.school %}{{ user.school.name }}{% else %}EthioSchool SaaS{% endif %}
                 </p>
-                <p class="text-[10px] text-amber-400 font-semibold uppercase tracking-wider">Portal System</p>
+                <p class="text-[10px] text-amber-400 font-semibold uppercase tracking-wider">{% translate "Portal System" %}</p>
             </div>
         </div>
 
@@ -295,8 +296,8 @@
 
     <!-- School Badge -->
     <div class="mx-3 mt-3 mb-1 bg-gradient-to-r from-slate-800/80 to-slate-800/40 rounded-xl p-3 border border-slate-700/30">
-        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">Active Tenant</p>
-        <p class="text-xs font-bold text-white truncate leading-snug">{% if active_school %}{{ active_school.name }}{% else %}Platform Core{% endif %}</p>
+        <p class="text-[10px] font-bold text-slate-500 uppercase tracking-widest mb-1">{% translate "Active Tenant" %}</p>
+        <p class="text-xs font-bold text-white truncate leading-snug">{% if active_school %}{{ active_school.name }}{% else %}{% translate "Platform Core" %}{% endif %}</p>
         {% if active_school %}
         <span class="text-[10px] font-mono font-bold text-emerald-400">{{ active_school.code }}</span>
         {% endif %}
@@ -305,22 +306,22 @@
     <!-- Navigation -->
     <nav class="flex-1 px-3 py-3 space-y-0.5 text-xs overflow-y-auto">
         <a href="{% url 'index' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-gauge-high"></i><span>Dashboard</span>
+            <i class="fa-solid fa-gauge-high"></i><span>{% translate "Dashboard" %}</span>
         </a>
 
         {% if request.user.role == 'SUPER_ADMIN' and not active_school %}
-        <div class="nav-section mt-2">Platform Management</div>
+        <div class="nav-section mt-2">{% translate "Platform Management" %}</div>
         <a href="{% url 'platform:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-server w-5 text-center"></i><span>Platform Dashboard</span>
+            <i class="fa-solid fa-server w-5 text-center"></i><span>{% translate "Platform Dashboard" %}</span>
         </a>
         <a href="{% url 'platform:school_list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-school w-5 text-center"></i><span>Schools & Tenants</span>
+            <i class="fa-solid fa-school w-5 text-center"></i><span>{% translate "Schools & Tenants" %}</span>
         </a>
         <a href="{% url 'platform:subscription_management' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-gift w-5 text-center"></i><span>Subscriptions & Free Trials</span>
+            <i class="fa-solid fa-gift w-5 text-center"></i><span>{% translate "Subscriptions & Free Trials" %}</span>
         </a>
         <a href="{% url 'audit:activity_log' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-clock-rotate-left w-5 text-center text-rose-400"></i><span>Global Audit Trail</span>
+            <i class="fa-solid fa-clock-rotate-left w-5 text-center text-rose-400"></i><span>{% translate "Global Audit Trail" %}</span>
         </a>
         {% endif %}
 
@@ -328,337 +329,337 @@
         
         {# === 1. SCHOOL ADMIN, PRINCIPAL & REGISTRAR (Full Administrative & Records Hub) === #}
         {% if user.role == 'SCHOOL_ADMIN' or user.role == 'PRINCIPAL' or user.role == 'REGISTRAR' or user.is_superuser or user.role == 'SUPER_ADMIN' %}
-        <div class="nav-section mt-2">School Administration</div>
+        <div class="nav-section mt-2">{% translate "School Administration" %}</div>
         <a href="{% url 'admin_dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-building-columns text-brand-400"></i><span>School Admin Hub</span>
+            <i class="fa-solid fa-building-columns text-brand-400"></i><span>{% translate "School Admin Hub" %}</span>
         </a>
         <a href="{% url 'user_management' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-user-shield text-brand-400"></i><span>User Management</span>
+            <i class="fa-solid fa-user-shield text-brand-400"></i><span>{% translate "User Management" %}</span>
         </a>
         <a href="{% url 'audit:activity_log' %}" class="nav-link {% if request.resolver_match.app_name == 'audit' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-clock-rotate-left text-rose-400"></i><span>Activity & Audit Log</span>
+            <i class="fa-solid fa-clock-rotate-left text-rose-400"></i><span>{% translate "Activity & Audit Log" %}</span>
         </a>
         <a href="{% url 'id_card_generator' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-id-card text-purple-400"></i><span>ID Cards & QR Studio</span>
+            <i class="fa-solid fa-id-card text-purple-400"></i><span>{% translate "ID Cards & QR Studio" %}</span>
         </a>
         <a href="{% url 'manage_news' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_news' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-newspaper text-blue-400"></i><span>Website News</span>
+            <i class="fa-solid fa-newspaper text-blue-400"></i><span>{% translate "Website News" %}</span>
         </a>
         <a href="{% url 'manage_gallery' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_gallery' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-images text-orange-400"></i><span>Website Gallery</span>
+            <i class="fa-solid fa-images text-orange-400"></i><span>{% translate "Website Gallery" %}</span>
         </a>
         <a href="{% url 'teachers:vacancies_list' %}" class="nav-link {% if 'recruitment' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-briefcase text-emerald-400"></i><span>Careers & Job Postings</span>
+            <i class="fa-solid fa-briefcase text-emerald-400"></i><span>{% translate "Careers & Job Postings" %}</span>
         </a>
         <a href="{% url 'manage_contact_messages' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_contact_messages' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-inbox text-purple-400"></i><span>Contact Messages</span>
+            <i class="fa-solid fa-inbox text-purple-400"></i><span>{% translate "Contact Messages" %}</span>
         </a>
 
-        <div class="nav-section mt-3">Academic Management</div>
+        <div class="nav-section mt-3">{% translate "Academic Management" %}</div>
         <a href="{% url 'school_calendar' %}" class="nav-link {% if request.resolver_match.url_name == 'school_calendar' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-calendar-days text-brand-400"></i><span>Academic Calendar</span>
+            <i class="fa-solid fa-calendar-days text-brand-400"></i><span>{% translate "Academic Calendar" %}</span>
         </a>
         <a href="{% url 'academics:config' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-sliders text-indigo-400"></i><span>Academics Config</span>
+            <i class="fa-solid fa-sliders text-indigo-400"></i><span>{% translate "Academics Config" %}</span>
         </a>
         <a href="{% url 'timetable:manage' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-clock text-brand-400"></i><span>Timetable Config</span>
+            <i class="fa-solid fa-clock text-brand-400"></i><span>{% translate "Timetable Config" %}</span>
         </a>
         <a href="{% url 'assessments:components' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-list-check text-brand-400"></i><span>Assessments Config</span>
+            <i class="fa-solid fa-list-check text-brand-400"></i><span>{% translate "Assessments Config" %}</span>
         </a>
         <a href="{% url 'assessments:grading_scales' %}" class="nav-link {% if request.resolver_match.url_name == 'grading_scales' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-scale-balanced text-cyan-400"></i><span>Grading Scales & Policy</span>
+            <i class="fa-solid fa-scale-balanced text-cyan-400"></i><span>{% translate "Grading Scales & Policy" %}</span>
         </a>
         <a href="{% url 'assessments:interventions' %}" class="nav-link {% if request.resolver_match.url_name == 'interventions' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-hand-holding-heart text-rose-400"></i><span>Academic Interventions</span>
+            <i class="fa-solid fa-hand-holding-heart text-rose-400"></i><span>{% translate "Academic Interventions" %}</span>
         </a>
         <a href="{% url 'assessments:student_monitoring' %}" class="nav-link {% if 'monitoring' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-chart-line text-emerald-400"></i><span>Student Monitoring (E/S/N/P)</span>
+            <i class="fa-solid fa-chart-line text-emerald-400"></i><span>{% translate "Student Monitoring (E/S/N/P)" %}</span>
         </a>
         <a href="{% url 'assessments:academic_command_center' %}" class="nav-link {% if 'command-center' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-gauge-high text-cyan-400"></i><span>Academic QA Command Center</span>
+            <i class="fa-solid fa-gauge-high text-cyan-400"></i><span>{% translate "Academic QA Command Center" %}</span>
         </a>
         <a href="{% url 'examinations:list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-laptop-code text-cyan-400"></i><span>Online Exams & CBT</span>
+            <i class="fa-solid fa-laptop-code text-cyan-400"></i><span>{% translate "Online Exams & CBT" %}</span>
         </a>
         <a href="{% url 'assessments:review' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-check-double text-emerald-400"></i><span>Review Marks</span>
+            <i class="fa-solid fa-check-double text-emerald-400"></i><span>{% translate "Review Marks" %}</span>
         </a>
         <a href="{% url 'assessments:exam_results_sms' %}" class="nav-link {% if 'sms-results' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-paper-plane text-emerald-400"></i><span>Exam Results SMS</span>
+            <i class="fa-solid fa-paper-plane text-emerald-400"></i><span>{% translate "Exam Results SMS" %}</span>
         </a>
         <a href="{% url 'assessments:manage_locks' %}" class="nav-link {% if request.resolver_match.url_name == 'manage_locks' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-lock text-rose-400"></i><span>Mark Entry Locks</span>
+            <i class="fa-solid fa-lock text-rose-400"></i><span>{% translate "Mark Entry Locks" %}</span>
         </a>
         <a href="{% url 'assessments:report_cards' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-file-signature text-amber-400"></i><span>Report Cards</span>
+            <i class="fa-solid fa-file-signature text-amber-400"></i><span>{% translate "Report Cards" %}</span>
         </a>
         <a href="{% url 'assessments:report_cards_sms' %}" class="nav-link {% if 'report-cards/sms' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-envelope-open-text text-indigo-400"></i><span>Send Report Cards SMS</span>
+            <i class="fa-solid fa-envelope-open-text text-indigo-400"></i><span>{% translate "Send Report Cards SMS" %}</span>
         </a>
         <a href="{% url 'academics:semester_lifecycle' %}" class="nav-link {% if request.resolver_match.url_name == 'semester_lifecycle' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-flag-checkered text-violet-400"></i><span>Term & Semester Lifecycle</span>
+            <i class="fa-solid fa-flag-checkered text-violet-400"></i><span>{% translate "Term & Semester Lifecycle" %}</span>
         </a>
         <a href="{% url 'assessments:annual_dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-rotate text-emerald-400"></i><span>Annual Promotion Engine</span>
+            <i class="fa-solid fa-rotate text-emerald-400"></i><span>{% translate "Annual Promotion Engine" %}</span>
         </a>
         <a href="/reports/moe/" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-chart-column text-indigo-400"></i><span>MoE Statistics</span>
+            <i class="fa-solid fa-chart-column text-indigo-400"></i><span>{% translate "MoE Statistics" %}</span>
         </a>
 
-        <div class="nav-section mt-3">Students & Admissions</div>
+        <div class="nav-section mt-3">{% translate "Students & Admissions" %}</div>
         <a href="{% url 'students:admissions' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-user-plus text-brand-400"></i><span>Admissions</span>
+            <i class="fa-solid fa-user-plus text-brand-400"></i><span>{% translate "Admissions" %}</span>
         </a>
         <a href="{% url 'students:bulk_import' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-file-csv text-emerald-400"></i><span>Bulk Student Import</span>
+            <i class="fa-solid fa-file-csv text-emerald-400"></i><span>{% translate "Bulk Student Import" %}</span>
         </a>
         <a href="{% url 'students:lifecycle' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-user-graduate text-amber-400"></i><span>Student Directory & Alumni</span>
+            <i class="fa-solid fa-user-graduate text-amber-400"></i><span>{% translate "Student Directory & Alumni" %}</span>
         </a>
         <a href="{% url 'students:clearance_dashboard' %}" class="nav-link {% if request.resolver_match.app_name == 'students' and 'clearance' in request.resolver_match.url_name %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-file-signature text-rose-400"></i><span>Clearance & Withdrawal</span>
+            <i class="fa-solid fa-file-signature text-rose-400"></i><span>{% translate "Clearance & Withdrawal" %}</span>
         </a>
         <a href="{% url 'enrollment:promote_students' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-graduation-cap text-indigo-400"></i><span>Enrollment & Promotion</span>
+            <i class="fa-solid fa-graduation-cap text-indigo-400"></i><span>{% translate "Enrollment & Promotion" %}</span>
         </a>
         <a href="{% url 'students:at_risk' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i><span>At-Risk Students</span>
+            <i class="fa-solid fa-triangle-exclamation text-amber-400"></i><span>{% translate "At-Risk Students" %}</span>
         </a>
         <a href="{% url 'discipline:list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-gavel text-red-400"></i><span>Discipline Incidents</span>
+            <i class="fa-solid fa-gavel text-red-400"></i><span>{% translate "Discipline Incidents" %}</span>
         </a>
         <a href="{% url 'discipline:hair_check_scanner' %}" class="nav-link {% if request.resolver_match.url_name == 'hair_check_scanner' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-scissors text-amber-400"></i><span>AI Hair Scanner</span>
+            <i class="fa-solid fa-scissors text-amber-400"></i><span>{% translate "AI Hair Scanner" %}</span>
         </a>
         <a href="{% url 'attendance:reports' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-clipboard-user text-teal-400"></i><span>Attendance Reports</span>
+            <i class="fa-solid fa-clipboard-user text-teal-400"></i><span>{% translate "Attendance Reports" %}</span>
         </a>
 
-        <div class="nav-section mt-3">Operations & Finance</div>
+        <div class="nav-section mt-3">{% translate "Operations & Finance" %}</div>
         <a href="{% url 'teachers:management' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-chalkboard-user text-brand-400"></i><span>Teachers & Staff</span>
+            <i class="fa-solid fa-chalkboard-user text-brand-400"></i><span>{% translate "Teachers & Staff" %}</span>
         </a>
         <a href="{% url 'teachers:onboarding_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'onboarding_dashboard' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-user-plus text-sky-400"></i><span>Recruitment & Onboarding</span>
+            <i class="fa-solid fa-user-plus text-sky-400"></i><span>{% translate "Recruitment & Onboarding" %}</span>
         </a>
         <a href="{% url 'teachers:workload_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'workload_dashboard' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-business-time text-emerald-400"></i><span>Teacher Workloads & Capacity</span>
+            <i class="fa-solid fa-business-time text-emerald-400"></i><span>{% translate "Teacher Workloads & Capacity" %}</span>
         </a>
         <a href="{% url 'teachers:supervision_rubrics' %}" class="nav-link {% if 'supervision' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-award text-amber-400"></i><span>Pedagogical Rubrics & QA</span>
+            <i class="fa-solid fa-award text-amber-400"></i><span>{% translate "Pedagogical Rubrics & QA" %}</span>
         </a>
         <a href="{% url 'hr:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-calculator text-indigo-400"></i><span>HR & Payroll</span>
+            <i class="fa-solid fa-calculator text-indigo-400"></i><span>{% translate "HR & Payroll" %}</span>
         </a>
         <a href="{% url 'attendance:staff_attendance' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-user-clock text-blue-400"></i><span>Staff Attendance</span>
+            <i class="fa-solid fa-user-clock text-blue-400"></i><span>{% translate "Staff Attendance" %}</span>
         </a>
         <a href="{% url 'finance:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-wallet text-emerald-400"></i><span>Financial Management</span>
+            <i class="fa-solid fa-wallet text-emerald-400"></i><span>{% translate "Financial Management" %}</span>
         </a>
         <a href="{% url 'finance:discounts_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'discounts_dashboard' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-percent text-purple-400"></i><span>Discounts & Scholarships</span>
+            <i class="fa-solid fa-percent text-purple-400"></i><span>{% translate "Discounts & Scholarships" %}</span>
         </a>
         <a href="{% url 'finance:slip_verification_hub' %}" class="nav-link {% if request.resolver_match.url_name == 'slip_verification_hub' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-receipt text-cyan-400"></i><span>Bank Deposit Slips</span>
+            <i class="fa-solid fa-receipt text-cyan-400"></i><span>{% translate "Bank Deposit Slips" %}</span>
         </a>
         <a href="{% url 'communication:parent_meetings' %}" class="nav-link {% if request.resolver_match.app_name == 'communication' and 'parent_meetings' in request.resolver_match.url_name %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-handshake text-purple-400"></i><span>Parent Meetings</span>
+            <i class="fa-solid fa-handshake text-purple-400"></i><span>{% translate "Parent Meetings" %}</span>
         </a>
         <a href="{% url 'communication:sms_templates' %}" class="nav-link {% if request.resolver_match.url_name == 'sms_templates' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-message text-sky-400"></i><span>Bilingual SMS Templates</span>
+            <i class="fa-solid fa-message text-sky-400"></i><span>{% translate "Bilingual SMS Templates" %}</span>
         </a>
         <a href="{% url 'communication:payment_reminders' %}" class="nav-link {% if request.resolver_match.url_name == 'payment_reminders' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-bell text-amber-400"></i><span>Payment Due Warnings</span>
+            <i class="fa-solid fa-bell text-amber-400"></i><span>{% translate "Payment Due Warnings" %}</span>
         </a>
         <a href="{% url 'communication:exam_results_sms' %}" class="nav-link {% if 'sms-results' in request.path or 'exam-results-sms' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-paper-plane text-emerald-400"></i><span>Send Exam Results SMS</span>
+            <i class="fa-solid fa-paper-plane text-emerald-400"></i><span>{% translate "Send Exam Results SMS" %}</span>
         </a>
         <a href="{% url 'library:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>Library Dashboard</span>
+            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>{% translate "Library Dashboard" %}</span>
         </a>
         {% endif %}
 
         {# === 3. ACCOUNTANT (Billing, Invoices, Fees, Payments) === #}
         {% if user.role == 'ACCOUNTANT' %}
-        <div class="nav-section mt-2">Financial Control</div>
+        <div class="nav-section mt-2">{% translate "Financial Control" %}</div>
         <a href="{% url 'finance:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-wallet text-emerald-400"></i><span>Finance Dashboard</span>
+            <i class="fa-solid fa-wallet text-emerald-400"></i><span>{% translate "Finance Dashboard" %}</span>
         </a>
         <a href="{% url 'finance:discounts_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'discounts_dashboard' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-percent text-purple-400"></i><span>Discounts & Scholarships</span>
+            <i class="fa-solid fa-percent text-purple-400"></i><span>{% translate "Discounts & Scholarships" %}</span>
         </a>
         <a href="{% url 'finance:slip_verification_hub' %}" class="nav-link {% if request.resolver_match.url_name == 'slip_verification_hub' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-receipt text-cyan-400"></i><span>Bank Deposit Slips</span>
+            <i class="fa-solid fa-receipt text-cyan-400"></i><span>{% translate "Bank Deposit Slips" %}</span>
         </a>
         <a href="{% url 'finance:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-tags text-indigo-400"></i><span>Fee Structures & Tariffs</span>
+            <i class="fa-solid fa-tags text-indigo-400"></i><span>{% translate "Fee Structures & Tariffs" %}</span>
         </a>
         <a href="{% url 'finance:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-file-invoice-dollar text-brand-400"></i><span>Student Invoices</span>
+            <i class="fa-solid fa-file-invoice-dollar text-brand-400"></i><span>{% translate "Student Invoices" %}</span>
         </a>
         <a href="{% url 'communication:payment_reminders' %}" class="nav-link {% if request.resolver_match.url_name == 'payment_reminders' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-bell text-amber-400"></i><span>Payment Due Warnings</span>
+            <i class="fa-solid fa-bell text-amber-400"></i><span>{% translate "Payment Due Warnings" %}</span>
         </a>
         <a href="{% url 'students:lifecycle' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-users text-amber-400"></i><span>Student Directory</span>
+            <i class="fa-solid fa-users text-amber-400"></i><span>{% translate "Student Directory" %}</span>
         </a>
         <a href="{% url 'hr:payroll_list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-money-check-dollar text-teal-400"></i><span>Payroll Disbursals</span>
+            <i class="fa-solid fa-money-check-dollar text-teal-400"></i><span>{% translate "Payroll Disbursals" %}</span>
         </a>
         {% endif %}
 
         {# === 4. HR MANAGER (Staff, Contracts, Leaves, Payroll) === #}
         {% if user.role == 'HR_MANAGER' %}
-        <div class="nav-section mt-2">Human Resources</div>
+        <div class="nav-section mt-2">{% translate "Human Resources" %}</div>
         <a href="{% url 'hr:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-calculator text-indigo-400"></i><span>HR & Payroll Dashboard</span>
+            <i class="fa-solid fa-calculator text-indigo-400"></i><span>{% translate "HR & Payroll Dashboard" %}</span>
         </a>
         <a href="{% url 'teachers:management' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-chalkboard-user text-brand-400"></i><span>Teachers & Staff Roster</span>
+            <i class="fa-solid fa-chalkboard-user text-brand-400"></i><span>{% translate "Teachers & Staff Roster" %}</span>
         </a>
         <a href="{% url 'hr:contracts' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-file-contract text-emerald-400"></i><span>Staff Contracts</span>
+            <i class="fa-solid fa-file-contract text-emerald-400"></i><span>{% translate "Staff Contracts" %}</span>
         </a>
         <a href="{% url 'hr:payroll_list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-money-bill-wave text-teal-400"></i><span>Payroll Periods</span>
+            <i class="fa-solid fa-money-bill-wave text-teal-400"></i><span>{% translate "Payroll Periods" %}</span>
         </a>
         <a href="{% url 'attendance:staff_attendance' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-user-clock text-blue-400"></i><span>Staff Attendance</span>
+            <i class="fa-solid fa-user-clock text-blue-400"></i><span>{% translate "Staff Attendance" %}</span>
         </a>
         <a href="{% url 'hr:performance' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-star text-amber-400"></i><span>Performance Reviews</span>
+            <i class="fa-solid fa-star text-amber-400"></i><span>{% translate "Performance Reviews" %}</span>
         </a>
         {% endif %}
 
         {# === 5. LIBRARIAN === #}
         {% if user.role == 'LIBRARIAN' %}
-        <div class="nav-section mt-2">Library Control</div>
+        <div class="nav-section mt-2">{% translate "Library Control" %}</div>
         <a href="{% url 'library:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-book-bookmark text-sky-400"></i><span>Borrow & Return Control</span>
+            <i class="fa-solid fa-book-bookmark text-sky-400"></i><span>{% translate "Borrow & Return Control" %}</span>
         </a>
         <a href="{% url 'library:catalog' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>Book Catalog</span>
+            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>{% translate "Book Catalog" %}</span>
         </a>
         <a href="{% url 'library:add_book' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-circle-plus text-emerald-400"></i><span>Add New Book</span>
+            <i class="fa-solid fa-circle-plus text-emerald-400"></i><span>{% translate "Add New Book" %}</span>
         </a>
         {% endif %}
 
         {# === 6. TEACHER === #}
         {% if user.role == 'TEACHER' %}
-        <div class="nav-section mt-2">Teaching</div>
+        <div class="nav-section mt-2">{% translate "Teaching" %}</div>
         <a href="{% url 'school_calendar' %}" class="nav-link {% if request.resolver_match.url_name == 'school_calendar' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-calendar-days text-amber-400"></i><span>School Calendar</span>
+            <i class="fa-solid fa-calendar-days text-amber-400"></i><span>{% translate "School Calendar" %}</span>
         </a>
         <a href="{% url 'teachers:subjects' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-book-open text-brand-400"></i><span>My Subjects</span>
+            <i class="fa-solid fa-book-open text-brand-400"></i><span>{% translate "My Subjects" %}</span>
         </a>
         <a href="{% url 'assessments:mark_entry' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-clipboard-check text-indigo-400"></i><span>Gradebook</span>
+            <i class="fa-solid fa-clipboard-check text-indigo-400"></i><span>{% translate "Gradebook" %}</span>
         </a>
         <a href="{% url 'assessments:exam_results_sms' %}" class="nav-link {% if 'sms-results' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-paper-plane text-emerald-400"></i><span>Send Exam Results SMS</span>
+            <i class="fa-solid fa-paper-plane text-emerald-400"></i><span>{% translate "Send Exam Results SMS" %}</span>
         </a>
         <a href="{% url 'assessments:interventions' %}" class="nav-link {% if request.resolver_match.url_name == 'interventions' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-hand-holding-heart text-rose-400"></i><span>Academic Interventions</span>
+            <i class="fa-solid fa-hand-holding-heart text-rose-400"></i><span>{% translate "Academic Interventions" %}</span>
         </a>
         <a href="{% url 'assessments:student_monitoring' %}" class="nav-link {% if 'monitoring' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-chart-line text-emerald-400"></i><span>Student Monitoring (E/S/N/P)</span>
+            <i class="fa-solid fa-chart-line text-emerald-400"></i><span>{% translate "Student Monitoring (E/S/N/P)" %}</span>
         </a>
         <a href="{% url 'teachers:supervision_rubrics' %}" class="nav-link {% if 'supervision' in request.path %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-award text-amber-400"></i><span>Supervision Rubrics (QA)</span>
+            <i class="fa-solid fa-award text-amber-400"></i><span>{% translate "Supervision Rubrics (QA)" %}</span>
         </a>
         <a href="{% url 'examinations:list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-laptop-code text-cyan-400"></i><span>Online Exams (CBT)</span>
+            <i class="fa-solid fa-laptop-code text-cyan-400"></i><span>{% translate "Online Exams (CBT)" %}</span>
         </a>
         <a href="{% url 'teachers:homeroom' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-users-rectangle text-brand-400"></i><span>Homeroom Portal</span>
+            <i class="fa-solid fa-users-rectangle text-brand-400"></i><span>{% translate "Homeroom Portal" %}</span>
         </a>
         <a href="{% url 'communication:parent_meetings' %}" class="nav-link {% if request.resolver_match.app_name == 'communication' and 'parent_meetings' in request.resolver_match.url_name %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-handshake text-purple-400"></i><span>Parent Meetings</span>
+            <i class="fa-solid fa-handshake text-purple-400"></i><span>{% translate "Parent Meetings" %}</span>
         </a>
         <a href="{% url 'attendance:tutorial_attendance' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-graduation-cap text-purple-400"></i><span>Tutorial Attendance</span>
+            <i class="fa-solid fa-graduation-cap text-purple-400"></i><span>{% translate "Tutorial Attendance" %}</span>
         </a>
         <a href="{% url 'homework:list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-pen-to-square text-amber-400"></i><span>Homework</span>
+            <i class="fa-solid fa-pen-to-square text-amber-400"></i><span>{% translate "Homework" %}</span>
         </a>
         <a href="{% url 'discipline:list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-triangle-exclamation text-red-400"></i><span>Discipline</span>
+            <i class="fa-solid fa-triangle-exclamation text-red-400"></i><span>{% translate "Discipline" %}</span>
         </a>
         <a href="{% url 'discipline:hair_check_scanner' %}" class="nav-link {% if request.resolver_match.url_name == 'hair_check_scanner' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-scissors text-amber-400"></i><span>AI Hair Scanner</span>
+            <i class="fa-solid fa-scissors text-amber-400"></i><span>{% translate "AI Hair Scanner" %}</span>
         </a>
         <a href="{% url 'attendance:reports' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-clipboard-user text-teal-400"></i><span>Attendance Reports</span>
+            <i class="fa-solid fa-clipboard-user text-teal-400"></i><span>{% translate "Attendance Reports" %}</span>
         </a>
         <a href="{% url 'library:catalog' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>Library Catalog</span>
+            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>{% translate "Library Catalog" %}</span>
         </a>
         {% endif %}
 
         {# === 7. PARENT / GUARDIAN === #}
         {% if user.role == 'PARENT' %}
-        <div class="nav-section mt-2">Guardian</div>
+        <div class="nav-section mt-2">{% translate "Guardian" %}</div>
         <a href="{% url 'school_calendar' %}" class="nav-link {% if request.resolver_match.url_name == 'school_calendar' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-calendar-days text-amber-400"></i><span>School Calendar</span>
+            <i class="fa-solid fa-calendar-days text-amber-400"></i><span>{% translate "School Calendar" %}</span>
         </a>
         <a href="{% url 'parent_portal' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-users-between-lines text-amber-400"></i><span>Parent Portal</span>
+            <i class="fa-solid fa-users-between-lines text-amber-400"></i><span>{% translate "Parent Portal" %}</span>
         </a>
         <a href="{% url 'library:catalog' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>Library Catalog</span>
+            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>{% translate "Library Catalog" %}</span>
         </a>
         {% endif %}
 
         {# === 8. STUDENT === #}
         {% if user.role == 'STUDENT' %}
-        <div class="nav-section mt-2">My Academics</div>
+        <div class="nav-section mt-2">{% translate "My Academics" %}</div>
         <a href="{% url 'school_calendar' %}" class="nav-link {% if request.resolver_match.url_name == 'school_calendar' %}nav-active{% endif %}" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-calendar-days text-brand-400"></i><span>Academic Calendar</span>
+            <i class="fa-solid fa-calendar-days text-brand-400"></i><span>{% translate "Academic Calendar" %}</span>
         </a>
         <a href="{% url 'student_portal' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-user-graduate text-indigo-400"></i><span>My Academic Portal</span>
+            <i class="fa-solid fa-user-graduate text-indigo-400"></i><span>{% translate "My Academic Portal" %}</span>
         </a>
         <a href="{% url 'examinations:student_list' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-laptop-code text-emerald-400"></i><span>Online Exams (CBT)</span>
+            <i class="fa-solid fa-laptop-code text-emerald-400"></i><span>{% translate "Online Exams (CBT)" %}</span>
         </a>
         <a href="/homework/" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-pen-to-square text-amber-400"></i><span>My Homework</span>
+            <i class="fa-solid fa-pen-to-square text-amber-400"></i><span>{% translate "My Homework" %}</span>
         </a>
         <a href="{% url 'library:catalog' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>Library Catalog</span>
+            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>{% translate "Library Catalog" %}</span>
         </a>
         {% endif %}
 
         <!-- Available to all roles in school context -->
-        <div class="nav-section mt-3">Communication</div>
+        <div class="nav-section mt-3">{% translate "Communication" %}</div>
         <a href="{% url 'video_calls:dashboard' %}" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-video text-indigo-400"></i><span>Virtual Class & Calls</span>
+            <i class="fa-solid fa-video text-indigo-400"></i><span>{% translate "Virtual Class & Calls" %}</span>
         </a>
         <a href="/messaging/inbox/" class="nav-link flex items-center justify-between group" onclick="closeSidebarOnMobile()">
             <div class="flex items-center gap-3">
-                <i class="fa-solid fa-comments text-emerald-400"></i><span>Messages</span>
+                <i class="fa-solid fa-comments text-emerald-400"></i><span>{% translate "Messages" %}</span>
             </div>
             <span id="sidebarUnreadBadge" class="{% if unread_messages_count and unread_messages_count > 0 %}inline-flex{% else %}hidden{% endif %} items-center justify-center min-w-[20px] h-5 px-1.5 text-[10px] font-black text-white bg-rose-500 rounded-full shadow-sm">
                 {{ unread_messages_count|default:"0" }}
             </span>
         </a>
         <a href="/library/" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>Library</span>
+            <i class="fa-solid fa-book-open-reader text-sky-400"></i><span>{% translate "Library" %}</span>
         </a>
         <a href="/calendar/" class="nav-link" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-calendar-days text-amber-400"></i><span>School Calendar</span>
+            <i class="fa-solid fa-calendar-days text-amber-400"></i><span>{% translate "School Calendar" %}</span>
         </a>
 
-        <div class="nav-section mt-3">Tools</div>
+        <div class="nav-section mt-3">{% translate "Tools" %}</div>
         <button type="button" onclick="openSearchModal()" class="nav-link w-full text-left cursor-pointer flex items-center justify-between">
             <div class="flex items-center gap-3">
                 <i class="fa-solid fa-magnifying-glass text-slate-500"></i>
-                <span>Centralized Search</span>
+                <span>{% translate "Centralized Search" %}</span>
             </div>
             <kbd class="text-[9px] bg-slate-800 border border-slate-700 text-slate-400 px-1.5 py-0.5 rounded font-mono hidden sm:inline">⌘K</kbd>
         </button>
@@ -666,17 +667,17 @@
         <!-- End of school operational links -->
 
         {% if request.user.role == 'SUPER_ADMIN' and not active_school %}
-        <div class="nav-section mt-3">System Tools</div>
+        <div class="nav-section mt-3">{% translate "System Tools" %}</div>
         {% endif %}
         
         <a href="{% url 'health_check' %}" class="nav-link" target="_blank" onclick="closeSidebarOnMobile()">
-            <i class="fa-solid fa-heart-pulse text-emerald-400"></i><span>System Health</span>
+            <i class="fa-solid fa-heart-pulse text-emerald-400"></i><span>{% translate "System Health" %}</span>
         </a>
     </nav>
 
     <!-- User Card -->
     <div class="border-t border-slate-800/60 p-3.5 flex items-center gap-2.5 bg-slate-950/60">
-        <button type="button" onclick="openModal('myProfileModal')" class="flex-1 flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition group cursor-pointer" title="Edit My Account Username & Password">
+        <button type="button" onclick="openModal('myProfileModal')" class="flex-1 flex items-center gap-2.5 min-w-0 text-left hover:opacity-90 transition group cursor-pointer" title="{% translate 'Edit My Account Username & Password' %}">
             <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center font-bold text-white text-xs flex-shrink-0 shadow-md shadow-brand-600/20 group-hover:scale-105 transition">
                 {{ user.username|slice:":1"|upper }}
             </div>
@@ -688,7 +689,7 @@
                 <p class="text-[10px] text-slate-500 truncate">{{ user.get_role_display }}</p>
             </div>
         </button>
-        <a href="{% url 'logout' %}" title="Sign Out" class="text-slate-500 hover:text-red-400 transition p-2 rounded-lg hover:bg-slate-800 flex-shrink-0">
+        <a href="{% url 'logout' %}" title="{% translate 'Sign Out' %}" class="text-slate-500 hover:text-red-400 transition p-2 rounded-lg hover:bg-slate-800 flex-shrink-0">
             <i class="fa-solid fa-right-from-bracket text-sm"></i>
         </a>
     </div>
@@ -703,7 +704,7 @@
     <header class="h-14 bg-white/80 backdrop-blur-xl border-b border-slate-200/60 px-4 sm:px-6 flex items-center justify-between flex-shrink-0 z-20 shadow-sm">
         <div class="flex items-center gap-2 sm:gap-3">
             <!-- Mobile sidebar toggle -->
-            <button class="lg:hidden text-slate-600 hover:text-brand-600 p-2 rounded-xl hover:bg-brand-50 transition" onclick="toggleSidebar()" aria-label="Toggle menu">
+            <button class="lg:hidden text-slate-600 hover:text-brand-600 p-2 rounded-xl hover:bg-brand-50 transition" onclick="toggleSidebar()" aria-label="{% translate 'Toggle menu' %}">
                 <i class="fa-solid fa-bars text-lg"></i>
             </button>
             <!-- Mobile logo -->
@@ -717,7 +718,7 @@
             <button type="button" onclick="openSearchModal()"
                 class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-500 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs border border-slate-200 transition w-36 sm:w-72 cursor-pointer shadow-xs">
                 <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                <span class="truncate">Search students, staff…</span>
+                <span class="truncate">{% translate "Search students, staff…" %}</span>
                 <kbd class="ml-auto text-[9px] bg-white border border-slate-300 text-slate-400 px-1.5 py-0.5 rounded font-mono hidden sm:inline">⌘K</kbd>
             </button>
         </div>
@@ -739,15 +740,15 @@
             {% if active_school %}
                 {% with sub=active_school.subscription_safe %}
                 {% if sub %}
-                <div class="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border shadow-sm whitespace-nowrap {{ sub.status_badge_class }}" title="Subscription Status">
+                <div class="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border shadow-sm whitespace-nowrap {{ sub.status_badge_class }}" title="{% translate 'Subscription Status' %}">
                     <i class="fa-solid {% if sub.days_remaining <= 0 %}fa-triangle-exclamation{% elif sub.days_remaining <= 7 %}fa-clock{% elif sub.status == 'TRIAL' %}fa-gift{% else %}fa-shield-halved{% endif %} text-xs"></i>
                     <span>
                         {% if sub.days_remaining <= 0 %}
-                            Expired
+                            {% translate "Expired" %}
                         {% elif sub.status == 'TRIAL' %}
-                            <span class="hidden sm:inline">Trial: </span>{{ sub.days_remaining }}d<span class="hidden sm:inline"> left</span>
+                            <span class="hidden sm:inline">{% translate "Trial:" %} </span>{{ sub.days_remaining }}d<span class="hidden sm:inline"> {% translate "left" %}</span>
                         {% else %}
-                            <span class="hidden sm:inline">Sub: </span>{{ sub.days_remaining }}d<span class="hidden sm:inline"> left</span>
+                            <span class="hidden sm:inline">{% translate "Sub:" %} </span>{{ sub.days_remaining }}d<span class="hidden sm:inline"> {% translate "left" %}</span>
                         {% endif %}
                     </span>
                 </div>
@@ -756,15 +757,15 @@
             {% elif request.school %}
                 {% with sub=request.school.subscription_safe %}
                 {% if sub %}
-                <div class="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border shadow-sm whitespace-nowrap {{ sub.status_badge_class }}" title="Subscription Status">
+                <div class="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border shadow-sm whitespace-nowrap {{ sub.status_badge_class }}" title="{% translate 'Subscription Status' %}">
                     <i class="fa-solid {% if sub.days_remaining <= 0 %}fa-triangle-exclamation{% elif sub.days_remaining <= 7 %}fa-clock{% elif sub.status == 'TRIAL' %}fa-gift{% else %}fa-shield-halved{% endif %} text-xs"></i>
                     <span>
                         {% if sub.days_remaining <= 0 %}
-                            Expired
+                            {% translate "Expired" %}
                         {% elif sub.status == 'TRIAL' %}
-                            <span class="hidden sm:inline">Trial: </span>{{ sub.days_remaining }}d<span class="hidden sm:inline"> left</span>
+                            <span class="hidden sm:inline">{% translate "Trial:" %} </span>{{ sub.days_remaining }}d<span class="hidden sm:inline"> {% translate "left" %}</span>
                         {% else %}
-                            <span class="hidden sm:inline">Sub: </span>{{ sub.days_remaining }}d<span class="hidden sm:inline"> left</span>
+                            <span class="hidden sm:inline">{% translate "Sub:" %} </span>{{ sub.days_remaining }}d<span class="hidden sm:inline"> {% translate "left" %}</span>
                         {% endif %}
                     </span>
                 </div>
@@ -773,12 +774,14 @@
             {% endif %}
             {% endif %}
 
+            {% include "includes/language_switcher.html" %}
+
             {% if request.user.is_authenticated %}
             <form action="{% url 'academics:switch_calendar' %}" method="POST" class="inline-block">
                 {% csrf_token %}
-                <select name="calendar_preference" onchange="this.form.submit()" class="bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] sm:text-xs font-bold rounded-full focus:ring-emerald-500 focus:border-emerald-500 block p-1 sm:p-1.5 px-2 sm:px-3 appearance-none cursor-pointer hover:bg-emerald-100 transition shadow-sm whitespace-nowrap" title="Click to switch calendar system between Ethiopian (E.C.) & Gregorian (G.C.)">
-                    <option value="ETHIOPIAN" {% if calendar_preference == 'ETHIOPIAN' %}selected{% endif %}>🇪🇹 <span class="hidden sm:inline">Ethiopian </span>(E.C.)</option>
-                    <option value="GREGORIAN" {% if calendar_preference == 'GREGORIAN' %}selected{% endif %}>🌐 <span class="hidden sm:inline">Gregorian </span>(G.C.)</option>
+                <select name="calendar_preference" onchange="this.form.submit()" class="bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] sm:text-xs font-bold rounded-full focus:ring-emerald-500 focus:border-emerald-500 block p-1 sm:p-1.5 px-2 sm:px-3 appearance-none cursor-pointer hover:bg-emerald-100 transition shadow-sm whitespace-nowrap" title="{% translate 'Click to switch calendar system between Ethiopian (E.C.) & Gregorian (G.C.)' %}">
+                    <option value="ETHIOPIAN" {% if calendar_preference == 'ETHIOPIAN' %}selected{% endif %}>🇪🇹 <span class="hidden sm:inline">{% translate "Ethiopian" %} </span>(E.C.)</option>
+                    <option value="GREGORIAN" {% if calendar_preference == 'GREGORIAN' %}selected{% endif %}>🌐 <span class="hidden sm:inline">{% translate "Gregorian" %} </span>(G.C.)</option>
                 </select>
             </form>
             {% endif %}
@@ -789,19 +792,19 @@
                 <select name="year_id" onchange="this.form.submit()" class="bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold rounded-full focus:ring-brand-500 focus:border-brand-500 block p-1.5 px-3 appearance-none cursor-pointer hover:bg-brand-100 transition">
                     {% for year in available_academic_years %}
                     <option value="{{ year.id }}" {% if current_academic_year and current_academic_year.id == year.id %}selected{% endif %}>
-                        {% if calendar_preference == 'GREGORIAN' %}{{ year.gregorian_start_date.year }}/{{ year.gregorian_end_date.year }} G.C.{% else %}{{ year.ethiopian_year }} E.C.{% endif %} {% if year.is_active %}(Active){% endif %}
+                        {% if calendar_preference == 'GREGORIAN' %}{{ year.gregorian_start_date.year }}/{{ year.gregorian_end_date.year }} G.C.{% else %}{{ year.ethiopian_year }} E.C.{% endif %} {% if year.is_active %}{% translate "(Active)" %}{% endif %}
                     </option>
                     {% endfor %}
                 </select>
             </form>
             {% endif %}
-            <a href="/messaging/inbox/" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center relative transition" title="Direct Messages">
+            <a href="/messaging/inbox/" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center relative transition" title="{% translate 'Direct Messages' %}">
                 <i class="fa-regular fa-comment-dots text-sm"></i>
                 <span id="topbarUnreadBadge" class="{% if unread_messages_count and unread_messages_count > 0 %}flex{% else %}hidden{% endif %} absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black items-center justify-center ring-2 ring-white shadow-xs">
                     {{ unread_messages_count|default:"0" }}
                 </span>
             </a>
-            <button class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center relative transition" title="Notifications">
+            <button class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center relative transition" title="{% translate 'Notifications' %}">
                 <i class="fa-regular fa-bell text-sm"></i>
                 <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
             </button>
@@ -817,12 +820,12 @@
             <div class="mb-5 bg-indigo-600 text-white px-4 py-3 rounded-xl flex items-center justify-between text-sm shadow-md">
                 <div class="flex items-center gap-3">
                     <i class="fa-solid fa-user-tie text-lg text-indigo-200"></i>
-                    <span><strong>SUPER ADMIN:</strong> Acting as <strong>{{ active_school.name }}</strong> <span class="text-indigo-200">({{ active_school.code }})</span></span>
+                    <span><strong>{% translate "SUPER ADMIN:" %}</strong> {% translate "Acting as" %} <strong>{{ active_school.name }}</strong> <span class="text-indigo-200">({{ active_school.code }})</span></span>
                 </div>
                 <form action="{% url 'platform:exit_context' %}" method="post" class="m-0">
                     {% csrf_token %}
                     <button type="submit" class="bg-indigo-800 hover:bg-indigo-900 px-4 py-2 rounded-lg border border-indigo-500 text-xs font-bold shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-arrow-right-from-bracket"></i> Exit Context
+                        <i class="fa-solid fa-arrow-right-from-bracket"></i> {% translate "Exit Context" %}
                     </button>
                 </form>
             </div>
@@ -851,10 +854,10 @@
 
     <!-- Footer -->
     <footer class="h-10 bg-white border-t border-slate-200/60 px-4 sm:px-6 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
-        <span class="truncate">Ethiopian School Management SaaS &copy; 2026</span>
+        <span class="truncate">{% translate "Ethiopian School Management SaaS &copy; 2026" %}</span>
         <span class="flex items-center gap-2 flex-shrink-0">
             <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span class="font-medium text-emerald-700 hidden sm:inline">All Systems Operational</span>
+            <span class="font-medium text-emerald-700 hidden sm:inline">{% translate "All Systems Operational" %}</span>
         </span>
     </footer>
 </div>
@@ -1387,7 +1390,7 @@
         <div style="padding:1rem;border-bottom:1px solid #f1f5f9;display:flex;align-items:center;gap:0.75rem;background:#f8fafc;">
             <i class="fa-solid fa-magnifying-glass" style="color:#818cf8;font-size:1.1rem;"></i>
             <input type="text" id="centralSearchInput" autocomplete="off"
-                placeholder="Search students (ID/Name), staff, parents, invoices, payments..."
+                placeholder="{% translate 'Search students (ID/Name), staff, parents, invoices, payments...' %}"
                 style="flex:1;background:transparent;border:none;outline:none;font-size:0.875rem;font-weight:500;color:#1e293b;font-family:inherit;">
             <button type="button" onclick="closeSearchModal()"
                 style="color:#94a3b8;font-size:0.7rem;font-weight:700;background:#e2e8f0;border:none;padding:0.25rem 0.6rem;border-radius:0.5rem;cursor:pointer;font-family:inherit;">ESC</button>
@@ -1397,20 +1400,20 @@
         <div id="searchResultsContainer" style="max-height:60vh;overflow-y:auto;padding:1rem;">
             <div id="searchDefaultState" style="text-align:center;padding:2rem 1rem;color:#94a3b8;">
                 <i class="fa-solid fa-compass" style="font-size:2rem;margin-bottom:0.5rem;color:#cbd5e1;display:block;"></i>
-                <p style="font-size:0.75rem;font-weight:600;color:#64748b;">Type at least 2 characters to search across school entities</p>
+                <p style="font-size:0.75rem;font-weight:600;color:#64748b;">{% translate "Type at least 2 characters to search across school entities" %}</p>
                 <div style="display:flex;align-items:center;justify-content:center;gap:0.5rem;flex-wrap:wrap;margin-top:0.75rem;">
-                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">Students</span>
-                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">Parents</span>
-                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">Teachers</span>
-                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">Staff</span>
-                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">Invoices</span>
-                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">Payments</span>
+                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">{% translate "Students" %}</span>
+                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">{% translate "Parents" %}</span>
+                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">{% translate "Teachers" %}</span>
+                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">{% translate "Staff" %}</span>
+                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">{% translate "Invoices" %}</span>
+                    <span style="font-size:0.7rem;background:#f1f5f9;padding:0.2rem 0.6rem;border-radius:9999px;color:#475569;">{% translate "Payments" %}</span>
                 </div>
             </div>
 
             <div id="searchLoadingState" style="display:none;text-align:center;padding:2rem 1rem;color:#94a3b8;">
                 <i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem;margin-bottom:0.5rem;color:#6366f1;display:block;"></i>
-                <p style="font-size:0.75rem;">Searching school database...</p>
+                <p style="font-size:0.75rem;">{% translate "Searching school database..." %}</p>
             </div>
 
             <div id="searchResultsList" style="display:none;">
@@ -1420,8 +1423,8 @@
 
         <!-- Footer -->
         <div style="padding:0.6rem 1rem;background:#f8fafc;border-top:1px solid #f1f5f9;display:flex;align-items:center;justify-content:space-between;font-size:0.7rem;color:#94a3b8;font-weight:500;">
-            <span><i class="fa-solid fa-keyboard"></i> Press <kbd style="background:#fff;border:1px solid #e2e8f0;padding:0.1rem 0.4rem;border-radius:0.25rem;font-family:monospace;">Ctrl+K</kbd> or <kbd style="background:#fff;border:1px solid #e2e8f0;padding:0.1rem 0.4rem;border-radius:0.25rem;font-family:monospace;">⌘K</kbd> anytime</span>
-            <span>EthioSchool Search</span>
+            <span><i class="fa-solid fa-keyboard"></i> {% translate "Press" %} <kbd style="background:#fff;border:1px solid #e2e8f0;padding:0.1rem 0.4rem;border-radius:0.25rem;font-family:monospace;">Ctrl+K</kbd> {% translate "or" %} <kbd style="background:#fff;border:1px solid #e2e8f0;padding:0.1rem 0.4rem;border-radius:0.25rem;font-family:monospace;">⌘K</kbd> {% translate "anytime" %}</span>
+            <span>{% translate "EthioSchool Search" %}</span>
         </div>
     </div>
 </div>
@@ -1583,12 +1586,12 @@
             <i class="fa-solid fa-mobile-screen-button text-lg"></i>
         </div>
         <div>
-            <p class="text-xs font-bold text-white">Install EthioSchool App</p>
-            <p class="text-[10px] text-slate-300">Add to home screen for fast mobile access</p>
+            <p class="text-xs font-bold text-white">{% translate "Install EthioSchool App" %}</p>
+            <p class="text-[10px] text-slate-300">{% translate "Add to home screen for fast mobile access" %}</p>
         </div>
     </div>
     <div class="flex items-center gap-2">
-        <button id="pwaInstallBtn" class="bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">Install</button>
+        <button id="pwaInstallBtn" class="bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">{% translate "Install" %}</button>
         <button onclick="document.getElementById('pwaInstallBanner').style.display='none'" class="text-slate-400 hover:text-white text-xs p-1"><i class="fa-solid fa-xmark"></i></button>
     </div>
 </div>
@@ -1640,8 +1643,8 @@
                         <i class="fa-solid fa-user-gear"></i>
                     </div>
                     <div>
-                        <h3 class="font-extrabold text-white text-base">Account Credentials</h3>
-                        <p class="text-xs text-purple-200">{{ user.get_role_display }} Account Settings</p>
+                        <h3 class="font-extrabold text-white text-base">{% translate "Account Credentials" %}</h3>
+                        <p class="text-xs text-purple-200">{% blocktranslate with get_role_display=user.get_role_display trimmed %}{{ get_role_display }} Account Settings{% endblocktranslate %}</p>
                     </div>
                 </div>
                 <button type="button" onclick="closeModal('myProfileModal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
@@ -1657,45 +1660,50 @@
                     </div>
                     <div>
                         <p class="font-bold text-slate-800 text-sm">{{ user.get_full_name|default:user.username }}</p>
-                        <p class="text-xs text-slate-500 font-mono">Role: {{ user.get_role_display }}</p>
+                        <p class="text-xs text-slate-500 font-mono">{% blocktranslate with get_role_display=user.get_role_display trimmed %}Role: {{ get_role_display }}{% endblocktranslate %}</p>
                     </div>
                 </div>
 
                 <!-- Username Field -->
                 <div>
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
-                        <i class="fa-solid fa-at text-brand-500 mr-1"></i> Username
+                        <i class="fa-solid fa-at text-brand-500 mr-1"></i> {% translate "Username" %}
                     </label>
                     <input type="text" name="new_username" value="{{ user.username }}" required minlength="3"
                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-mono text-sm text-slate-900 font-bold transition">
-                    <p class="text-[11px] text-slate-400 mt-1">Your username used for logging into the platform.</p>
+                    <p class="text-[11px] text-slate-400 mt-1">{% translate "Your username used for logging into the platform." %}</p>
                 </div>
 
                 <!-- Password Fields -->
                 <div class="border-t border-slate-100 pt-3">
                     <p class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                        <i class="fa-solid fa-key text-amber-500 mr-1"></i> Change Password <span class="text-[10px] font-normal text-slate-400">(Leave blank to keep current)</span>
+                        <i class="fa-solid fa-key text-amber-500 mr-1"></i> {% translate "Change Password" %} <span class="text-[10px] font-normal text-slate-400">{% translate "(Leave blank to keep current)" %}</span>
                     </p>
                     <div class="space-y-3">
                         <input type="password" name="new_password" minlength="6"
                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition"
-                               placeholder="Enter new password (min 6 chars)">
+                               placeholder="{% translate 'Enter new password (min 6 chars)' %}">
                         <input type="password" name="confirm_password" minlength="6"
                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition"
-                               placeholder="Confirm new password">
+                               placeholder="{% translate 'Confirm new password' %}">
                     </div>
                 </div>
             </div>
 
             <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-center gap-3">
                 <button type="button" onclick="closeModal('myProfileModal')" class="flex-1 py-2.5 text-slate-600 font-medium text-sm bg-slate-100 hover:bg-slate-200 rounded-xl transition">
-                    Cancel
+                    {% translate "Cancel" %}
                 </button>
                 <button type="submit" class="flex-1 py-2.5 bg-gradient-to-r from-purple-600 via-indigo-600 to-brand-600 hover:from-purple-500 hover:to-brand-500 text-white font-bold text-sm rounded-xl shadow-md transition">
-                    Save Changes
+                    {% translate "Save Changes" %}
                 </button>
             </div>
         </form>
+        {% if user.role != 'STUDENT' and user.role != 'PARENT' %}
+        <div class="px-6 pb-5 -mt-2 text-center">
+            <a href="{% url 'two_factor_manage' %}" class="text-xs font-bold text-brand-600 hover:text-brand-800"><i class="fa-solid fa-shield-halved mr-1"></i>{% translate "Two-factor login settings" %}</a>
+        </div>
+        {% endif %}
     </div>
 </div>
 {% endif %}

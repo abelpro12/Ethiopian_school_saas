@@ -75,3 +75,5 @@ SMSETHIOPIA_API_KEY = None
 AFROMESSAGE_API_KEY = None
 SMS_API_KEY = None
 
+# Existing tests log staff in directly; 2FA tests enable enforcement explicitly.
+TWO_FACTOR_ENFORCED = False

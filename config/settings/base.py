@@ -117,10 +117,12 @@ MIDDLEWARE = [
     'whitenoise.middleware.WhiteNoiseMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
+    'django.middleware.locale.LocaleMiddleware',   # English / Amharic (cookie or browser)
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'axes.middleware.AxesMiddleware',   # Must be after AuthenticationMiddleware
+    'apps.accounts.middleware.UserLanguageMiddleware',   # Signed-in user's saved language wins
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 
@@ -133,6 +135,8 @@ MIDDLEWARE = [
 
     # Security: Redirect users with must_change_password=True to password change page
     'apps.accounts.middleware.ForcePasswordChangeMiddleware',
+    # Security: TOTP two-factor verification for staff roles (apps/accounts/two_factor.py)
+    'apps.accounts.middleware.TwoFactorMiddleware',
     # Security: role-based route policy (core/permissions/roles.py)
     'core.middleware.role_access.RoleAccessMiddleware',
     # User Active Presence Tracking
@@ -202,7 +206,14 @@ AXES_RESET_ON_SUCCESS = True
 AXES_ENABLE_ADMIN = True
 AXES_CACHE = 'default'
 
-LANGUAGE_CODE = 'en-us'
+LANGUAGE_CODE = 'en'
+
+LANGUAGES = [
+    ('en', 'English'),
+    ('am', 'አማርኛ'),
+]
+
+LOCALE_PATHS = [BASE_DIR / 'locale']
 
 TIME_ZONE = 'Africa/Addis_Ababa'
 
@@ -221,7 +232,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 REST_FRAMEWORK = {
     'DEFAULT_AUTHENTICATION_CLASSES': [
-        'rest_framework_simplejwt.authentication.JWTAuthentication',
+        'apps.api.authentication.TwoFactorJWTAuthentication',
         'rest_framework.authentication.SessionAuthentication',
     ],
     'DEFAULT_PERMISSION_CLASSES': [
@@ -362,5 +373,7 @@ if 'test' in sys.argv:
 # ==============================================================================
 JITSI_DOMAIN = os.environ.get('JITSI_DOMAIN', 'meet.jit.si')
 
-
-
+# ─── TWO-FACTOR AUTHENTICATION (TOTP) ────────────────────────────────────────
+# Staff roles that must use an authenticator app on every login.
+TWO_FACTOR_ENFORCED = os.environ.get('TWO_FACTOR_ENFORCED', 'True').lower() in ('true', '1', 'yes')
+TWO_FACTOR_REQUIRED_ROLES = ('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL', 'ACCOUNTANT', 'HR_MANAGER')

@@ -1,0 +1,11 @@
+{% load i18n %}{% get_current_language as LANGUAGE_CODE %}
+<form action="{% url 'set_language' %}" method="POST" class="inline-block lang-switcher">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+    <select name="language" onchange="this.form.submit()" aria-label="{% translate 'Language' %}" title="{% translate 'Language' %}"
+            class="{{ select_class|default:'bg-white border border-slate-300 text-slate-700 text-[10px] sm:text-xs font-bold rounded-full p-1 sm:p-1.5 px-2 sm:px-3 cursor-pointer hover:bg-slate-50 shadow-sm' }}">
+        <option value="en" {% if LANGUAGE_CODE == 'en' %}selected{% endif %}>English</option>
+        <option value="am" {% if LANGUAGE_CODE == 'am' %}selected{% endif %}>አማርኛ</option>
+    </select>
+    <noscript><button type="submit">{% translate "Change" %}</button></noscript>
+</form>

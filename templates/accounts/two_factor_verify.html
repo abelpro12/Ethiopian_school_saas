@@ -1,0 +1,18 @@
+{% extends "accounts/_auth_card_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Two-factor verification" %}{% endblock %}
+{% block heading %}{% translate "Enter your code" %}{% endblock %}
+{% block content %}
+<p class="subtitle">{% translate "Open your authenticator app and enter the 6-digit code for EthioSchool. Lost your phone? Enter one of your backup codes instead." %}</p>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-group">
+        <label for="code">{% translate "Code" %}</label>
+        <div class="input-wrap"><input id="code" name="code" class="code-input" autocomplete="one-time-code" maxlength="11" required autofocus></div>
+    </div>
+    <button type="submit" class="btn-submit">{% translate "Verify" %}</button>
+</form>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="btn-secondary">{% translate "Sign out" %}</button></form>
+<p class="subtitle">{% translate "No phone and no backup codes? Ask your school administrator to reset your two-factor login." %}</p>
+{% endblock %}
