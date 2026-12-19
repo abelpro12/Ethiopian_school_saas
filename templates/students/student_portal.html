@@ -1,27 +1,28 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% load calendar_tags %}
 
-{% block title %}Student Portal | {{ school.name }}{% endblock %}
+{% block title %}{% blocktranslate with name=school.name trimmed %}Student Portal | {{ name }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
 <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
     <div>
-        <h1 class="font-heading text-2xl font-bold text-slate-800">Welcome, {{ student.full_name }}</h1>
-        <p class="text-sm text-slate-500">Student ID: <span class="font-mono text-slate-700 font-medium">{{ student.student_id }}</span> | Grade: <span class="font-medium text-slate-700">{% if enrollment %}{{ enrollment.grade.name }} ({{ enrollment.section.name }}){% else %}Unenrolled{% endif %}</span></p>
+        <h1 class="font-heading text-2xl font-bold text-slate-800">{% blocktranslate with full_name=student.full_name trimmed %}Welcome, {{ full_name }}{% endblocktranslate %}</h1>
+        <p class="text-sm text-slate-500">{% translate "Student ID:" %} <span class="font-mono text-slate-700 font-medium">{{ student.student_id }}</span> {% translate "| Grade:" %} <span class="font-medium text-slate-700">{% if enrollment %}{{ enrollment.grade.name }} ({{ enrollment.section.name }}){% else %}{% translate "Unenrolled" %}{% endif %}</span></p>
     </div>
     <div class="flex items-center space-x-2 flex-wrap gap-y-2">
         <a href="{% url 'official_transcript_html_view' student.id %}" target="_blank" class="bg-brand-600 hover:bg-brand-700 text-white font-medium rounded-xl px-3 py-2 text-xs transition shadow-sm flex items-center">
-            <i class="fa-solid fa-graduation-cap mr-1.5"></i>Official Transcript
+            <i class="fa-solid fa-graduation-cap mr-1.5"></i>{% translate "Official Transcript" %}
         </a>
         <a href="{% url 'download_enrollment_certificate_pdf' student.id %}" target="_blank" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-xl px-3 py-2 text-xs transition shadow-sm flex items-center">
-            <i class="fa-solid fa-certificate mr-1.5 text-emerald-600"></i>Enrollment Cert
+            <i class="fa-solid fa-certificate mr-1.5 text-emerald-600"></i>{% translate "Enrollment Cert" %}
         </a>
         <a href="{% url 'download_transfer_certificate_pdf' student.id %}" target="_blank" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-xl px-3 py-2 text-xs transition shadow-sm flex items-center">
-            <i class="fa-solid fa-right-from-bracket mr-1.5 text-amber-600"></i>Transfer Cert
+            <i class="fa-solid fa-right-from-bracket mr-1.5 text-amber-600"></i>{% translate "Transfer Cert" %}
         </a>
         {% if enrollment %}
         <span class="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800 border border-emerald-200">
-            <i class="fa-solid fa-circle-check mr-1.5 text-[10px]"></i>Active
+            <i class="fa-solid fa-circle-check mr-1.5 text-[10px]"></i>{% translate "Active" %}
         </span>
         {% endif %}
     </div>
@@ -44,15 +45,15 @@
                             <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-slate-900 opacity-75"></span>
                             <span class="relative inline-flex rounded-full h-2 w-2 bg-slate-900"></span>
                         </span>
-                        Live Class Session
+                        {% translate "Live Class Session" %}
                     </span>
-                    <span class="text-xs text-cyan-100 font-medium">Virtual Classroom</span>
+                    <span class="text-xs text-cyan-100 font-medium">{% translate "Virtual Classroom" %}</span>
                 </div>
                 <h3 class="text-lg sm:text-xl font-extrabold text-white leading-tight">
                     {{ meeting.title }}
                 </h3>
                 <p class="text-xs text-cyan-100 mt-0.5">
-                    Teacher: <strong>{{ meeting.host.get_full_name|default:meeting.host.username }}</strong>
+                    {% translate "Teacher:" %} <strong>{{ meeting.host.get_full_name|default:meeting.host.username }}</strong>
                     {% if meeting.target_subject %}• {{ meeting.target_subject.name }}{% endif %}
                 </p>
             </div>
@@ -60,7 +61,7 @@
 
         <div class="flex items-center gap-3 shrink-0 relative z-10">
             <a href="{% url 'video_calls:room' meeting.id %}" target="_blank" class="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 bg-white text-indigo-800 hover:bg-cyan-50 rounded-xl font-black text-sm shadow-lg transition transform hover:-translate-y-0.5">
-                <i class="fa-solid fa-video"></i> Join Live Class Now
+                <i class="fa-solid fa-video"></i> {% translate "Join Live Class Now" %}
             </a>
         </div>
     </div>
@@ -75,7 +76,7 @@
             <i class="fa-solid fa-trophy"></i>
         </div>
         <div>
-            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Section Rank</p>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">{% translate "Section Rank" %}</p>
             <h3 class="text-2xl font-extrabold text-slate-800">{{ rank_display }}</h3>
         </div>
     </div>
@@ -85,7 +86,7 @@
             <i class="fa-solid fa-user-check"></i>
         </div>
         <div>
-            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Attendance Rate</p>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">{% translate "Attendance Rate" %}</p>
             <h3 class="text-2xl font-extrabold text-slate-800">{{ attendance_percentage }}%</h3>
         </div>
     </div>
@@ -95,7 +96,7 @@
             <i class="fa-solid fa-user-xmark"></i>
         </div>
         <div>
-            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Total Absences</p>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">{% translate "Total Absences" %}</p>
             <h3 class="text-2xl font-extrabold text-slate-800">{{ absent_count }}</h3>
         </div>
     </div>
@@ -105,7 +106,7 @@
             <i class="fa-solid fa-file-signature"></i>
         </div>
         <div>
-            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">Published Results</p>
+            <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">{% translate "Published Results" %}</p>
             <h3 class="text-2xl font-extrabold text-slate-800">{{ published_marks.count }}</h3>
         </div>
     </div>
@@ -118,14 +119,14 @@
         {% if period_results %}
         <div class="space-y-4">
             <h2 class="font-bold text-slate-800 text-lg flex items-center">
-                <i class="fa-solid fa-square-poll-vertical text-brand-600 mr-2.5"></i>Official Published Period Results & Report Cards
+                <i class="fa-solid fa-square-poll-vertical text-brand-600 mr-2.5"></i>{% translate "Official Published Period Results & Report Cards" %}
             </h2>
             {% for presult in period_results %}
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden" x-data="{ openDetails: true }">
                 <div class="p-5 bg-gradient-to-r from-slate-900 via-brand-950 to-slate-900 text-white flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
                         <div class="flex items-center gap-2">
-                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase">Official Published</span>
+                            <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 uppercase">{% translate "Official Published" %}</span>
                             <span class="text-xs text-slate-400">{{ presult.period.academic_year.display_name }}</span>
                         </div>
                         <h3 class="text-xl font-heading font-extrabold text-white mt-1">{{ presult.period.name }}</h3>
@@ -134,17 +135,17 @@
 
                     <div class="flex flex-wrap items-center gap-3">
                         <div class="bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/10 text-center">
-                            <span class="text-[9px] uppercase tracking-wider text-slate-300 block font-semibold">Average</span>
+                            <span class="text-[9px] uppercase tracking-wider text-slate-300 block font-semibold">{% translate "Average" %}</span>
                             <span class="text-lg font-black text-emerald-400 block">{{ presult.average_score }}%</span>
                         </div>
                         {% if presult.section_rank %}
                         <div class="bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/10 text-center">
-                            <span class="text-[9px] uppercase tracking-wider text-slate-300 block font-semibold">Section Rank</span>
-                            <span class="text-lg font-black text-amber-400 block">🏆 Rank #{{ presult.section_rank }}</span>
+                            <span class="text-[9px] uppercase tracking-wider text-slate-300 block font-semibold">{% translate "Section Rank" %}</span>
+                            <span class="text-lg font-black text-amber-400 block">{% blocktranslate with section_rank=presult.section_rank trimmed %}🏆 Rank #{{ section_rank }}{% endblocktranslate %}</span>
                         </div>
                         {% endif %}
                         <div class="bg-white/10 backdrop-blur-md px-3.5 py-2 rounded-xl border border-white/10 text-center">
-                            <span class="text-[9px] uppercase tracking-wider text-slate-300 block font-semibold">Conduct</span>
+                            <span class="text-[9px] uppercase tracking-wider text-slate-300 block font-semibold">{% translate "Conduct" %}</span>
                             <span class="text-lg font-black text-purple-300 block">{{ presult.conduct_grade|default:"B" }}</span>
                         </div>
                         <button @click="openDetails = !openDetails" class="px-3 py-2 bg-white/10 hover:bg-white/20 text-white rounded-xl text-xs font-bold transition flex items-center gap-1.5">
@@ -160,11 +161,11 @@
                         <table class="w-full text-left text-xs whitespace-nowrap">
                             <thead class="bg-slate-100 text-slate-600 font-bold uppercase tracking-wider text-[10px]">
                                 <tr>
-                                    <th class="py-3 px-4">Subject</th>
-                                    <th class="py-3 px-4">Raw Score</th>
-                                    <th class="py-3 px-4">Normalized Score</th>
-                                    <th class="py-3 px-4">Letter Grade</th>
-                                    <th class="py-3 px-4 text-right">Result</th>
+                                    <th class="py-3 px-4">{% translate "Subject" %}</th>
+                                    <th class="py-3 px-4">{% translate "Raw Score" %}</th>
+                                    <th class="py-3 px-4">{% translate "Normalized Score" %}</th>
+                                    <th class="py-3 px-4">{% translate "Letter Grade" %}</th>
+                                    <th class="py-3 px-4 text-right">{% translate "Result" %}</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100 font-medium text-slate-800">
@@ -178,14 +179,14 @@
                                     <td class="py-3 px-4 font-mono font-bold text-slate-900">{{ item.normalized }}%</td>
                                     <td class="py-3 px-4">
                                         <span class="px-2.5 py-0.5 rounded-md text-xs font-black {% if item.letter == 'A' %}bg-emerald-100 text-emerald-800 border border-emerald-200{% elif item.letter == 'B' %}bg-blue-100 text-blue-800 border border-blue-200{% elif item.letter == 'C' %}bg-amber-100 text-amber-800 border border-amber-200{% else %}bg-rose-100 text-rose-800 border border-rose-200{% endif %}">
-                                            Grade {{ item.letter }}
+                                            {% blocktranslate with letter=item.letter trimmed %}Grade {{ letter }}{% endblocktranslate %}
                                         </span>
                                     </td>
                                     <td class="py-3 px-4 text-right">
                                         {% if item.passed %}
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">PASS</span>
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">{% translate "PASS" %}</span>
                                         {% else %}
-                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">FAIL</span>
+                                            <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-50 text-rose-700 border border-rose-200">{% translate "FAIL" %}</span>
                                         {% endif %}
                                     </td>
                                 </tr>
@@ -205,12 +206,12 @@
             <div class="flex items-center justify-between">
                 <div>
                     <h2 class="font-bold text-slate-800 text-base flex items-center">
-                        <i class="fa-solid fa-calculator text-indigo-600 mr-2"></i>Subject Total Scores (Out of 100)
+                        <i class="fa-solid fa-calculator text-indigo-600 mr-2"></i>{% translate "Subject Total Scores (Out of 100)" %}
                     </h2>
-                    <p class="text-xs text-slate-500">Cumulative sum of all assessment components recorded per subject.</p>
+                    <p class="text-xs text-slate-500">{% translate "Cumulative sum of all assessment components recorded per subject." %}</p>
                 </div>
                 <span class="text-xs font-bold text-indigo-600 bg-indigo-50 border border-indigo-100 px-3 py-1 rounded-full">
-                    {{ subject_summary_list|length }} Active Subjects
+                    {% blocktranslate with subject_summary_list=subject_summary_list|length trimmed %}{{ subject_summary_list }} Active Subjects{% endblocktranslate %}
                 </span>
             </div>
 
@@ -223,16 +224,16 @@
                                 <span class="font-bold text-base text-slate-900">{{ ssum.subject.name }}</span>
                                 <span class="text-[11px] font-mono text-slate-400 font-bold">({{ ssum.subject.code }})</span>
                             </div>
-                            <p class="text-xs text-slate-500 mt-0.5">{{ ssum.count }} component{% if ssum.count > 1 %}s{% endif %} recorded</p>
+                            <p class="text-xs text-slate-500 mt-0.5">{% blocktranslate with count=ssum.count trimmed %}{{ count }} component{% endblocktranslate %}{% if ssum.count > 1 %}s{% endif %} {% translate "recorded" %}</p>
                         </div>
 
                         {% if ssum.is_published %}
                             <span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
-                                <i class="fa-solid fa-circle-check text-[9px]"></i> Published
+                                <i class="fa-solid fa-circle-check text-[9px]"></i> {% translate "Published" %}
                             </span>
                         {% else %}
                             <span class="shrink-0 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
-                                <i class="fa-solid fa-clock text-[9px]"></i> Saved / Draft
+                                <i class="fa-solid fa-clock text-[9px]"></i> {% translate "Saved / Draft" %}
                             </span>
                         {% endif %}
                     </div>
@@ -244,7 +245,7 @@
                         </div>
 
                         <span class="px-2.5 py-1 rounded-lg text-xs font-black tracking-wide shrink-0 {% if ssum.letter_grade == 'A+' or ssum.letter_grade == 'A' %}bg-emerald-100 text-emerald-800 border border-emerald-200{% elif ssum.letter_grade == 'B' %}bg-blue-100 text-blue-800 border border-blue-200{% elif ssum.letter_grade == 'C' %}bg-amber-100 text-amber-800 border border-amber-200{% else %}bg-rose-100 text-rose-800 border border-rose-200{% endif %}">
-                            Grade {{ ssum.letter_grade }}
+                            {% blocktranslate with letter_grade=ssum.letter_grade trimmed %}Grade {{ letter_grade }}{% endblocktranslate %}
                         </span>
                     </div>
 
@@ -262,26 +263,26 @@
             <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden p-5 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                     <h2 class="font-bold text-slate-800 text-lg flex items-center">
-                        <i class="fa-solid fa-graduation-cap text-brand-600 mr-2.5"></i>Assessment Component Marks & Drafts
+                        <i class="fa-solid fa-graduation-cap text-brand-600 mr-2.5"></i>{% translate "Assessment Component Marks & Drafts" %}
                     </h2>
-                    <p class="text-xs text-slate-500">Includes preliminary saved marks and official published scores, grouped by semester/period.</p>
+                    <p class="text-xs text-slate-500">{% translate "Includes preliminary saved marks and official published scores, grouped by semester/period." %}</p>
                 </div>
                 <div class="flex items-center space-x-3 flex-wrap gap-y-2">
                     <div class="flex items-center space-x-1 bg-white p-1 rounded-xl border border-slate-200 text-xs shadow-sm">
-                        <button @click="statusFilter = 'ALL'" :class="statusFilter === 'ALL' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-2.5 py-1 rounded-lg transition">All</button>
-                        <button @click="statusFilter = 'PUBLISHED'" :class="statusFilter === 'PUBLISHED' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-2.5 py-1 rounded-lg transition">Published</button>
-                        <button @click="statusFilter = 'SAVED'" :class="statusFilter === 'SAVED' ? 'bg-amber-600 text-white font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-2.5 py-1 rounded-lg transition">Saved</button>
+                        <button @click="statusFilter = 'ALL'" :class="statusFilter === 'ALL' ? 'bg-slate-900 text-white font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-2.5 py-1 rounded-lg transition">{% translate "All" %}</button>
+                        <button @click="statusFilter = 'PUBLISHED'" :class="statusFilter === 'PUBLISHED' ? 'bg-emerald-600 text-white font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-2.5 py-1 rounded-lg transition">{% translate "Published" %}</button>
+                        <button @click="statusFilter = 'SAVED'" :class="statusFilter === 'SAVED' ? 'bg-amber-600 text-white font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-2.5 py-1 rounded-lg transition">{% translate "Saved" %}</button>
                     </div>
 
                     <select id="studentPeriodSelect" x-model="selectedPeriod" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-sm focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
-                        <option value="ALL">All Semesters / Periods</option>
+                        <option value="ALL">{% translate "All Semesters / Periods" %}</option>
                         {% for p in period_list %}
                         <option value="{{ p.name }}">{{ p.name }}</option>
                         {% endfor %}
                     </select>
 
                     <select id="studentSubjectSelect" x-model="selectedSubject" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-sm focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
-                        <option value="ALL">All Subjects</option>
+                        <option value="ALL">{% translate "All Subjects" %}</option>
                         {% for sub in subject_list %}
                         <option value="{{ sub.name }}">{{ sub.name }}</option>
                         {% endfor %}
@@ -303,7 +304,7 @@
                     </div>
                     {% if pgroup.period.is_current %}
                     <span class="px-3 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[11px] font-bold rounded-full flex items-center gap-1">
-                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> Active Period
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span> {% translate "Active Period" %}
                     </span>
                     {% endif %}
                 </div>
@@ -312,11 +313,11 @@
                     <table class="w-full text-left text-sm whitespace-nowrap">
                         <thead class="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
                             <tr>
-                                <th class="py-3 px-4">Subject</th>
-                                <th class="py-3 px-4">Assessment Component</th>
-                                <th class="py-3 px-4">Period</th>
-                                <th class="py-3 px-4 text-center">Publication Status</th>
-                                <th class="py-3 px-4 text-right">Recorded Score</th>
+                                <th class="py-3 px-4">{% translate "Subject" %}</th>
+                                <th class="py-3 px-4">{% translate "Assessment Component" %}</th>
+                                <th class="py-3 px-4">{% translate "Period" %}</th>
+                                <th class="py-3 px-4 text-center">{% translate "Publication Status" %}</th>
+                                <th class="py-3 px-4 text-right">{% translate "Recorded Score" %}</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-slate-100">
@@ -333,11 +334,11 @@
                                     <td class="py-3.5 px-4 text-center">
                                         {% if mark.status == 'PUBLISHED' or mark.status == 'APPROVED' or mark.status == 'LOCKED' %}
                                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
-                                                <i class="fa-solid fa-circle-check text-[9px]"></i> Published
+                                                <i class="fa-solid fa-circle-check text-[9px]"></i> {% translate "Published" %}
                                             </span>
                                         {% else %}
                                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
-                                                <i class="fa-solid fa-clock text-[9px]"></i> Saved / Draft
+                                                <i class="fa-solid fa-clock text-[9px]"></i> {% translate "Saved / Draft" %}
                                             </span>
                                         {% endif %}
                                     </td>
@@ -352,24 +353,24 @@
                                     <td colspan="3" class="py-3.5 px-4 text-indigo-950 font-extrabold">
                                         <div class="flex items-center gap-2">
                                             <i class="fa-solid fa-calculator text-indigo-600"></i>
-                                            <span>TOTAL {{ ssum.subject.name|upper }} SCORE ({{ pgroup.period.name }})</span>
+                                            <span>{% blocktranslate with name=ssum.subject.name|upper name2=pgroup.period.name trimmed %}TOTAL {{ name }} SCORE ({{ name2 }}){% endblocktranslate %}</span>
                                         </div>
                                     </td>
                                     <td class="py-3.5 px-4 text-center">
                                         {% if ssum.is_published %}
                                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 inline-flex items-center gap-1">
-                                                <i class="fa-solid fa-circle-check text-[9px]"></i> Published
+                                                <i class="fa-solid fa-circle-check text-[9px]"></i> {% translate "Published" %}
                                             </span>
                                         {% else %}
                                             <span class="px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200 inline-flex items-center gap-1">
-                                                <i class="fa-solid fa-clock text-[9px]"></i> Saved / Draft
+                                                <i class="fa-solid fa-clock text-[9px]"></i> {% translate "Saved / Draft" %}
                                             </span>
                                         {% endif %}
                                     </td>
                                     <td class="py-3.5 px-4 text-right font-mono text-base font-black text-indigo-700">
                                         {{ ssum.total_score }} <span class="text-slate-500 font-normal text-xs">/ {{ ssum.max_total }}</span>
                                         <span class="ml-1.5 px-2 py-0.5 rounded-md text-xs font-black {% if ssum.letter_grade == 'A+' or ssum.letter_grade == 'A' %}bg-emerald-100 text-emerald-800 border border-emerald-200{% elif ssum.letter_grade == 'B' %}bg-blue-100 text-blue-800 border border-blue-200{% elif ssum.letter_grade == 'C' %}bg-amber-100 text-amber-800 border border-amber-200{% else %}bg-rose-100 text-rose-800 border border-rose-200{% endif %}">
-                                            Grade {{ ssum.letter_grade }} ({{ ssum.percentage }}%)
+                                            {% blocktranslate with letter_grade=ssum.letter_grade percentage=ssum.percentage trimmed %}Grade {{ letter_grade }} ({{ percentage }}%){% endblocktranslate %}
                                         </span>
                                     </td>
                                 </tr>
@@ -381,7 +382,7 @@
             {% empty %}
             <div class="bg-white rounded-2xl p-8 text-center text-slate-400 border border-slate-200 shadow-sm">
                 <i class="fa-solid fa-receipt text-3xl mb-2 text-slate-300 block"></i>
-                No assessment component marks recorded yet.
+                {% translate "No assessment component marks recorded yet." %}
             </div>
             {% endfor %}
         </div>
@@ -392,9 +393,9 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                 <h2 class="font-bold text-slate-800 text-lg flex items-center">
-                    <i class="fa-solid fa-calendar-check text-brand-600 mr-2.5"></i>Active Academic Year Enrollment
+                    <i class="fa-solid fa-calendar-check text-brand-600 mr-2.5"></i>{% translate "Active Academic Year Enrollment" %}
                 </h2>
-                <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">Current Year</span>
+                <span class="text-xs font-semibold px-2.5 py-1 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full">{% translate "Current Year" %}</span>
             </div>
             <div class="p-5 space-y-3">
                 {% for h_en in all_enrollments %}
@@ -407,18 +408,18 @@
                             </span>
                         </div>
                         <p class="text-xs text-slate-600">
-                            <strong>{{ h_en.grade.name }}</strong> &bull; Section: <strong>{{ h_en.section.name }}</strong> &bull; Stream: <strong>{{ h_en.stream.name }}</strong>
+                            <strong>{{ h_en.grade.name }}</strong> {% translate "&bull; Section:" %} <strong>{{ h_en.section.name }}</strong> {% translate "&bull; Stream:" %} <strong>{{ h_en.stream.name }}</strong>
                         </p>
                     </div>
                     {% if h_en.promotion_decision %}
                     <div class="text-right">
-                        <span class="text-xs font-semibold text-slate-500 block">Final GPA: <strong class="text-slate-900">{{ h_en.promotion_decision.final_average }}%</strong></span>
-                        <span class="text-[11px] text-slate-400">Decision: {{ h_en.promotion_decision.get_admin_decision_display|default:h_en.promotion_decision.get_system_recommendation_display }}</span>
+                        <span class="text-xs font-semibold text-slate-500 block">{% translate "Final GPA:" %} <strong class="text-slate-900">{{ h_en.promotion_decision.final_average }}%</strong></span>
+                        <span class="text-[11px] text-slate-400">{% blocktranslate with get_admin_decision_display=h_en.promotion_decision.get_admin_decision_display|default:h_en.promotion_decision.get_system_recommendation_display trimmed %}Decision: {{ get_admin_decision_display }}{% endblocktranslate %}</span>
                     </div>
                     {% endif %}
                 </div>
                 {% empty %}
-                <p class="text-xs text-slate-400 text-center py-4">No enrollment history records found.</p>
+                <p class="text-xs text-slate-400 text-center py-4">{% translate "No enrollment history records found." %}</p>
                 {% endfor %}
             </div>
         </div>
@@ -428,18 +429,18 @@
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden">
             <div class="p-5 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
                 <h2 class="font-bold text-slate-800 text-lg flex items-center">
-                    <i class="fa-solid fa-calendar-days text-brand-600 mr-2.5"></i>Class Schedule
+                    <i class="fa-solid fa-calendar-days text-brand-600 mr-2.5"></i>{% translate "Class Schedule" %}
                 </h2>
             </div>
             <div class="overflow-x-auto">
                 <table class="w-full text-left text-sm whitespace-nowrap">
                     <thead class="bg-slate-50 text-slate-500 font-medium border-b border-slate-200">
                         <tr>
-                            <th class="py-3 px-4">Day</th>
-                            <th class="py-3 px-4">Period</th>
-                            <th class="py-3 px-4">Subject</th>
-                            <th class="py-3 px-4">Teacher</th>
-                            <th class="py-3 px-4">Room</th>
+                            <th class="py-3 px-4">{% translate "Day" %}</th>
+                            <th class="py-3 px-4">{% translate "Period" %}</th>
+                            <th class="py-3 px-4">{% translate "Subject" %}</th>
+                            <th class="py-3 px-4">{% translate "Teacher" %}</th>
+                            <th class="py-3 px-4">{% translate "Room" %}</th>
                         </tr>
                     </thead>
                     <tbody class="divide-y divide-slate-100">
@@ -449,13 +450,13 @@
                             <td class="py-3.5 px-4 text-slate-600 text-xs font-mono">{{ slot.period_slot.name }} ({{ slot.period_slot.start_time|time:"H:i" }})</td>
                             <td class="py-3.5 px-4 font-bold text-brand-700">{{ slot.subject.name }}</td>
                             <td class="py-3.5 px-4 text-slate-600 text-xs">{% if slot.teacher %}{{ slot.teacher.user.get_full_name }}{% else %}-{% endif %}</td>
-                            <td class="py-3.5 px-4 text-slate-500 text-xs font-mono">{% if slot.room %}{{ slot.room }}{% else %}Regular Room{% endif %}</td>
+                            <td class="py-3.5 px-4 text-slate-500 text-xs font-mono">{% if slot.room %}{{ slot.room }}{% else %}{% translate "Regular Room" %}{% endif %}</td>
                         </tr>
                         {% empty %}
                         <tr>
                             <td colspan="5" class="py-8 text-center text-slate-400">
                                 <i class="fa-solid fa-clock text-2xl mb-2 text-slate-300 block"></i>
-                                Timetable not configured for your section yet.
+                                {% translate "Timetable not configured for your section yet." %}
                             </td>
                         </tr>
                         {% endfor %}
@@ -470,7 +471,7 @@
         <!-- Announcements -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <h2 class="font-bold text-slate-800 text-lg mb-4 flex items-center">
-                <i class="fa-solid fa-bullhorn text-amber-500 mr-2.5"></i>Announcements
+                <i class="fa-solid fa-bullhorn text-amber-500 mr-2.5"></i>{% translate "Announcements" %}
             </h2>
             <div class="space-y-4">
                 {% for announcement in announcements %}
@@ -480,7 +481,7 @@
                     <p class="text-slate-600 text-xs line-clamp-3">{{ announcement.content }}</p>
                 </div>
                 {% empty %}
-                <p class="text-slate-400 text-xs italic py-4 text-center">No active announcements.</p>
+                <p class="text-slate-400 text-xs italic py-4 text-center">{% translate "No active announcements." %}</p>
                 {% endfor %}
             </div>
         </div>
@@ -488,7 +489,7 @@
         <!-- Active Library Borrows -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <h2 class="font-bold text-slate-800 text-lg mb-4 flex items-center">
-                <i class="fa-solid fa-book-open-reader text-sky-500 mr-2.5"></i>Active Library Borrows
+                <i class="fa-solid fa-book-open-reader text-sky-500 mr-2.5"></i>{% translate "Active Library Borrows" %}
             </h2>
             <div class="space-y-4">
                 {% for record in active_borrows %}
@@ -498,39 +499,39 @@
                         <p class="text-slate-500 text-xs">Due: {{ record.due_date|date:"M d, Y" }}</p>
                     </div>
                     {% if record.is_overdue %}
-                    <span class="px-2 py-1 rounded text-[10px] font-bold bg-red-100 text-red-700 uppercase">Overdue</span>
+                    <span class="px-2 py-1 rounded text-[10px] font-bold bg-red-100 text-red-700 uppercase">{% translate "Overdue" %}</span>
                     {% else %}
-                    <span class="px-2 py-1 rounded text-[10px] font-bold bg-amber-100 text-amber-700 uppercase">Borrowed</span>
+                    <span class="px-2 py-1 rounded text-[10px] font-bold bg-amber-100 text-amber-700 uppercase">{% translate "Borrowed" %}</span>
                     {% endif %}
                 </div>
                 {% empty %}
-                <p class="text-slate-400 text-xs italic py-4 text-center">No active library borrows.</p>
+                <p class="text-slate-400 text-xs italic py-4 text-center">{% translate "No active library borrows." %}</p>
                 {% endfor %}
             </div>
-            <a href="{% url 'library:catalog' %}" class="mt-4 block text-center text-xs font-semibold text-sky-600 hover:text-sky-800">Browse Catalog &rarr;</a>
+            <a href="{% url 'library:catalog' %}" class="mt-4 block text-center text-xs font-semibold text-sky-600 hover:text-sky-800">{% translate "Browse Catalog &rarr;" %}</a>
         </div>
 
         <!-- Recent Attendance Log -->
         <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
             <h2 class="font-bold text-slate-800 text-lg mb-4 flex items-center">
-                <i class="fa-solid fa-user-clock text-emerald-600 mr-2.5"></i>Recent Attendance Log
+                <i class="fa-solid fa-user-clock text-emerald-600 mr-2.5"></i>{% translate "Recent Attendance Log" %}
             </h2>
             <div class="space-y-3">
                 {% for att in attendance_records %}
                 <div class="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100">
                     <span class="text-xs font-semibold text-slate-700">{{ att.date|school_date:active_school }}</span>
                     {% if att.status == 'PRESENT' %}
-                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">Present</span>
+                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">{% translate "Present" %}</span>
                     {% elif att.status == 'ABSENT' %}
-                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 uppercase">Absent</span>
+                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-red-800 uppercase">{% translate "Absent" %}</span>
                     {% elif att.status == 'LATE' %}
-                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">Late</span>
+                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800 uppercase">{% translate "Late" %}</span>
                     {% else %}
-                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 uppercase">Excused</span>
+                        <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-blue-100 text-blue-800 uppercase">{% translate "Excused" %}</span>
                     {% endif %}
                 </div>
                 {% empty %}
-                <p class="text-slate-400 text-xs italic py-4 text-center">No attendance records logged.</p>
+                <p class="text-slate-400 text-xs italic py-4 text-center">{% translate "No attendance records logged." %}</p>
                 {% endfor %}
             </div>
         </div>

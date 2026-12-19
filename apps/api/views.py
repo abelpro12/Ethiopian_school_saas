@@ -1,4 +1,4 @@
-from rest_framework import viewsets, permissions, status, filters
+from rest_framework import viewsets, permissions, serializers, status, filters
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
 from rest_framework.response import Response
@@ -24,6 +24,7 @@ from apps.assessments.models import StudentMark
 from apps.finance.models import StudentInvoice
 from .permissions import IsPasswordChangeCompleted, RoleScopedAccess
 from core.permissions import roles as R
+from apps.accounts import two_factor
 from .serializers import (
     SchoolSerializer, AcademicYearSerializer, GradeSerializer, SectionSerializer,
     StudentProfileSerializer, AttendanceRecordSerializer, StudentMarkSerializer, StudentInvoiceSerializer,
@@ -206,8 +207,16 @@ def api_login_view(request):
             if user.school and (user.school.status == 'SUSPENDED' or not user.school.is_active):
                 return Response({'detail': 'School account is suspended.'}, status=status.HTTP_403_FORBIDDEN)
 
+        gate = two_factor.api_gate(user, request.data.get('otp_code'))
+        if gate:
+            http_status, code, message = gate
+            return Response({'detail': message, 'code': code}, status=http_status)
+
         login(request, user)
         refresh = RefreshToken.for_user(user)
+        if two_factor.is_required_for(user):
+            two_factor.mark_session_verified(request, user)
+            refresh[two_factor.TOKEN_CLAIM] = True
 
         role_redirect_map = {
             'SUPER_ADMIN': '/super-admin/dashboard/',
@@ -329,6 +338,9 @@ api_change_password_view.cls.serializer_class = ApiChangePasswordRequestSerializ
 
 
 class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
+    otp_code = serializers.CharField(required=False, write_only=True, allow_blank=True,
+                                     help_text='6-digit authenticator code (required for staff roles with two-factor login).')
+
     @classmethod
     def get_token(cls, user):
         token = super().get_token(user)
@@ -337,6 +349,18 @@ class CustomTokenObtainPairSerializer(TokenObtainPairSerializer):
 
     def validate(self, attrs):
         data = super().validate(attrs)
+        gate = two_factor.api_gate(self.user, attrs.get('otp_code'))
+        if gate:
+            http_status, code, message = gate
+            body = {'detail': message, 'code': code}
+            exc = AuthenticationFailed(body) if http_status == 401 else PermissionDenied(body)
+            exc.status_code = http_status
+            raise exc
+        if two_factor.is_required_for(self.user):
+            refresh = self.get_token(self.user)
+            refresh[two_factor.TOKEN_CLAIM] = True
+            data['refresh'] = str(refresh)
+            data['access'] = str(refresh.access_token)
         data['must_change_password'] = self.user.must_change_password
         return data
 

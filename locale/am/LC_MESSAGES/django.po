@@ -1,15 +1,17 @@
+#
 msgid ""
 msgstr ""
 "Project-Id-Version: ethiopian_school_saas 1.0\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-08-10 13:00+0300\n"
-"PO-Revision-Date: 2026-08-10 13:00+0300\n"
-"Last-Translator: Amharic Localizer <localizer@saas.et>\n"
+"PO-Revision-Date: 2026-12-19 00:00+0300\n"
+"Last-Translator: Machine-assisted draft; needs native-speaker review\n"
 "Language-Team: Amharic <am@li.org>\n"
 "Language: am\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
 msgid "Attendance"
 msgstr "የተማሪዎች መገኘት"
@@ -34,3 +36,1520 @@ msgstr "በቻፓ (Chapa) አሁኑኑ ይክፈሉ"
 
 msgid "Official Payment Receipt (ETB)"
 msgstr "ሕጋዊ የክፍያ ደረሰኝ (በብር)"
+
+#: templates\accounts\setup_password.html
+msgid "! Create a strong, personal password to activate your account."
+msgstr "! መለያዎን ለማንቃት ጠንካራ እና የግል የይለፍ ቃል ይፍጠሩ።"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "%(count)s component"
+msgstr "%(count)s ክፍል"
+
+#: templates\parents\parent_portal.html
+msgid "%(days_overdue)s Day%(days_overdue2)s Past Due"
+msgstr "ከቀነ ገደቡ %(days_overdue)s ቀን አልፏል"
+
+#: templates\parents\parent_portal.html
+msgid "%(days_until_due)s Day%(days_until_due2)s Remaining"
+msgstr "%(days_until_due)s ቀን ቀርቷል"
+
+#: templates\parents\parent_portal.html
+msgid "%(first_name)s's Active Academic Year Enrollment"
+msgstr "የ%(first_name)s የአሁኑ የትምህርት ዘመን ምዝገባ"
+
+#: templates\base.html
+msgid "%(get_role_display)s Account Settings"
+msgstr "የ%(get_role_display)s መለያ ቅንብሮች"
+
+#: templates\accounts\two_factor_manage.html
+msgid "%(n)s backup code left."
+msgid_plural "%(n)s backup codes left."
+msgstr[0] "%(n)s የመጠባበቂያ ኮድ ቀርቷል።"
+msgstr[1] "%(n)s የመጠባበቂያ ኮዶች ቀርተዋል።"
+
+#: templates\students\student_portal.html
+msgid "%(subject_summary_list)s Active Subjects"
+msgstr "%(subject_summary_list)s ንቁ የትምህርት ዓይነቶች"
+
+#: templates\parents\parent_portal.html
+msgid "%(subject_summary_list)s Subjects"
+msgstr "%(subject_summary_list)s የትምህርት ዓይነቶች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "&bull; Section:"
+msgstr "&bull; ሴክሽን፡"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "&bull; Stream:"
+msgstr "&bull; ዘርፍ፡"
+
+#: templates\base.html
+msgid "(Active)"
+msgstr "(ንቁ)"
+
+#: templates\parents\parent_portal.html
+msgid "(Due Date: %(due_date)s &bull; %(due_date_ethiopian)s)."
+msgstr "(የመክፈያ ቀን፡ %(due_date)s &bull; %(due_date_ethiopian)s)።"
+
+#: templates\base.html
+msgid "(Leave blank to keep current)"
+msgstr "(የአሁኑን ለማቆየት ባዶ ይተዉት)"
+
+#: templates\parents\parent_portal.html
+msgid "(contact school admin to reset password)"
+msgstr "(የይለፍ ቃል ለመቀየር የትምህርት ቤቱን አስተዳዳሪ ያነጋግሩ)"
+
+#: templates\auth\login.html
+msgid "1 hour"
+msgstr "1 ሰዓት"
+
+#: templates\parents\parent_portal.html
+msgid "1-on-1 Parent Consultation"
+msgstr "የወላጅ የግል ምክክር"
+
+#: templates\accounts\two_factor_setup.html
+msgid "6-digit code"
+msgstr "ባለ 6 አሃዝ ኮድ"
+
+#: templates\base.html
+msgid "AI Hair Scanner"
+msgstr "AI የፀጉር ስካነር"
+
+#: templates\parents\parent_portal.html
+msgid "AI Scanner"
+msgstr "AI ስካነር"
+
+#: templates\parents\parent_portal.html
+msgid "Absences"
+msgstr "መቅረቶች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Absent"
+msgstr "ቀርቷል"
+
+#: templates\base.html
+msgid "Academic Calendar"
+msgstr "የትምህርት ቀን መቁጠሪያ"
+
+#: templates\base.html
+msgid "Academic Interventions"
+msgstr "የትምህርት ድጋፍ እርምጃዎች"
+
+#: templates\base.html
+msgid "Academic Management"
+msgstr "የትምህርት አስተዳደር"
+
+#: templates\base.html
+msgid "Academic QA Command Center"
+msgstr "የትምህርት ጥራት ማዕከል"
+
+#: templates\base.html
+msgid "Academics Config"
+msgstr "የትምህርት ቅንብሮች"
+
+#: templates\base.html
+msgid "Account Credentials"
+msgstr "የመለያ መረጃ"
+
+#: templates\auth\login.html
+msgid "Account Temporarily Locked"
+msgstr "መለያው ለጊዜው ተቆልፏል"
+
+#: templates\base.html
+msgid "Acting as"
+msgstr "እንደ"
+
+#: templates\students\student_portal.html
+msgid "Active"
+msgstr "ንቁ"
+
+#: templates\students\student_portal.html
+msgid "Active Academic Year Enrollment"
+msgstr "የአሁኑ የትምህርት ዘመን ምዝገባ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Active Library Borrows"
+msgstr "የተዋሱ የቤተ መጻሕፍት መጻሕፍት"
+
+#: templates\students\student_portal.html
+msgid "Active Period"
+msgstr "የአሁኑ ወቅት"
+
+#: templates\parents\parent_portal.html
+msgid "Active Student"
+msgstr "ንቁ ተማሪ"
+
+#: templates\base.html
+msgid "Active Tenant"
+msgstr "የአሁኑ ትምህርት ቤት"
+
+#: templates\base.html
+msgid "Activity & Audit Log"
+msgstr "የእንቅስቃሴ እና የኦዲት መዝገብ"
+
+#: templates\base.html
+msgid "Add New Book"
+msgstr "አዲስ መጽሐፍ ጨምር"
+
+#: templates\accounts\two_factor_manage.html
+msgid ""
+"Add an authenticator app so a stolen password alone can't open your account."
+msgstr "የተሰረቀ የይለፍ ቃል ብቻውን መለያዎን እንዳይከፍት የማረጋገጫ መተግበሪያ ያክሉ።"
+
+#: templates\base.html
+msgid "Add to home screen for fast mobile access"
+msgstr "በስልክዎ በፍጥነት ለመጠቀም ወደ መነሻ ገጽ ያክሉ"
+
+#: templates\base.html
+msgid "Admissions"
+msgstr "ቅበላ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "All"
+msgstr "ሁሉም"
+
+#: templates\students\student_portal.html
+msgid "All Semesters / Periods"
+msgstr "ሁሉም ሴሚስተሮች / ወቅቶች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "All Subjects"
+msgstr "ሁሉም የትምህርት ዓይነቶች"
+
+#: templates\base.html
+msgid "All Systems Operational"
+msgstr "ሁሉም ሲስተሞች በትክክል እየሠሩ ነው"
+
+#: templates\auth\login.html
+msgid "All systems operational"
+msgstr "ሁሉም ሲስተሞች በትክክል እየሠሩ ነው"
+
+#: templates\students\student_portal.html
+msgid "Announcements"
+msgstr "ማስታወቂያዎች"
+
+#: templates\base.html
+msgid "Annual Promotion Engine"
+msgstr "ዓመታዊ የክፍል ዝውውር"
+
+#: templates\parents\parent_portal.html
+msgid "Approved / Compliant"
+msgstr "ጸድቋል / ደንቡን ያሟላል"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Assessment Component"
+msgstr "የምዘና ክፍል"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Assessment Component Marks & Drafts"
+msgstr "የምዘና ክፍሎች ውጤቶች እና ረቂቆች"
+
+#: templates\base.html
+msgid "Assessments Config"
+msgstr "የምዘና ቅንብሮች"
+
+#: templates\accounts\force_change_password.html
+msgid "At least 8 characters"
+msgstr "ቢያንስ 8 ቁምፊዎች"
+
+#: templates\base.html
+msgid "At-Risk Students"
+msgstr "ድጋፍ የሚያስፈልጋቸው ተማሪዎች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Attendance Rate"
+msgstr "የመገኘት መጠን"
+
+#: templates\base.html
+msgid "Attendance Reports"
+msgstr "የመገኘት ሪፖርቶች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Average"
+msgstr "አማካይ"
+
+#: templates\accounts\two_factor_manage.html
+msgid "Back to dashboard"
+msgstr "ወደ ዳሽቦርድ ተመለስ"
+
+#: templates\accounts\forgot_password.html
+msgid "Back to sign in"
+msgstr "ወደ መግቢያ ተመለስ"
+
+#: templates\accounts\two_factor_backup_codes.html
+msgid "Backup codes"
+msgstr "የመጠባበቂያ ኮዶች"
+
+#: templates\parents\parent_portal.html
+msgid "Balance"
+msgstr "ቀሪ ሂሳብ"
+
+#: templates\base.html
+msgid "Bank Deposit Slips"
+msgstr "የባንክ ተቀማጭ ደረሰኞች"
+
+#: templates\parents\parent_portal.html
+msgid "Barber Instructions:"
+msgstr "ለፀጉር አስተካካዩ መመሪያ፡"
+
+#: templates\base.html
+msgid "Bilingual SMS Templates"
+msgstr "ባለሁለት ቋንቋ SMS አብነቶች"
+
+#: templates\base.html
+msgid "Book Catalog"
+msgstr "የመጻሕፍት ካታሎግ"
+
+#: templates\base.html
+msgid "Borrow & Return Control"
+msgstr "የውሰት እና የመመለሻ ቁጥጥር"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Borrowed"
+msgstr "የተዋሰ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Browse Catalog &rarr;"
+msgstr "ካታሎግ ይመልከቱ &rarr;"
+
+#: templates\base.html
+msgid "Bulk Student Import"
+msgstr "የተማሪዎች በጅምላ ማስገቢያ"
+
+#: templates\accounts\two_factor_setup.html
+msgid "Can't scan? Enter this key:"
+msgstr "መቃኘት አልቻሉም? ይህን ቁልፍ ያስገቡ፡"
+
+#: templates\base.html
+msgid "Cancel"
+msgstr "ሰርዝ"
+
+#: templates\base.html
+msgid "Careers & Job Postings"
+msgstr "የሥራ ማስታወቂያዎች"
+
+#: templates\base.html
+msgid "Centralized Search"
+msgstr "አጠቃላይ ፍለጋ"
+
+#: templates\includes\language_switcher.html
+msgid "Change"
+msgstr "ቀይር"
+
+#: templates\base.html
+msgid "Change Password"
+msgstr "የይለፍ ቃል ቀይር"
+
+#: templates\accounts\force_change_password.html
+msgid "Change Your Password — EthioSchool"
+msgstr "የይለፍ ቃልዎን ይቀይሩ — EthioSchool"
+
+#: templates\parents\parent_portal.html
+msgid "Child Login Username:"
+msgstr "የልጅዎ የመግቢያ ስም፡"
+
+#: templates\students\student_portal.html
+msgid "Class Schedule"
+msgstr "የክፍል መርሐ ግብር"
+
+#: templates\base.html
+msgid "Clearance & Withdrawal"
+msgstr "ክሊራንስ እና ማቋረጥ"
+
+#: templates\accounts\two_factor_verify.html
+msgid "Code"
+msgstr "ኮድ"
+
+#: templates\base.html
+msgid "Communication"
+msgstr "ግንኙነት"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Conduct"
+msgstr "ሥነ ምግባር"
+
+#: templates\parents\parent_portal.html
+msgid "Conduct Grade"
+msgstr "የሥነ ምግባር ውጤት"
+
+#: templates\accounts\force_change_password.html
+#: templates\accounts\setup_password.html
+msgid "Confirm New Password"
+msgstr "አዲሱን የይለፍ ቃል ያረጋግጡ"
+
+#: templates\accounts\setup_password.html templates\base.html
+msgid "Confirm new password"
+msgstr "አዲሱን የይለፍ ቃል ያረጋግጡ"
+
+#: templates\base.html
+msgid "Contact Messages"
+msgstr "የመልዕክት ጥያቄዎች"
+
+#: templates\students\student_portal.html
+msgid "Cumulative sum of all assessment components recorded per subject."
+msgstr "በእያንዳንዱ የትምህርት ዓይነት የተመዘገቡ የምዘና ክፍሎች ድምር።"
+
+#: templates\parents\parent_portal.html
+msgid ""
+"Cumulative sum of all recorded assessment components for %(first_name)s."
+msgstr "ለ%(first_name)s የተመዘገቡ የምዘና ክፍሎች ድምር።"
+
+#: templates\parents\parent_portal.html
+msgid "Current Grade & Section"
+msgstr "የአሁኑ ክፍል እና ሴክሽን"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Current Year"
+msgstr "የአሁኑ ዓመት"
+
+#: templates\accounts\two_factor_manage.html
+msgid "Current code from your app"
+msgstr "ከመተግበሪያዎ የአሁኑ ኮድ"
+
+#: templates\base.html
+msgid "Dashboard"
+msgstr "ዳሽቦርድ"
+
+#: templates\students\student_portal.html
+msgid "Day"
+msgstr "ቀን"
+
+#: templates\parents\parent_portal.html
+msgid "Deadline:"
+msgstr "የመጨረሻ ቀን፡"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Decision: %(get_admin_decision_display)s"
+msgstr "ውሳኔ፡ %(get_admin_decision_display)s"
+
+#: templates\base.html
+msgid "Direct Messages"
+msgstr "ቀጥታ መልዕክቶች"
+
+#: templates\base.html
+msgid "Discipline"
+msgstr "ሥነ ምግባር"
+
+#: templates\base.html
+msgid "Discipline Incidents"
+msgstr "የሥነ ምግባር ጉዳዮች"
+
+#: templates\base.html
+msgid "Discounts & Scholarships"
+msgstr "ቅናሾች እና ነፃ ትምህርት"
+
+#: templates\parents\parent_portal.html
+msgid "Due Date"
+msgstr "የመክፈያ ቀን"
+
+#: templates\parents\parent_portal.html
+msgid "ETB %(remaining_balance)s"
+msgstr "%(remaining_balance)s ብር"
+
+#: templates\parents\parent_portal.html
+msgid "ETB %(total_amount)s"
+msgstr "%(total_amount)s ብር"
+
+#: templates\accounts\two_factor_backup_codes.html
+msgid ""
+"Each code works once if you lose your phone. Write them down or print this "
+"page and keep it somewhere safe. They will not be shown again."
+msgstr ""
+"ስልክዎ ቢጠፋ እያንዳንዱ ኮድ አንድ ጊዜ ብቻ ይሠራል። ይጻፏቸው ወይም ይህን ገጽ አትመው ደህንነቱ በተጠበቀ ቦታ "
+"ያስቀምጡ። ዳግመኛ አይታዩም።"
+
+#: templates\base.html
+msgid "Edit My Account Username & Password"
+msgstr "የመለያዬን የተጠቃሚ ስም እና የይለፍ ቃል አስተካክል"
+
+#: templates\base.html
+msgid "Enrollment & Promotion"
+msgstr "ምዝገባ እና የክፍል ዝውውር"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Enrollment Cert"
+msgstr "የምዝገባ ማረጋገጫ"
+
+#: templates\accounts\setup_password.html
+msgid "Enter new password"
+msgstr "አዲስ የይለፍ ቃል ያስገቡ"
+
+#: templates\base.html
+msgid "Enter new password (min 6 chars)"
+msgstr "አዲስ የይለፍ ቃል ያስገቡ (ቢያንስ 6 ቁምፊ)"
+
+#: templates\accounts\two_factor_verify.html
+msgid "Enter your code"
+msgstr "ኮድዎን ያስገቡ"
+
+#: templates\auth\login.html
+msgid "Enter your password"
+msgstr "የይለፍ ቃልዎን ያስገቡ"
+
+#: templates\auth\login.html
+msgid "Enter your username"
+msgstr "የተጠቃሚ ስምዎን ያስገቡ"
+
+#: templates\accounts\forgot_password.html
+msgid ""
+"Enter your username or email. If your account has an email address, we will "
+"send you a single-use link to choose a new password."
+msgstr ""
+"የተጠቃሚ ስምዎን ወይም ኢሜይልዎን ያስገቡ። መለያዎ ኢሜይል ካለው፣ አዲስ የይለፍ ቃል የሚመርጡበት የአንድ ጊዜ ሊንክ "
+"እንልክልዎታለን።"
+
+#: templates\base.html
+msgid "EthioSchool Search"
+msgstr "EthioSchool ፍለጋ"
+
+#: templates\base.html
+msgid "Ethiopian"
+msgstr "ኢትዮጵያ"
+
+#: templates\base.html
+msgid "Ethiopian School Management SaaS &copy; 2026"
+msgstr "የኢትዮጵያ ትምህርት ቤት አስተዳደር SaaS &copy; 2026"
+
+#: templates\auth\login.html
+msgid "Ethiopian School Management SaaS — Enterprise v2.0"
+msgstr "የኢትዮጵያ ትምህርት ቤት አስተዳደር SaaS — Enterprise v2.0"
+
+#: templates\base.html
+msgid "Exam Results SMS"
+msgstr "የፈተና ውጤት SMS"
+
+#: templates\students\student_portal.html
+msgid "Excused"
+msgstr "በፈቃድ"
+
+#: templates\base.html
+msgid "Exit Context"
+msgstr "ከዚህ ትምህርት ቤት ውጣ"
+
+#: templates\base.html
+msgid "Expired"
+msgstr "ጊዜው አልፏል"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "FAIL"
+msgstr "ወድቋል"
+
+#: templates\parents\parent_portal.html
+msgid "Fee Invoices"
+msgstr "የክፍያ ደረሰኞች"
+
+#: templates\base.html
+msgid "Fee Structures & Tariffs"
+msgstr "የክፍያ መዋቅሮች እና ተመኖች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Final GPA:"
+msgstr "የመጨረሻ GPA፡"
+
+#: templates\base.html
+msgid "Finance Dashboard"
+msgstr "የፋይናንስ ዳሽቦርድ"
+
+#: templates\base.html
+msgid "Financial Control"
+msgstr "የፋይናንስ ቁጥጥር"
+
+#: templates\base.html
+msgid "Financial Management"
+msgstr "የፋይናንስ አስተዳደር"
+
+#: templates\accounts\force_change_password.html
+msgid ""
+"For your security, you must change your temporary password before "
+"continuing. Choose a strong, unique password."
+msgstr ""
+"ለደህንነትዎ ሲባል ከመቀጠልዎ በፊት ጊዜያዊ የይለፍ ቃልዎን መቀየር አለብዎት። ጠንካራ እና ልዩ የይለፍ ቃል ይምረጡ።"
+
+#: templates\accounts\forgot_password.html
+msgid "Forgot Password — EthioSchool"
+msgstr "የይለፍ ቃል ረስተዋል — EthioSchool"
+
+#: templates\accounts\forgot_password.html
+msgid "Forgot Your Password?"
+msgstr "የይለፍ ቃልዎን ረሱት?"
+
+#: templates\auth\login.html
+msgid "Forgot your password?"
+msgstr "የይለፍ ቃልዎን ረሱት?"
+
+#: templates\base.html
+msgid "Global Audit Trail"
+msgstr "አጠቃላይ የኦዲት መዝገብ"
+
+#: templates\parents\parent_portal.html
+msgid "Grade %(grade)s"
+msgstr "ውጤት %(grade)s"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Grade %(letter)s"
+msgstr "ውጤት %(letter)s"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Grade %(letter_grade)s"
+msgstr "ውጤት %(letter_grade)s"
+
+#: templates\students\student_portal.html
+msgid "Grade %(letter_grade)s (%(percentage)s%%)"
+msgstr "ውጤት %(letter_grade)s (%(percentage)s%%)"
+
+#: templates\base.html
+msgid "Gradebook"
+msgstr "የውጤት መዝገብ"
+
+#: templates\base.html
+msgid "Grading Scales & Policy"
+msgstr "የውጤት አሰጣጥ መለኪያ እና ደንብ"
+
+#: templates\base.html
+msgid "Gregorian"
+msgstr "ግሪጎሪያን"
+
+#: templates\base.html
+msgid "Guardian"
+msgstr "ወላጅ/አሳዳጊ"
+
+#: templates\base.html
+msgid "HR & Payroll"
+msgstr "የሰው ኃይል እና ደመወዝ"
+
+#: templates\base.html
+msgid "HR & Payroll Dashboard"
+msgstr "የሰው ኃይል እና ደመወዝ ዳሽቦርድ"
+
+#: templates\parents\parent_portal.html
+msgid "Hair Grooming & Uniform Notices"
+msgstr "የፀጉር አያያዝ እና የዩኒፎርም ማሳሰቢያዎች"
+
+#: templates\parents\parent_portal.html
+msgid "Haircut photo"
+msgstr "የፀጉር ፎቶ"
+
+#: templates\base.html
+msgid "Homeroom Portal"
+msgstr "የክፍል ኃላፊ ፖርታል"
+
+#: templates\base.html
+msgid "Homework"
+msgstr "የቤት ሥራ"
+
+#: templates\parents\parent_portal.html
+msgid "Hosted by"
+msgstr "አዘጋጅ፡"
+
+#: templates\base.html
+msgid "Human Resources"
+msgstr "የሰው ኃይል"
+
+#: templates\accounts\two_factor_backup_codes.html
+msgid "I have saved my codes"
+msgstr "ኮዶቼን አስቀምጫለሁ"
+
+#: templates\base.html
+msgid "ID Cards & QR Studio"
+msgstr "መታወቂያ ካርዶች እና QR"
+
+#: templates\students\student_portal.html
+msgid ""
+"Includes preliminary saved marks and official published scores, grouped by "
+"semester/period."
+msgstr "በሴሚስተር/ወቅት የተደራጁ ቅድመ-ውጤቶችን እና ይፋዊ የታተሙ ውጤቶችን ያካትታል።"
+
+#: templates\base.html
+msgid "Install"
+msgstr "ጫን"
+
+#: templates\base.html
+msgid "Install EthioSchool App"
+msgstr "የEthioSchool መተግበሪያን ይጫኑ"
+
+#: templates\parents\parent_portal.html
+msgid "Invoice #"
+msgstr "ደረሰኝ ቁጥር"
+
+#: templates\base.html
+msgid "Invoices"
+msgstr "ደረሰኞች"
+
+#: templates\parents\parent_portal.html
+msgid "Join Call Now"
+msgstr "አሁን ጥሪውን ይቀላቀሉ"
+
+#: templates\students\student_portal.html
+msgid "Join Live Class Now"
+msgstr "አሁን የቀጥታ ክፍሉን ይቀላቀሉ"
+
+#: templates\includes\language_switcher.html
+msgid "Language"
+msgstr "ቋንቋ"
+
+#: templates\students\student_portal.html
+msgid "Late"
+msgstr "አርፍዷል"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Letter Grade"
+msgstr "የፊደል ውጤት"
+
+#: templates\base.html
+msgid "Library"
+msgstr "ቤተ መጻሕፍት"
+
+#: templates\base.html
+msgid "Library Catalog"
+msgstr "የቤተ መጻሕፍት ካታሎግ"
+
+#: templates\base.html
+msgid "Library Control"
+msgstr "የቤተ መጻሕፍት ቁጥጥር"
+
+#: templates\base.html
+msgid "Library Dashboard"
+msgstr "የቤተ መጻሕፍት ዳሽቦርድ"
+
+#: templates\students\student_portal.html
+msgid "Live Class Session"
+msgstr "የቀጥታ ክፍለ ጊዜ"
+
+#: templates\parents\parent_portal.html
+msgid "Live Video Call"
+msgstr "የቀጥታ ቪዲዮ ጥሪ"
+
+#: templates\accounts\two_factor_manage.html
+msgid "Make new backup codes"
+msgstr "አዲስ የመጠባበቂያ ኮዶች ፍጠር"
+
+#: templates\base.html
+msgid "Mark Entry Locks"
+msgstr "የውጤት ማስገቢያ ቁልፎች"
+
+#: templates\base.html
+msgid "Messages"
+msgstr "መልዕክቶች"
+
+#: templates\accounts\force_change_password.html
+msgid "Mix of letters &amp; numbers"
+msgstr "የፊደላት እና የቁጥሮች ቅልቅል"
+
+#: templates\base.html
+msgid "MoE Statistics"
+msgstr "የትምህርት ሚኒስቴር ስታቲስቲክስ"
+
+#: templates\auth\login.html
+msgid "Multi-Tenant School Management Platform"
+msgstr "የብዙ ትምህርት ቤቶች የአስተዳደር መድረክ"
+
+#: templates\base.html
+msgid "My Academic Portal"
+msgstr "የእኔ የትምህርት ፖርታል"
+
+#: templates\base.html
+msgid "My Academics"
+msgstr "የእኔ ትምህርት"
+
+#: templates\base.html
+msgid "My Homework"
+msgstr "የእኔ የቤት ሥራ"
+
+#: templates\base.html
+msgid "My Subjects"
+msgstr "የእኔ የትምህርት ዓይነቶች"
+
+#: templates\accounts\force_change_password.html
+#: templates\accounts\setup_password.html
+msgid "New Password"
+msgstr "አዲስ የይለፍ ቃል"
+
+#: templates\parents\parent_portal.html
+msgid "No Linked Children Found"
+msgstr "የተገናኘ ልጅ አልተገኘም"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "No active announcements."
+msgstr "ምንም ማስታወቂያ የለም።"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "No active library borrows."
+msgstr "የተዋሱት መጽሐፍ የለም።"
+
+#: templates\students\student_portal.html
+msgid "No assessment component marks recorded yet."
+msgstr "እስካሁን ምንም የምዘና ውጤት አልተመዘገበም።"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "No attendance records logged."
+msgstr "የመገኘት መዝገብ የለም።"
+
+#: templates\accounts\forgot_password.html
+msgid ""
+"No email on your account? Ask your school office to send you a reset link."
+msgstr "መለያዎ ኢሜይል የለውም? የትምህርት ቤትዎን ቢሮ የመቀየሪያ ሊንክ እንዲልኩልዎ ይጠይቁ።"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "No enrollment history records found."
+msgstr "የምዝገባ ታሪክ አልተገኘም።"
+
+#: templates\parents\parent_portal.html
+msgid "No invoices issued."
+msgstr "ምንም ደረሰኝ አልወጣም።"
+
+#: templates\parents\parent_portal.html
+msgid "No marks recorded yet."
+msgstr "እስካሁን ምንም ውጤት አልተመዘገበም።"
+
+#: templates\accounts\two_factor_verify.html
+msgid ""
+"No phone and no backup codes? Ask your school administrator to reset your "
+"two-factor login."
+msgstr ""
+"ስልክም የመጠባበቂያ ኮድም የለዎትም? የሁለት-ደረጃ መግቢያዎን እንዲያስጀምሩልዎ የትምህርት ቤትዎን አስተዳዳሪ ይጠይቁ።"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Normalized Score"
+msgstr "የተስተካከለ ውጤት"
+
+#: templates\parents\parent_portal.html
+msgid "Not Enrolled"
+msgstr "ያልተመዘገበ"
+
+#: templates\accounts\force_change_password.html
+msgid "Not a common password"
+msgstr "የተለመደ የይለፍ ቃል ያልሆነ"
+
+#: templates\accounts\force_change_password.html
+msgid "Not too similar to username"
+msgstr "ከተጠቃሚ ስም ጋር በጣም የማይመሳሰል"
+
+#: templates\base.html
+msgid "Notifications"
+msgstr "ማሳወቂያዎች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Official Published"
+msgstr "ይፋዊ የታተመ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Official Published Period Results & Report Cards"
+msgstr "ይፋዊ የታተሙ የወቅት ውጤቶች እና ሪፖርት ካርዶች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Official Transcript"
+msgstr "ይፋዊ የትምህርት ማስረጃ (ትራንስክሪፕት)"
+
+#: templates\parents\parent_portal.html
+msgid ""
+"Official report cards, mark sheets, and academic certificates are pending "
+"payment clearance."
+msgstr "ይፋዊ ሪፖርት ካርዶች፣ የውጤት ሰነዶች እና የትምህርት ማስረጃዎች ክፍያው እስኪጠናቀቅ ድረስ ተይዘዋል።"
+
+#: templates\base.html
+msgid "Online Exams & CBT"
+msgstr "የኦንላይን ፈተናዎች እና CBT"
+
+#: templates\base.html
+msgid "Online Exams (CBT)"
+msgstr "የኦንላይን ፈተናዎች (CBT)"
+
+#: templates\accounts\two_factor_verify.html
+msgid ""
+"Open your authenticator app and enter the 6-digit code for EthioSchool. Lost"
+" your phone? Enter one of your backup codes instead."
+msgstr ""
+"የማረጋገጫ መተግበሪያዎን ከፍተው የEthioSchool ባለ 6 አሃዝ ኮድ ያስገቡ። ስልክዎ ጠፍቷል? በምትኩ ከመጠባበቂያ "
+"ኮዶችዎ አንዱን ያስገቡ።"
+
+#: templates\base.html
+msgid "Operations & Finance"
+msgstr "ሥራዎች እና ፋይናንስ"
+
+#: templates\parents\parent_portal.html
+msgid "Outstanding Fees"
+msgstr "ያልተከፈሉ ክፍያዎች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Overdue"
+msgstr "ጊዜው ያለፈበት"
+
+#: templates\parents\parent_portal.html
+msgid "Overdue Payment Warning"
+msgstr "ጊዜው ያለፈ ክፍያ ማስጠንቀቂያ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "PASS"
+msgstr "አልፏል"
+
+#: templates\parents\parent_portal.html
+msgid "Paid"
+msgstr "ተከፍሏል"
+
+#: templates\base.html
+msgid "Parent Meetings"
+msgstr "የወላጆች ስብሰባ"
+
+#: templates\base.html templates\parents\parent_portal.html
+msgid "Parent Portal"
+msgstr "የወላጅ ፖርታል"
+
+#: templates\parents\parent_portal.html
+msgid "Parent Portal | %(name)s"
+msgstr "የወላጅ ፖርታል | %(name)s"
+
+#: templates\base.html
+msgid "Parents"
+msgstr "ወላጆች"
+
+#: templates\parents\parent_portal.html
+msgid "Partial"
+msgstr "በከፊል"
+
+#: templates\auth\login.html
+msgid "Password"
+msgstr "የይለፍ ቃል"
+
+#: templates\accounts\setup_password.html
+msgid "Password Requirements:"
+msgstr "የይለፍ ቃል መስፈርቶች፡"
+
+#: templates\parents\parent_portal.html
+msgid "Pay"
+msgstr "ክፈል"
+
+#: templates\parents\parent_portal.html
+msgid "Pay Early"
+msgstr "ቀድመው ይክፈሉ"
+
+#: templates\parents\parent_portal.html
+msgid "Pay Now (ETB %(remaining_balance)s)"
+msgstr "አሁን ይክፈሉ (%(remaining_balance)s ብር)"
+
+#: templates\parents\parent_portal.html
+msgid "Payment Due Soon"
+msgstr "የክፍያ ቀን ቀርቧል"
+
+#: templates\base.html
+msgid "Payment Due Warnings"
+msgstr "የክፍያ ማስታወሻዎች"
+
+#: templates\base.html
+msgid "Payments"
+msgstr "ክፍያዎች"
+
+#: templates\base.html
+msgid "Payroll Disbursals"
+msgstr "የደመወዝ ክፍያዎች"
+
+#: templates\base.html
+msgid "Payroll Periods"
+msgstr "የደመወዝ ወቅቶች"
+
+#: templates\base.html
+msgid "Pedagogical Rubrics & QA"
+msgstr "የማስተማር መመዘኛዎች እና ጥራት"
+
+#: templates\base.html
+msgid "Performance Reviews"
+msgstr "የሥራ አፈጻጸም ግምገማ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Period"
+msgstr "ወቅት"
+
+#: templates\base.html
+msgid "Platform Core"
+msgstr "የመድረኩ ዋና ክፍል"
+
+#: templates\base.html
+msgid "Platform Dashboard"
+msgstr "የመድረክ ዳሽቦርድ"
+
+#: templates\base.html
+msgid "Platform Management"
+msgstr "የመድረክ አስተዳደር"
+
+#: templates\parents\parent_portal.html
+msgid "Please contact the school administration to link your student account."
+msgstr "የልጅዎን መለያ ለማገናኘት እባክዎ የትምህርት ቤቱን አስተዳደር ያነጋግሩ።"
+
+#: templates\parents\parent_portal.html
+msgid ""
+"Please settle before the due date via Telebirr or CBE to maintain "
+"uninterrupted portal access."
+msgstr "ፖርታሉን ያለማቋረጥ ለመጠቀም እባክዎ ከመክፈያ ቀኑ በፊት በቴሌብር ወይም በኢትዮጵያ ንግድ ባንክ ይክፈሉ።"
+
+#: templates\parents\parent_portal.html
+msgid "Policy Note:"
+msgstr "የደንብ ማስታወሻ፡"
+
+#: templates\base.html
+msgid "Portal System"
+msgstr "የፖርታል ሲስተም"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Present"
+msgstr "ተገኝቷል"
+
+#: templates\base.html
+msgid "Press"
+msgstr "ይጫኑ"
+
+#: templates\accounts\two_factor_backup_codes.html
+msgid "Print"
+msgstr "አትም"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Publication Status"
+msgstr "የህትመት ሁኔታ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Published"
+msgstr "የታተመ"
+
+#: templates\students\student_portal.html
+msgid "Published Results"
+msgstr "የታተሙ ውጤቶች"
+
+#: templates\accounts\two_factor_setup.html
+msgid "QR code for your authenticator app"
+msgstr "ለማረጋገጫ መተግበሪያዎ የQR ኮድ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Raw Score"
+msgstr "ጥሬ ውጤት"
+
+#: templates\parents\parent_portal.html
+msgid "Recent Attendance"
+msgstr "የቅርብ ጊዜ መገኘት"
+
+#: templates\students\student_portal.html
+msgid "Recent Attendance Log"
+msgstr "የቅርብ ጊዜ የመገኘት መዝገብ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Recorded Score"
+msgstr "የተመዘገበ ውጤት"
+
+#: templates\parents\parent_portal.html
+msgid "Recorded scores for %(first_name)s (saved drafts & published marks)."
+msgstr "የ%(first_name)s የተመዘገቡ ውጤቶች (ረቂቆች እና የታተሙ ውጤቶች)።"
+
+#: templates\base.html
+msgid "Recruitment & Onboarding"
+msgstr "ቅጥር እና አቀባበል"
+
+#: templates\students\student_portal.html
+msgid "Regular Room"
+msgstr "መደበኛ ክፍል"
+
+#: templates\base.html
+msgid "Report Cards"
+msgstr "ሪፖርት ካርዶች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Result"
+msgstr "ውጤት"
+
+#: templates\base.html
+msgid "Review Marks"
+msgstr "ውጤቶችን ይገምግሙ"
+
+#: templates\base.html
+msgid "Role: %(get_role_display)s"
+msgstr "ሚና፡ %(get_role_display)s"
+
+#: templates\students\student_portal.html
+msgid "Room"
+msgstr "ክፍል"
+
+#: templates\base.html
+msgid "SUPER ADMIN:"
+msgstr "ዋና አስተዳዳሪ፡"
+
+#: templates\base.html
+msgid "Save Changes"
+msgstr "ለውጦቹን አስቀምጥ"
+
+#: templates\accounts\setup_password.html
+msgid "Save Password & Activate Account"
+msgstr "የይለፍ ቃሉን አስቀምጥና መለያውን አንቃ"
+
+#: templates\accounts\two_factor_backup_codes.html
+msgid "Save your backup codes"
+msgstr "የመጠባበቂያ ኮዶችዎን ያስቀምጡ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Saved"
+msgstr "የተቀመጠ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Saved / Draft"
+msgstr "የተቀመጠ / ረቂቅ"
+
+#: templates\accounts\two_factor_setup.html
+msgid ""
+"Scan this QR code with Google Authenticator, Microsoft Authenticator or a "
+"similar app, then enter the 6-digit code it shows."
+msgstr ""
+"ይህን የQR ኮድ በGoogle Authenticator፣ በMicrosoft Authenticator ወይም በተመሳሳይ መተግበሪያ"
+" ይቃኙ፣ ከዚያ የሚያሳየውን ባለ 6 አሃዝ ኮድ ያስገቡ።"
+
+#: templates\base.html
+msgid "School Admin Hub"
+msgstr "የአስተዳደር ማዕከል"
+
+#: templates\base.html
+msgid "School Administration"
+msgstr "የትምህርት ቤት አስተዳደር"
+
+#: templates\parents\parent_portal.html
+msgid "School Announcements"
+msgstr "የትምህርት ቤት ማስታወቂያዎች"
+
+#: templates\base.html
+msgid "School Calendar"
+msgstr "የትምህርት ቤት ቀን መቁጠሪያ"
+
+#: templates\base.html
+msgid "School Logo"
+msgstr "የትምህርት ቤት አርማ"
+
+#: templates\base.html
+msgid "Schools & Tenants"
+msgstr "ትምህርት ቤቶች"
+
+#: templates\base.html
+msgid "Search students (ID/Name), staff, parents, invoices, payments..."
+msgstr "ተማሪዎችን (መታወቂያ/ስም)፣ ሠራተኞችን፣ ወላጆችን፣ ደረሰኞችን፣ ክፍያዎችን ይፈልጉ..."
+
+#: templates\base.html
+msgid "Search students, staff…"
+msgstr "ተማሪዎችን፣ ሠራተኞችን ይፈልጉ…"
+
+#: templates\base.html
+msgid "Searching school database..."
+msgstr "በመፈለግ ላይ..."
+
+#: templates\base.html
+msgid "Seattle Academy Logo"
+msgstr "የሲያትል አካዳሚ አርማ"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Section Rank"
+msgstr "በሴክሽን ደረጃ"
+
+#: templates\auth\login.html
+msgid "Secure Multi-Tenant Architecture"
+msgstr "ደህንነቱ የተጠበቀ የብዙ ትምህርት ቤቶች መዋቅር"
+
+#: templates\parents\parent_portal.html
+msgid "Select Child:"
+msgstr "ልጅ ይምረጡ፡"
+
+#: templates\base.html
+msgid "Send Exam Results SMS"
+msgstr "የፈተና ውጤት SMS ላክ"
+
+#: templates\base.html
+msgid "Send Report Cards SMS"
+msgstr "የሪፖርት ካርድ SMS ላክ"
+
+#: templates\accounts\forgot_password.html
+msgid "Send reset link"
+msgstr "የመቀየሪያ ሊንክ ላክ"
+
+#: templates\accounts\force_change_password.html
+msgid "Set New Password &amp; Continue"
+msgstr "አዲስ የይለፍ ቃል አስቀምጥና ቀጥል"
+
+#: templates\accounts\setup_password.html
+msgid "Set Up Your Password"
+msgstr "የይለፍ ቃልዎን ያዘጋጁ"
+
+#: templates\accounts\setup_password.html
+msgid "Set Up Your Password — EthioSchool"
+msgstr "የይለፍ ቃልዎን ያዘጋጁ — EthioSchool"
+
+#: templates\accounts\force_change_password.html
+msgid "Set Your Password"
+msgstr "የይለፍ ቃልዎን ያዘጋጁ"
+
+#: templates\accounts\two_factor_manage.html
+#: templates\accounts\two_factor_setup.html
+msgid "Set up two-factor login"
+msgstr "የሁለት-ደረጃ መግቢያ ያዘጋጁ"
+
+#: templates\auth\login.html
+msgid "Sign In to Dashboard"
+msgstr "ወደ ዳሽቦርድ ይግቡ"
+
+#: templates\auth\login.html
+msgid "Sign In — EthioSchool SaaS"
+msgstr "መግቢያ — EthioSchool SaaS"
+
+#: templates\base.html
+msgid "Sign Out"
+msgstr "ውጣ"
+
+#: templates\auth\login.html
+msgid "Sign in to access your portal"
+msgstr "ወደ ፖርታልዎ ለመግባት ይግቡ"
+
+#: templates\accounts\two_factor_setup.html
+#: templates\accounts\two_factor_verify.html
+msgid "Sign out"
+msgstr "ውጣ"
+
+#: templates\parents\parent_portal.html
+msgid "Slip"
+msgstr "ደረሰኝ"
+
+#: templates\base.html
+msgid "Staff"
+msgstr "ሠራተኞች"
+
+#: templates\base.html
+msgid "Staff Attendance"
+msgstr "የሠራተኞች መገኘት"
+
+#: templates\base.html
+msgid "Staff Contracts"
+msgstr "የሠራተኞች ውሎች"
+
+#: templates\parents\parent_portal.html
+msgid "Status"
+msgstr "ሁኔታ"
+
+#: templates\base.html
+msgid "Student Directory"
+msgstr "የተማሪዎች ማውጫ"
+
+#: templates\base.html
+msgid "Student Directory & Alumni"
+msgstr "የተማሪዎች ማውጫ እና ምሩቃን"
+
+#: templates\students\student_portal.html
+msgid "Student ID:"
+msgstr "የተማሪ መታወቂያ፡"
+
+#: templates\parents\parent_portal.html
+msgid "Student ID: %(student_id)s"
+msgstr "የተማሪ መታወቂያ፡ %(student_id)s"
+
+#: templates\base.html
+msgid "Student Invoices"
+msgstr "የተማሪ ደረሰኞች"
+
+#: templates\base.html
+msgid "Student Monitoring (E/S/N/P)"
+msgstr "የተማሪ ክትትል (E/S/N/P)"
+
+#: templates\students\student_portal.html
+msgid "Student Portal | %(name)s"
+msgstr "የተማሪ ፖርታል | %(name)s"
+
+#: templates\parents\parent_portal.html
+msgid "Student photo"
+msgstr "የተማሪ ፎቶ"
+
+#: templates\base.html
+msgid "Students"
+msgstr "ተማሪዎች"
+
+#: templates\base.html
+msgid "Students & Admissions"
+msgstr "ተማሪዎች እና ቅበላ"
+
+#: templates\base.html
+msgid "Sub:"
+msgstr "ምዝገባ፡"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Subject"
+msgstr "የትምህርት ዓይነት"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Subject Total Scores (Out of 100)"
+msgstr "የትምህርት ዓይነቶች ጠቅላላ ውጤት (ከ100)"
+
+#: templates\base.html
+msgid "Subscription Status"
+msgstr "የደንበኝነት ሁኔታ"
+
+#: templates\base.html
+msgid "Subscriptions & Free Trials"
+msgstr "የደንበኝነት ምዝገባዎች እና ነፃ ሙከራዎች"
+
+#: templates\base.html
+msgid "Supervision Rubrics (QA)"
+msgstr "የሱፐርቪዥን መመዘኛዎች (QA)"
+
+#: templates\auth\login.html
+msgid "Switch to Seattle Academy School Portal Sign-In"
+msgstr "ወደ ሲያትል አካዳሚ ፖርታል መግቢያ ይቀይሩ"
+
+#: templates\base.html
+msgid "System Health"
+msgstr "የሲስተም ጤንነት"
+
+#: templates\base.html
+msgid "System Tools"
+msgstr "የሲስተም መሣሪያዎች"
+
+#: templates\parents\parent_portal.html
+msgid "TOTAL %(name)s SCORE"
+msgstr "የ%(name)s ጠቅላላ ውጤት"
+
+#: templates\students\student_portal.html
+msgid "TOTAL %(name)s SCORE (%(name2)s)"
+msgstr "የ%(name)s ጠቅላላ ውጤት (%(name2)s)"
+
+#: templates\students\student_portal.html
+msgid "Teacher"
+msgstr "መምህር"
+
+#: templates\base.html
+msgid "Teacher Workloads & Capacity"
+msgstr "የመምህራን የሥራ ጫና"
+
+#: templates\students\student_portal.html
+msgid "Teacher:"
+msgstr "መምህር፡"
+
+#: templates\base.html
+msgid "Teachers"
+msgstr "መምህራን"
+
+#: templates\base.html
+msgid "Teachers & Staff"
+msgstr "መምህራን እና ሠራተኞች"
+
+#: templates\base.html
+msgid "Teachers & Staff Roster"
+msgstr "የመምህራን እና ሠራተኞች ዝርዝር"
+
+#: templates\base.html
+msgid "Teaching"
+msgstr "ማስተማር"
+
+#: templates\base.html
+msgid "Term & Semester Lifecycle"
+msgstr "የወቅት እና የሴሚስተር ሂደት"
+
+#: apps\api\views.py:385
+msgid "The user's password has been changed."
+msgstr "የተጠቃሚው የይለፍ ቃል ተቀይሯል።"
+
+#: templates\base.html
+msgid "Timetable Config"
+msgstr "የጊዜ ሰሌዳ ቅንብር"
+
+#: templates\students\student_portal.html
+msgid "Timetable not configured for your section yet."
+msgstr "ለሴክሽንዎ የጊዜ ሰሌዳ እስካሁን አልተዘጋጀም።"
+
+#: templates\base.html
+msgid "Toggle menu"
+msgstr "ምናሌ ክፈት/ዝጋ"
+
+#: templates\auth\login.html
+msgid "Too many failed login attempts. Please wait"
+msgstr "ብዙ ያልተሳኩ የመግቢያ ሙከራዎች ተደርገዋል። እባክዎ ይጠብቁ"
+
+#: templates\base.html
+msgid "Tools"
+msgstr "መሣሪያዎች"
+
+#: templates\students\student_portal.html
+msgid "Total Absences"
+msgstr "ጠቅላላ መቅረቶች"
+
+#: templates\parents\parent_portal.html
+msgid "Total Amount"
+msgstr "ጠቅላላ መጠን"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "Transfer Cert"
+msgstr "የዝውውር ማስረጃ"
+
+#: templates\base.html
+msgid "Trial:"
+msgstr "ሙከራ፡"
+
+#: templates\parents\parent_portal.html
+msgid "Tuition fee of"
+msgstr "የትምህርት ክፍያ"
+
+#: templates\accounts\two_factor_manage.html
+msgid "Turn off two-factor login"
+msgstr "የሁለት-ደረጃ መግቢያን አጥፋ"
+
+#: templates\accounts\two_factor_setup.html
+msgid "Turn on two-factor login"
+msgstr "የሁለት-ደረጃ መግቢያን አብራ"
+
+#: templates\base.html
+msgid "Tutorial Attendance"
+msgstr "የቱቶሪያል መገኘት"
+
+#: templates\accounts\two_factor_manage.html
+msgid "Two-factor login"
+msgstr "የሁለት-ደረጃ መግቢያ"
+
+#: templates\accounts\two_factor_manage.html
+msgid "Two-factor login is on."
+msgstr "የሁለት-ደረጃ መግቢያ በርቷል።"
+
+#: templates\base.html
+msgid "Two-factor login settings"
+msgstr "የሁለት-ደረጃ መግቢያ ቅንብሮች"
+
+#: templates\accounts\two_factor_verify.html
+msgid "Two-factor verification"
+msgstr "የሁለት-ደረጃ ማረጋገጫ"
+
+#: templates\base.html
+msgid "Type at least 2 characters to search across school entities"
+msgstr "ለመፈለግ ቢያንስ 2 ቁምፊዎችን ይጻፉ"
+
+#: templates\students\student_portal.html
+msgid "Unenrolled"
+msgstr "ያልተመዘገበ"
+
+#: templates\parents\parent_portal.html
+msgid "Upcoming Video Meeting"
+msgstr "መጪ የቪዲዮ ስብሰባ"
+
+#: templates\parents\parent_portal.html
+msgid "Upload Bank Transfer / Deposit Slip"
+msgstr "የባንክ ዝውውር / የተቀማጭ ደረሰኝ ይጫኑ"
+
+#: templates\base.html
+msgid "User Management"
+msgstr "የተጠቃሚዎች አስተዳደር"
+
+#: templates\auth\login.html templates\base.html
+msgid "Username"
+msgstr "የተጠቃሚ ስም"
+
+#: templates\accounts\forgot_password.html
+msgid "Username or email"
+msgstr "የተጠቃሚ ስም ወይም ኢሜይል"
+
+#: templates\accounts\two_factor_verify.html
+msgid "Verify"
+msgstr "አረጋግጥ"
+
+#: templates\parents\parent_portal.html
+msgid "View All Meetings"
+msgstr "ሁሉንም ስብሰባዎች ይመልከቱ"
+
+#: templates\parents\parent_portal.html
+msgid "View haircut inspection photo"
+msgstr "የፀጉር ፍተሻ ፎቶውን ይመልከቱ"
+
+#: templates\parents\parent_portal.html
+msgid "Violation Notice"
+msgstr "የጥሰት ማሳሰቢያ"
+
+#: templates\base.html
+msgid "Virtual Class & Calls"
+msgstr "ምናባዊ ክፍል እና ጥሪዎች"
+
+#: templates\students\student_portal.html
+msgid "Virtual Classroom"
+msgstr "ምናባዊ ክፍል"
+
+#: templates\base.html
+msgid "Website Gallery"
+msgstr "የድረ-ገጽ ምስሎች"
+
+#: templates\base.html
+msgid "Website News"
+msgstr "የድረ-ገጽ ዜናዎች"
+
+#: templates\auth\login.html
+msgid "Welcome back"
+msgstr "እንኳን በደህና ተመለሱ"
+
+#: templates\accounts\setup_password.html
+msgid "Welcome to EthioSchool ERP,"
+msgstr "እንኳን ወደ EthioSchool ERP በደህና መጡ፣"
+
+#: templates\students\student_portal.html
+msgid "Welcome, %(full_name)s"
+msgstr "እንኳን ደህና መጡ፣ %(full_name)s"
+
+#: templates\parents\parent_portal.html
+msgid "Welcome, %(get_full_name)s"
+msgstr "እንኳን ደህና መጡ፣ %(get_full_name)s"
+
+#: templates\accounts\force_change_password.html
+msgid ""
+"You cannot access the system until you create a new password. This is a one-"
+"time requirement."
+msgstr "አዲስ የይለፍ ቃል እስኪፈጥሩ ድረስ ሲስተሙን መጠቀም አይችሉም። ይህ የአንድ ጊዜ መስፈርት ነው።"
+
+#: templates\accounts\two_factor_setup.html
+msgid ""
+"Your role handles sensitive school data, so you need an authenticator app to"
+" sign in."
+msgstr "ሚናዎ ሚስጥራዊ የትምህርት ቤት መረጃዎችን ስለሚይዝ ለመግባት የማረጋገጫ መተግበሪያ ያስፈልግዎታል።"
+
+#: templates\base.html
+msgid "Your username used for logging into the platform."
+msgstr "ወደ መድረኩ ለመግባት የሚጠቀሙበት የተጠቃሚ ስም።"
+
+#: templates\auth\login.html
+msgid "and try again, or contact your system administrator."
+msgstr "ከዚያ እንደገና ይሞክሩ፣ ወይም የሲስተም አስተዳዳሪዎን ያነጋግሩ።"
+
+#: templates\base.html
+msgid "anytime"
+msgstr "በማንኛውም ጊዜ"
+
+#: templates\parents\parent_portal.html
+msgid "has an outstanding invoice"
+msgstr "ያልተከፈለ ደረሰኝ አለበት/አለባት"
+
+#: templates\parents\parent_portal.html
+msgid "is due on"
+msgstr "የሚከፈልበት ቀን"
+
+#: templates\base.html
+msgid "left"
+msgstr "ቀርቷል"
+
+#: templates\parents\parent_portal.html
+msgid "of"
+msgstr "መጠኑ"
+
+#: templates\base.html
+msgid "or"
+msgstr "ወይም"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "recorded"
+msgstr "ተመዝግቧል"
+
+#: templates\students\student_portal.html
+msgid "| Grade:"
+msgstr "| ክፍል፡"
+
+#: templates\accounts\setup_password.html
+msgid "• Cannot be a common password or entirely numeric"
+msgstr "• የተለመደ የይለፍ ቃል ወይም ቁጥር ብቻ መሆን የለበትም"
+
+#: templates\accounts\setup_password.html
+msgid "• Cannot be too similar to your username or personal info"
+msgstr "• ከተጠቃሚ ስምዎ ወይም ከግል መረጃዎ ጋር በጣም መመሳሰል የለበትም"
+
+#: templates\accounts\setup_password.html
+msgid "• Minimum 8 characters long"
+msgstr "• ቢያንስ 8 ቁምፊዎች"
+
+#: templates\parents\parent_portal.html templates\students\student_portal.html
+msgid "🏆 Rank #%(section_rank)s"
+msgstr "🏆 ደረጃ #%(section_rank)s"

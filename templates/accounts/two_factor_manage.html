@@ -1,0 +1,22 @@
+{% extends "accounts/_auth_card_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Two-factor login" %}{% endblock %}
+{% block heading %}{% translate "Two-factor login" %}{% endblock %}
+{% block content %}
+{% if enabled %}
+    <p class="subtitle">{% translate "Two-factor login is on." %} {% blocktranslate count n=remaining_codes %}{{ n }} backup code left.{% plural %}{{ n }} backup codes left.{% endblocktranslate %}</p>
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="code">{% translate "Current code from your app" %}</label>
+            <div class="input-wrap"><input id="code" name="code" class="code-input" autocomplete="one-time-code" maxlength="11" required></div>
+        </div>
+        <button type="submit" name="action" value="regenerate" class="btn-submit">{% translate "Make new backup codes" %}</button>
+        {% if not required %}<button type="submit" name="action" value="disable" class="btn-secondary">{% translate "Turn off two-factor login" %}</button>{% endif %}
+    </form>
+{% else %}
+    <p class="subtitle">{% translate "Add an authenticator app so a stolen password alone can't open your account." %}</p>
+    <a class="btn-submit" style="display:block;text-align:center;text-decoration:none" href="{% url 'two_factor_setup' %}">{% translate "Set up two-factor login" %}</a>
+{% endif %}
+<a class="link" href="{% url 'index' %}">{% translate "Back to dashboard" %}</a>
+{% endblock %}

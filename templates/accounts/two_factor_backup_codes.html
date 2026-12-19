@@ -1,0 +1,10 @@
+{% extends "accounts/_auth_card_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Backup codes" %}{% endblock %}
+{% block heading %}{% translate "Save your backup codes" %}{% endblock %}
+{% block content %}
+<p class="subtitle">{% translate "Each code works once if you lose your phone. Write them down or print this page and keep it somewhere safe. They will not be shown again." %}</p>
+<div class="codes">{% for c in codes %}<span>{{ c }}</span>{% endfor %}</div>
+<button type="button" class="btn-secondary" onclick="window.print()">{% translate "Print" %}</button>
+<a class="btn-submit" style="display:block;text-align:center;text-decoration:none;margin-top:.75rem" href="{% if next %}{{ next }}{% else %}{% url 'index' %}{% endif %}">{% translate "I have saved my codes" %}</a>
+{% endblock %}

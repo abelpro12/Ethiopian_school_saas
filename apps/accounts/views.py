@@ -3,6 +3,7 @@ import logging
 import hashlib
 import ipaddress
 from django.conf import settings
+from django.views.decorators.http import require_POST
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.decorators import login_required
@@ -364,3 +365,163 @@ def forgot_password(request):
         return redirect('login')
 
     return render(request, 'accounts/forgot_password.html')
+
+
+# ─── TWO-FACTOR AUTHENTICATION ──────────────────────────────────────────────
+def _safe_next(request, default='index'):
+    from django.utils.http import url_has_allowed_host_and_scheme
+    nxt = request.POST.get('next') or request.GET.get('next') or ''
+    if nxt and url_has_allowed_host_and_scheme(nxt, allowed_hosts={request.get_host()}, require_https=request.is_secure()):
+        return redirect(nxt)
+    return redirect(default)
+
+
+def _two_factor_rate_limited(user):
+    from apps.accounts import two_factor
+    return two_factor.rate_limited(user)
+
+
+def _audit_2fa(request, action, target=None, details=None):
+    from apps.audit.services import AuditService
+    target = target or request.user
+    try:
+        AuditService.log_action(
+            school=getattr(target, 'school', None), user=request.user, action=action,
+            object_type='User', object_id=str(target.pk), details=details or {},
+            ip_address=AuditService.get_client_ip(request),
+        )
+    except Exception as exc:
+        logger.error(f"2FA audit log failed: {exc}")
+
+
+@never_cache
+@login_required
+def two_factor_setup(request):
+    from apps.accounts import two_factor
+
+    if two_factor.is_enabled(request.user):
+        return redirect('two_factor_manage' if two_factor.session_is_verified(request, request.user) else 'two_factor_verify')
+
+    device = two_factor.start_enrollment(request.user)
+    if request.method == 'POST':
+        if _two_factor_rate_limited(request.user):
+            messages.error(request, "Too many attempts. Please wait 15 minutes and try again.")
+        else:
+            codes = two_factor.confirm_enrollment(request.user, request.POST.get('code'))
+            if codes:
+                two_factor.mark_session_verified(request, request.user)
+                _audit_2fa(request, 'TWO_FACTOR_ENABLED')
+                return render(request, 'accounts/two_factor_backup_codes.html', {
+                    'codes': codes, 'next': request.POST.get('next', ''),
+                })
+            messages.error(request, "That code is not valid. Check your phone's time is correct and try the newest code.")
+
+    uri = two_factor.provisioning_uri(request.user, device)
+    return render(request, 'accounts/two_factor_setup.html', {
+        'qr_data_uri': two_factor.qr_code_data_uri(uri),
+        'secret': device.secret,
+        'required': two_factor.is_required_for(request.user),
+        'next': request.GET.get('next') or request.POST.get('next', ''),
+    })
+
+
+@never_cache
+@login_required
+def two_factor_verify(request):
+    from apps.accounts import two_factor
+
+    if not two_factor.is_enabled(request.user):
+        return redirect('two_factor_setup')
+    if two_factor.session_is_verified(request, request.user):
+        return _safe_next(request)
+
+    if request.method == 'POST':
+        if _two_factor_rate_limited(request.user):
+            messages.error(request, "Too many attempts. Please wait 15 minutes and try again.")
+        else:
+            method = two_factor.verify(request.user, request.POST.get('code'))
+            if method:
+                two_factor.mark_session_verified(request, request.user)
+                if method == 'backup':
+                    left = two_factor.remaining_backup_codes(request.user)
+                    _audit_2fa(request, 'TWO_FACTOR_BACKUP_CODE_USED', details={'remaining': left})
+                    messages.warning(request, f"You signed in with a backup code. {left} backup codes left.")
+                return _safe_next(request)
+            _audit_2fa(request, 'TWO_FACTOR_FAILED')
+            messages.error(request, "That code is not valid.")
+
+    return render(request, 'accounts/two_factor_verify.html', {
+        'next': request.GET.get('next') or request.POST.get('next', ''),
+    })
+
+
+@never_cache
+@login_required
+def two_factor_manage(request):
+    from apps.accounts import two_factor
+
+    user = request.user
+    enabled = two_factor.is_enabled(user)
+    required = two_factor.is_required_for(user)
+
+    if request.method == 'POST' and enabled:
+        action = request.POST.get('action')
+        if _two_factor_rate_limited(user):
+            messages.error(request, "Too many attempts. Please wait 15 minutes and try again.")
+        elif not two_factor.verify(user, request.POST.get('code')):
+            messages.error(request, "Enter a valid code from your authenticator app to confirm.")
+        elif action == 'regenerate':
+            codes = two_factor.regenerate_backup_codes(user)
+            _audit_2fa(request, 'TWO_FACTOR_BACKUP_CODES_REGENERATED')
+            return render(request, 'accounts/two_factor_backup_codes.html', {'codes': codes, 'next': ''})
+        elif action == 'disable':
+            if required:
+                messages.error(request, "Two-factor login is required for your role and cannot be turned off.")
+            else:
+                two_factor.reset(user)
+                _audit_2fa(request, 'TWO_FACTOR_DISABLED')
+                messages.success(request, "Two-factor login has been turned off.")
+                return redirect('two_factor_manage')
+
+    return render(request, 'accounts/two_factor_manage.html', {
+        'enabled': enabled,
+        'required': required,
+        'remaining_codes': two_factor.remaining_backup_codes(user) if enabled else 0,
+    })
+
+
+@login_required
+def two_factor_admin_reset(request, user_id):
+    """School leadership resets a staff member's authenticator (e.g. lost phone)."""
+    from django.http import HttpResponseNotAllowed
+    from django.shortcuts import get_object_or_404
+    from apps.accounts import two_factor
+    from core.permissions.roles import ADMIN, has_role, role_of
+
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+    if not has_role(request.user, ADMIN):
+        messages.error(request, "Only school leadership can reset two-factor login.")
+        return redirect('index')
+    target = get_object_or_404(User, pk=user_id)
+    if role_of(request.user) != 'SUPER_ADMIN' and target.school_id != request.user.school_id:
+        messages.error(request, "You can only reset accounts in your own school.")
+        return redirect('index')
+    if target.pk == request.user.pk:
+        messages.error(request, "Ask another administrator to reset your own two-factor login.")
+        return _safe_next(request)
+    two_factor.reset(target)
+    _audit_2fa(request, 'TWO_FACTOR_RESET_BY_ADMIN', target=target)
+    messages.success(request, f"Two-factor login reset for {target.get_full_name() or target.username}. They will set it up again at next login.")
+    return _safe_next(request)
+
+
+@require_POST
+def set_user_language(request):
+    """Switch interface language; remembered on the account when signed in, in a cookie otherwise."""
+    from django.views.i18n import set_language
+    lang = request.POST.get('language', '')
+    if request.user.is_authenticated and lang in dict(settings.LANGUAGES):
+        request.user.language = lang
+        request.user.save(update_fields=['language'])
+    return set_language(request)

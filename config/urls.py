@@ -3,7 +3,10 @@ from django.urls import path, include
 from django.conf import settings
 from django.conf.urls.static import static
 from apps.schools.views import health_check_view, readiness_check_view
-from apps.accounts.views import force_change_password, update_my_credentials, setup_account_password, forgot_password
+from apps.accounts.views import (
+    force_change_password, update_my_credentials, setup_account_password, forgot_password,
+    two_factor_setup, two_factor_verify, two_factor_manage, two_factor_admin_reset, set_user_language,
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -15,6 +18,11 @@ urlpatterns = [
     path('accounts/setup-password/<str:uidb64>/<str:token>/', setup_account_password, name='setup_account_password'),
     path('accounts/update-credentials/', update_my_credentials, name='update_my_credentials'),
     path('accounts/forgot-password/', forgot_password, name='forgot_password'),
+    path('i18n/setlang/', set_user_language, name='set_language'),
+    path('accounts/2fa/setup/', two_factor_setup, name='two_factor_setup'),
+    path('accounts/2fa/verify/', two_factor_verify, name='two_factor_verify'),
+    path('accounts/2fa/', two_factor_manage, name='two_factor_manage'),
+    path('accounts/2fa/reset/<uuid:user_id>/', two_factor_admin_reset, name='two_factor_admin_reset'),
 
     path('verify/<str:token>/', include('apps.reports.urls_verify')),
     path('reports/', include('apps.reports.urls_reports')),

@@ -244,6 +244,15 @@
                     🔒 Self-Managed Account
                 </div>
                 {% endif %}
+                {% if target_user.id != request.user.id and target_user.two_factor_device.confirmed and request.user.role in 'SCHOOL_ADMIN,PRINCIPAL,SUPER_ADMIN' %}
+                <form action="{% url 'two_factor_admin_reset' target_user.id %}" method="POST" class="flex-1" onsubmit="return confirm('Reset two-factor login for {{ target_user.get_full_name|escapejs }}? They will set it up again at their next login.');">
+                    {% csrf_token %}
+                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                    <button type="submit" class="w-full flex items-center justify-center gap-1.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-700 font-bold text-xs rounded-xl border border-amber-200 transition">
+                        <i class="fa-solid fa-shield-halved"></i> Reset 2FA
+                    </button>
+                </form>
+                {% endif %}
                 {% if target_user.id != request.user.id %}
                 <form action="{% url 'user_management' %}?role={{ current_role }}{% if selected_grade_id %}&grade={{ selected_grade_id }}{% endif %}{% if selected_section_id %}&section={{ selected_section_id }}{% endif %}" method="POST" class="flex-1" onsubmit="return confirm('Are you sure you want to {% if target_user.is_active %}suspend{% else %}reactivate{% endif %} {{ target_user.get_full_name|escapejs }}?');">
                     {% csrf_token %}
@@ -485,6 +494,15 @@
                                 </span>
                                 {% endif %}
 
+                                {% if target_user.id != request.user.id and target_user.two_factor_device.confirmed and request.user.role in 'SCHOOL_ADMIN,PRINCIPAL,SUPER_ADMIN' %}
+                                <form action="{% url 'two_factor_admin_reset' target_user.id %}" method="POST" class="inline" onsubmit="return confirm('Reset two-factor login for {{ target_user.get_full_name|escapejs }}? They will set it up again at their next login.');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="text-amber-500 hover:text-amber-700 p-1.5 rounded-lg hover:bg-amber-50 transition" title="Reset two-factor login">
+                                        <i class="fa-solid fa-shield-halved"></i>
+                                    </button>
+                                </form>
+                                {% endif %}
                                 {% if target_user.id != request.user.id %}
                                 <form action="{% url 'user_management' %}?role={{ current_role }}{% if selected_grade_id %}&grade={{ selected_grade_id }}{% endif %}{% if selected_section_id %}&section={{ selected_section_id }}{% endif %}" method="POST" class="inline" onsubmit="return confirm('Are you sure you want to {% if target_user.is_active %}suspend{% else %}reactivate{% endif %} {{ target_user.get_full_name|escapejs }}?');">
                                     {% csrf_token %}

@@ -93,3 +93,72 @@ class UserPresenceMiddleware:
                 pass
 
         return self.get_response(request)
+
+
+TWO_FACTOR_EXEMPT_PREFIXES = (
+    '/accounts/2fa/',
+    '/accounts/change-password/',
+    '/logout/',
+    '/accounts/logout/',
+    '/login/',
+    '/static/',
+    '/media/',
+    '/health/',
+    '/ready/',
+    '/i18n/',
+    '/admin/logout/',
+    # Token endpoints enforce the code themselves
+    '/api/v1/auth/login/',
+    '/api/v1/token/',
+)
+
+
+class TwoFactorMiddleware:
+    """
+    After a password login, staff in TWO_FACTOR_REQUIRED_ROLES must verify a
+    TOTP (or backup) code before using the session; users who have not set
+    up an authenticator are sent to enrollment first.
+    """
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from apps.accounts import two_factor
+
+        user = getattr(request, 'user', None)
+        if (
+            user is not None
+            and user.is_authenticated
+            and two_factor.is_required_for(user)
+            and not two_factor.session_is_verified(request, user)
+            and not any(request.path.startswith(p) for p in TWO_FACTOR_EXEMPT_PREFIXES)
+        ):
+            if request.path.startswith('/api/'):
+                return JsonResponse({
+                    'detail': 'Two-factor verification required.',
+                    'code': 'TWO_FACTOR_REQUIRED',
+                }, status=403)
+            target = 'two_factor_verify' if two_factor.is_enabled(user) else 'two_factor_setup'
+            from urllib.parse import urlencode
+            nxt = request.get_full_path()
+            return redirect(f"{reverse(target)}?{urlencode({'next': nxt})}")
+
+        return self.get_response(request)
+
+
+class UserLanguageMiddleware:
+    """Activate a signed-in user's saved interface language (overrides cookie/browser)."""
+
+    def __init__(self, get_response):
+        self.get_response = get_response
+
+    def __call__(self, request):
+        from django.utils import translation
+
+        user = getattr(request, 'user', None)
+        lang = getattr(user, 'language', '') if user is not None and user.is_authenticated else ''
+        if lang and lang in dict(settings.LANGUAGES):
+            translation.activate(lang)
+            request.LANGUAGE_CODE = lang
+        return self.get_response(request)

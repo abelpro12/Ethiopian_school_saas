@@ -1,0 +1,22 @@
+{% extends "accounts/_auth_card_base.html" %}
+{% load i18n %}
+{% block title %}{% translate "Set up two-factor login" %}{% endblock %}
+{% block heading %}{% translate "Set up two-factor login" %}{% endblock %}
+{% block content %}
+<p class="subtitle">
+    {% if required %}{% translate "Your role handles sensitive school data, so you need an authenticator app to sign in." %}{% endif %}
+    {% translate "Scan this QR code with Google Authenticator, Microsoft Authenticator or a similar app, then enter the 6-digit code it shows." %}
+</p>
+<img class="qr" src="{{ qr_data_uri }}" alt="{% translate 'QR code for your authenticator app' %}" width="220" height="220">
+<p class="secret">{% translate "Can't scan? Enter this key:" %}<br>{{ secret }}</p>
+<form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="next" value="{{ next }}">
+    <div class="form-group">
+        <label for="code">{% translate "6-digit code" %}</label>
+        <div class="input-wrap"><input id="code" name="code" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required autofocus></div>
+    </div>
+    <button type="submit" class="btn-submit">{% translate "Turn on two-factor login" %}</button>
+</form>
+<form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" class="btn-secondary">{% translate "Sign out" %}</button></form>
+{% endblock %}

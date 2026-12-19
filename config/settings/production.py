@@ -79,7 +79,7 @@ SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
 # ─── REST FRAMEWORK PRODUCTION SECURITY ──────────────────────────────────────
 # Explicitly enforce JWT & Session auth ONLY — BasicAuthentication is strictly disabled
 REST_FRAMEWORK['DEFAULT_AUTHENTICATION_CLASSES'] = [
-    'rest_framework_simplejwt.authentication.JWTAuthentication',
+    'apps.api.authentication.TwoFactorJWTAuthentication',
     'rest_framework.authentication.SessionAuthentication',
 ]
 
