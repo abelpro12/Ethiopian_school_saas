@@ -1,7 +1,46 @@
 from django import forms
+from apps.accounts.models import User
+from core.permissions.roles import STAFF
 from .models import StaffContract, SalaryStructure, AllowanceDeduction, PayrollPeriod, StaffPerformanceReview
 
-class StaffContractForm(forms.ModelForm):
+
+class SchoolFormMixin:
+    """Attach the school before validation.
+
+    These models refuse to validate without a school, so setting it after
+    is_valid() (as the views used to) made every submission fail.
+    """
+    def __init__(self, *args, school=None, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.school = school
+        if school is not None:
+            self.instance.school = school
+
+
+class SchoolStaffFormMixin(SchoolFormMixin):
+    """Also limit `staff_user` to this school's active staff.
+
+    The choice list is checked on submit too, so a hand-edited request can't attach a
+    contract, salary or review to someone at another school.
+    """
+    def __init__(self, *args, school=None, **kwargs):
+        super().__init__(*args, school=school, **kwargs)
+        if 'staff_user' in self.fields:
+            self.fields['staff_user'].queryset = (
+                User.objects.filter(school=school, is_active=True, role__in=STAFF).order_by('first_name', 'last_name')
+                if school is not None else User.objects.none())
+
+
+class DateRangeFormMixin:
+    def clean(self):
+        cleaned = super().clean()
+        start, end = cleaned.get('start_date'), cleaned.get('end_date')
+        if start and end and end < start:
+            self.add_error('end_date', 'End date must be on or after the start date.')
+        return cleaned
+
+
+class StaffContractForm(SchoolStaffFormMixin, DateRangeFormMixin, forms.ModelForm):
     class Meta:
         model = StaffContract
         fields = ['staff_user', 'contract_type', 'start_date', 'end_date', 'basic_salary', 'status', 'notes', 'contract_document']
@@ -15,7 +54,7 @@ class StaffContractForm(forms.ModelForm):
             'notes': forms.Textarea(attrs={'rows': 2, 'class': 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm'}),
         }
 
-class SalaryStructureForm(forms.ModelForm):
+class SalaryStructureForm(SchoolStaffFormMixin, forms.ModelForm):
     class Meta:
         model = SalaryStructure
         fields = ['staff_user', 'basic_salary', 'bank_name', 'account_number', 'tin_number']
@@ -38,7 +77,7 @@ class AllowanceDeductionForm(forms.ModelForm):
             'is_percentage': forms.CheckboxInput(attrs={'class': 'rounded border-slate-300 text-brand-600 focus:ring-brand-500'}),
         }
 
-class PayrollPeriodForm(forms.ModelForm):
+class PayrollPeriodForm(SchoolFormMixin, DateRangeFormMixin, forms.ModelForm):
     class Meta:
         model = PayrollPeriod
         fields = ['name', 'start_date', 'end_date', 'working_days', 'deduct_absences', 'late_deduction_policy']
@@ -51,7 +90,7 @@ class PayrollPeriodForm(forms.ModelForm):
             'late_deduction_policy': forms.Select(attrs={'class': 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white'}),
         }
 
-class StaffPerformanceReviewForm(forms.ModelForm):
+class StaffPerformanceReviewForm(SchoolStaffFormMixin, forms.ModelForm):
     class Meta:
         model = StaffPerformanceReview
         fields = ['staff_user', 'review_date', 'rating', 'strengths', 'areas_for_improvement', 'goals', 'comments']

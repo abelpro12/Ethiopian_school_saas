@@ -43,7 +43,12 @@ sudo systemctl enable --now gunicorn celery-worker celery-beat
 
 ## 3. Check it works
 
-- `/health/` and `/ready/` return 200.
+- `/health/` and `/ready/` return 200. `/ready/` really writes to and reads from Redis, so it fails
+  if the cache is down. Point the load balancer at `/ready/`.
+- Within about a minute of starting, `/health/workers/` returns 200. It turns 503 when no Celery
+  worker has run the heartbeat task for 5 minutes (`CELERY_HEARTBEAT_MAX_AGE`), meaning a dead
+  worker or beat: backups, reminders and bulk SMS stop. **Add it to your uptime monitor** (for
+  example UptimeRobot) so you get alerted.
 - `celery -A config inspect ping` answers from the worker.
 - **Backups:** run `python manage.py dbbackup --compress` once, confirm the file appears in the bucket,
   then restore it into a scratch database (`python manage.py dbrestore`). A backup you have never

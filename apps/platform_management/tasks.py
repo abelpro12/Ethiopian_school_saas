@@ -4,6 +4,14 @@ from django.core.management import call_command
 
 logger = logging.getLogger(__name__)
 
+
+@shared_task(ignore_result=True)
+def celery_heartbeat():
+    """Runs every minute via beat; /health/workers/ alerts when it stops."""
+    from core.health import record_celery_heartbeat
+    record_celery_heartbeat()
+
+
 @shared_task
 def run_automated_database_backup():
     """

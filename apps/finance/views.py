@@ -3,6 +3,7 @@ from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Sum
 
 from apps.accounts.models import UserRole
@@ -13,6 +14,7 @@ from apps.finance.models import (
 )
 from apps.academics.models import AcademicYear, Grade
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
+from apps.finance.services import credit_invoice
 from apps.finance.services_warnings import get_fee_warning_metrics, send_payment_due_warnings
 
 
@@ -65,9 +67,13 @@ def finance_dashboard(request):
                 ay = AcademicYear.objects.get(id=ay_id, school=school)
                 gr = Grade.objects.get(id=grade_id, school=school)
                 cat = FeeCategory.objects.get(id=cat_id, school=school)
+                amount_dec = Decimal(amount)
+                if not amount_dec.is_finite() or amount_dec <= 0:
+                    messages.error(request, "Fee amount must be greater than zero.")
+                    return redirect('finance:dashboard')
                 FeeStructure.objects.update_or_create(
                     school=school, academic_year=ay, grade=gr, fee_category=cat,
-                    defaults={'amount': Decimal(amount), 'due_date': due_date}
+                    defaults={'amount': amount_dec, 'due_date': due_date}
                 )
                 messages.success(request, f"Fee structure for {gr.name} - {cat.name} saved.")
             except Exception as e:
@@ -145,58 +151,63 @@ def finance_dashboard(request):
 
                 import datetime
                 period_tag = billing_period if billing_period and billing_period != 'ANNUAL' else ''
+                # Billing one fee category on its own gets its own invoice number; otherwise
+                # tuition invoices would block registration-fee invoices for the same period.
+                if fee_category_id:
+                    period_tag = '-'.join(filter(None, [period_tag, f"C{fee_category_id}"]))
                 generated_count = 0
                 already_existed_count = 0
                 total_invoiced_batch = Decimal('0.00')
 
-                for enr in enrollments:
-                    grade_structs = structures.filter(grade=enr.grade)
-                    if not grade_structs.exists():
-                        continue
+                with transaction.atomic():  # all invoices in the batch, or none
+                    for enr in enrollments:
+                        grade_structs = structures.filter(grade=enr.grade)
+                        if not grade_structs.exists():
+                            continue
                     
-                    total = sum(s.amount for s in grade_structs)
-                    if custom_due_date:
-                        try:
-                            earliest_due = datetime.date.fromisoformat(custom_due_date)
-                        except ValueError:
+                        total = sum(s.amount for s in grade_structs)
+                        if custom_due_date:
+                            try:
+                                earliest_due = datetime.date.fromisoformat(custom_due_date)
+                            except ValueError:
+                                earliest_due = min(s.due_date for s in grade_structs)
+                        else:
                             earliest_due = min(s.due_date for s in grade_structs)
-                    else:
-                        earliest_due = min(s.due_date for s in grade_structs)
 
-                    # Build unique invoice number per period/month
-                    if period_tag:
-                        inv_no = f"INV-{ay.ethiopian_year}-{period_tag}-{enr.student.student_id}"
-                    else:
-                        inv_no = f"INV-{ay.ethiopian_year}-{enr.student.student_id}"
+                        # Build unique invoice number per period/month
+                        if period_tag:
+                            inv_no = f"INV-{ay.ethiopian_year}-{period_tag}-{enr.student.student_id}"
+                        else:
+                            inv_no = f"INV-{ay.ethiopian_year}-{enr.student.student_id}"
 
-                    # If invoice already exists with this exact invoice_number
-                    existing_inv = StudentInvoice.objects.filter(school=school, invoice_number=inv_no).first()
-                    if existing_inv:
-                        already_existed_count += 1
-                        continue
+                        # If invoice already exists with this exact invoice_number
+                        existing_inv = StudentInvoice.objects.filter(school=school, invoice_number=inv_no).first()
+                        if existing_inv:
+                            already_existed_count += 1
+                            continue
 
-                    invoice = StudentInvoice.objects.create(
-                        school=school,
-                        student=enr.student,
-                        academic_year=ay,
-                        invoice_number=inv_no,
-                        total_amount=total,
-                        due_date=earliest_due,
-                        status=InvoiceStatus.UNPAID
-                    )
+                        invoice = StudentInvoice.objects.create(
+                            school=school,
+                            student=enr.student,
+                            academic_year=ay,
+                            invoice_number=inv_no,
+                            total_amount=total,
+                            due_date=earliest_due,
+                            status=InvoiceStatus.UNPAID
+                        )
 
-                    for s in grade_structs:
-                        InvoiceItem.objects.create(invoice=invoice, fee_category=s.fee_category, amount=s.amount)
+                        for s in grade_structs:
+                            InvoiceItem.objects.create(invoice=invoice, fee_category=s.fee_category, amount=s.amount)
 
-                    FinancialTransaction.objects.create(
-                        school=school, invoice=invoice, transaction_type=TransactionType.DEBIT,
-                        amount=total, reference=f"DEBIT-{inv_no}", created_by=request.user
-                    )
+                        FinancialTransaction.objects.create(
+                            school=school, invoice=invoice, transaction_type=TransactionType.DEBIT,
+                            amount=total, reference=f"DEBIT-{inv_no}", created_by=request.user
+                        )
                     
-                    from apps.finance.discount_service import DiscountService
-                    DiscountService.apply_discount_to_invoice(invoice, user=request.user)
-                    generated_count += 1
-                    total_invoiced_batch += invoice.remaining_balance
+                        from apps.finance.discount_service import DiscountService
+                        DiscountService.apply_discount_to_invoice(invoice, user=request.user)
+                        generated_count += 1
+                        total_invoiced_batch += invoice.remaining_balance
 
                 if generated_count > 0:
                     period_name_disp = billing_period.replace('_', ' ').title() if billing_period != 'ANNUAL' else 'Annual Term'
@@ -272,41 +283,39 @@ def record_payment_view(request, invoice_id):
 
         try:
             amount_dec = Decimal(amount)
-            if amount_dec <= 0:
+            if not amount_dec.is_finite() or amount_dec <= 0:
                 messages.error(request, "Payment amount must be greater than zero.")
+                return redirect('finance:record_payment', invoice_id=invoice.id)
+            if invoice.status in (InvoiceStatus.CANCELLED, InvoiceStatus.REFUNDED):
+                messages.error(request, f"Invoice {invoice.invoice_number} is {invoice.get_status_display().lower()}; payments can't be recorded on it.")
+                return redirect('finance:record_payment', invoice_id=invoice.id)
+            if amount_dec > invoice.remaining_balance:
+                messages.error(request, f"ETB {amount_dec} is more than the remaining balance of ETB {invoice.remaining_balance}.")
                 return redirect('finance:record_payment', invoice_id=invoice.id)
 
             tx_ref = f"PAY-{uuid.uuid4().hex[:8].upper()}"
             receipt_no = f"REC-{uuid.uuid4().hex[:6].upper()}"
 
-            payment = Payment.objects.create(
-                school=school,
-                invoice=invoice,
-                tx_ref=tx_ref,
-                amount_paid=amount_dec,
-                payment_method=method,
-                status=PaymentStatus.SUCCESS,
-                receipt_no=receipt_no,
-                notes=notes
-            )
-
-            # Update Invoice
-            invoice.paid_amount += amount_dec
-            if invoice.remaining_balance == 0:
-                invoice.status = InvoiceStatus.PAID
-            else:
-                invoice.status = InvoiceStatus.PARTIALLY_PAID
-            invoice.save()
-
-            # Record Ledger
-            FinancialTransaction.objects.create(
-                school=school,
-                invoice=invoice,
-                transaction_type=TransactionType.CREDIT,
-                amount=amount_dec,
-                reference=tx_ref,
-                created_by=request.user
-            )
+            with transaction.atomic():
+                Payment.objects.create(
+                    school=school,
+                    invoice=invoice,
+                    tx_ref=tx_ref,
+                    amount_paid=amount_dec,
+                    payment_method=method,
+                    status=PaymentStatus.SUCCESS,
+                    receipt_no=receipt_no,
+                    notes=notes
+                )
+                invoice = credit_invoice(invoice, amount_dec)
+                FinancialTransaction.objects.create(
+                    school=school,
+                    invoice=invoice,
+                    transaction_type=TransactionType.CREDIT,
+                    amount=amount_dec,
+                    reference=tx_ref,
+                    created_by=request.user
+                )
 
             messages.success(request, f"Recorded payment of ETB {amount_dec} for Invoice {invoice.invoice_number}. Receipt #{receipt_no}.")
             return redirect('finance:dashboard')
@@ -330,10 +339,18 @@ def approve_manual_payment(request, auth_id):
         messages.error(request, "Unauthorized access.")
         return redirect('finance:dashboard')
 
-    manual_auth = get_object_or_404(ManualPaymentAuthorization, id=auth_id, school=school)
+    get_object_or_404(ManualPaymentAuthorization, id=auth_id, school=school)
+    if request.method != 'POST':
+        return redirect('finance:dashboard')
 
-    if request.method == 'POST':
-        action = request.POST.get('action')
+    action = request.POST.get('action')
+    with transaction.atomic():
+        # Lock the record: a double-click or two accountants must not credit the invoice twice.
+        manual_auth = ManualPaymentAuthorization.objects.select_for_update().get(id=auth_id, school=school)
+        if manual_auth.status != ManualPaymentStatus.PENDING and action in ('approve', 'reject'):
+            messages.warning(request, f"This payment was already {manual_auth.get_status_display().lower()}; nothing changed.")
+            return redirect('finance:dashboard')
+
         if action == 'approve':
             manual_auth.status = ManualPaymentStatus.APPROVED
             manual_auth.authorized_by = request.user
@@ -343,13 +360,7 @@ def approve_manual_payment(request, auth_id):
             payment.status = PaymentStatus.SUCCESS
             payment.save()
 
-            invoice = payment.invoice
-            invoice.paid_amount += payment.amount_paid
-            if invoice.remaining_balance == 0:
-                invoice.status = InvoiceStatus.PAID
-            else:
-                invoice.status = InvoiceStatus.PARTIALLY_PAID
-            invoice.save()
+            invoice = credit_invoice(payment.invoice, payment.amount_paid)
 
             FinancialTransaction.objects.create(
                 school=school,

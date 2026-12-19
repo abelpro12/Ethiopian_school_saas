@@ -3,15 +3,45 @@ import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.views.decorators.csrf import csrf_exempt
 from django.core.exceptions import ValidationError
 
 from apps.accounts.models import User, UserRole
-from apps.academics.models import AcademicYear, AcademicPeriod, Grade, Stream, Section, Subject, PeriodSlot, TimetableSlot, ETHIOPIAN_GRADES
+from apps.academics.models import AcademicYearStatus, AcademicYear, AcademicPeriod, Grade, Stream, Section, Subject, PeriodSlot, TimetableSlot, ETHIOPIAN_GRADES
 from apps.teachers.models import TeacherProfile
 
+
+def _student_records_blocking_delete(obj):
+    """Describe the student records that deleting `obj` would destroy, or None if it's safe.
+
+    Grades, sections, subjects and periods cascade-delete to enrollments, marks,
+    attendance and results, so a single click could erase a school's history.
+    """
+    from apps.assessments.models import AcademicPeriodResult, StudentMark
+    from apps.attendance.models import AttendanceRecord
+    from apps.enrollment.models import StudentEnrollment
+
+    found = []
+    if isinstance(obj, Grade):
+        found.append(('student enrollments', StudentEnrollment.objects.filter(grade=obj).count()))
+        found.append(('marks', StudentMark.objects.filter(enrollment__grade=obj).count()))
+    elif isinstance(obj, Section):
+        found.append(('student enrollments', StudentEnrollment.objects.filter(section=obj).count()))
+        found.append(('attendance records', AttendanceRecord.objects.filter(section=obj).count()))
+    elif isinstance(obj, Subject):
+        found.append(('marks', StudentMark.objects.filter(assessment_component__subject=obj).count()))
+    elif isinstance(obj, AcademicPeriod):
+        found.append(('marks', StudentMark.objects.filter(assessment_component__period=obj).count()))
+        found.append(('student results', AcademicPeriodResult.objects.filter(period=obj).count()))
+    found = [f"{n} {label}" for label, n in found if n]
+    return ', '.join(found) or None
+
+
+def _refuse_delete(request, kind, obj, blocking):
+    messages.error(request, f"Cannot delete {kind} '{obj.name}': it has {blocking}. "
+                            f"Deleting it would erase them permanently.")
+    return redirect('academics:config')
+
 @login_required
-@csrf_exempt
 def academics_config_view(request):
     """
     Centralized configuration dashboard for Academic Years, AcademicPeriods, Grades, Streams, Sections, and Subjects.
@@ -74,6 +104,9 @@ def academics_config_view(request):
                 except Exception:
                     logging.getLogger(__name__).warning('Suppressed error in academics_config_view()', exc_info=True)
 
+            # Only the school's first year becomes active here. Activating a year archives
+            # the running one, so later years start in planning and the rollover activates them.
+            make_active = not AcademicYear.objects.filter(school=school, is_active=True).exists()
             try:
                 ay = AcademicYear.objects.create(
                     school=school,
@@ -81,9 +114,14 @@ def academics_config_view(request):
                     ethiopian_year=eth_year if eth_year else 2016,
                     gregorian_start_date=start_date,
                     gregorian_end_date=end_date,
-                    is_active=True
+                    is_active=make_active,
+                    status=AcademicYearStatus.ACTIVE if make_active else AcademicYearStatus.PLANNING,
                 )
-                messages.success(request, f"Academic Year '{name}' added successfully and set as active!")
+                if make_active:
+                    messages.success(request, f"Academic Year '{name}' added and set as the active year.")
+                else:
+                    messages.success(request, f"Academic Year '{name}' added in planning. It becomes active when you "
+                                              f"run the year-end rollover (or set it active yourself).")
             except ValidationError as ve:
                 err_msg = ", ".join(ve.messages) if hasattr(ve, 'messages') else str(ve)
                 messages.error(request, f"Cannot add Academic Year: {err_msg}")
@@ -305,6 +343,9 @@ def academics_config_view(request):
         elif action in ['delete_period', 'delete_semester']:
             sem_id = request.POST.get('semester_id') or request.POST.get('period_id')
             sem = get_object_or_404(AcademicPeriod, id=sem_id, school=school)
+            blocking = _student_records_blocking_delete(sem)
+            if blocking:
+                return _refuse_delete(request, 'semester', sem, blocking)
             name = sem.name
             sem.delete()
             messages.success(request, f"Semester '{name}' deleted successfully.")
@@ -322,6 +363,9 @@ def academics_config_view(request):
         elif action == 'delete_grade':
             grade_id = request.POST.get('grade_id')
             grade = get_object_or_404(Grade, id=grade_id, school=school)
+            blocking = _student_records_blocking_delete(grade)
+            if blocking:
+                return _refuse_delete(request, 'grade', grade, blocking)
             name = grade.name
             grade.delete()
             messages.success(request, f"Grade '{name}' deleted successfully.")
@@ -330,6 +374,9 @@ def academics_config_view(request):
         elif action == 'delete_section':
             sec_id = request.POST.get('section_id')
             sec = get_object_or_404(Section, id=sec_id, school=school)
+            blocking = _student_records_blocking_delete(sec)
+            if blocking:
+                return _refuse_delete(request, 'section', sec, blocking)
             name = sec.name
             sec.delete()
             messages.success(request, f"Section '{name}' deleted successfully.")
@@ -338,6 +385,9 @@ def academics_config_view(request):
         elif action == 'delete_subject':
             sub_id = request.POST.get('subject_id')
             sub = get_object_or_404(Subject, id=sub_id, school=school)
+            blocking = _student_records_blocking_delete(sub)
+            if blocking:
+                return _refuse_delete(request, 'subject', sub, blocking)
             name = sub.name
             sub.delete()
             messages.success(request, f"Subject '{name}' deleted successfully.")
@@ -372,7 +422,6 @@ def academics_config_view(request):
     })
 
 @login_required
-@csrf_exempt
 def timetable_config_view(request):
     """
     Timetable scheduling interface for periods and assignments.
@@ -464,7 +513,7 @@ def switch_academic_year_view(request):
                     else:
                         request.session['selected_academic_year_id'] = year_id
                         messages.success(request, f"Academic year context switched to {target_ay.name}.")
-            except Exception as e:
+            except Exception:
                 logging.getLogger(__name__).warning('Suppressed error in switch_academic_year_view()', exc_info=True)
         
         referer = request.META.get('HTTP_REFERER')
@@ -474,7 +523,6 @@ def switch_academic_year_view(request):
 
 
 @login_required
-@csrf_exempt
 def switch_calendar_preference_view(request):
     """
     Switches the active calendar preference for the session and school.

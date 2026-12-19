@@ -11,9 +11,10 @@ from django.utils import timezone
 from apps.accounts.models import UserRole
 from apps.finance.models import (
     ManualPaymentAuthorization, ManualPaymentStatus, PaymentStatus,
-    InvoiceStatus, FinancialTransaction, TransactionType, Receipt
+    FinancialTransaction, TransactionType, Receipt
 )
 from apps.reports.models import DocumentVerification
+from apps.finance.services import credit_invoice
 
 
 @login_required
@@ -137,13 +138,7 @@ def verify_deposit_slip(request, auth_id):
             payment.save()
 
             # Credit Invoice
-            invoice = payment.invoice
-            invoice.paid_amount += payment.amount_paid
-            if invoice.remaining_balance <= Decimal('0.00'):
-                invoice.status = InvoiceStatus.PAID
-            else:
-                invoice.status = InvoiceStatus.PARTIALLY_PAID
-            invoice.save()
+            invoice = credit_invoice(payment.invoice, payment.amount_paid)
 
             # Ledger Credit Transaction
             FinancialTransaction.objects.create(

@@ -36,6 +36,7 @@
         </div>
         
         <form method="post" action="{% url 'academics:timetable' %}" class="space-y-3 pt-4 border-t border-slate-100 mt-auto">
+            {% csrf_token %}
             <input type="hidden" name="action" value="add_period">
             <h3 class="text-xs font-bold text-slate-500 uppercase tracking-wide">Add Period</h3>
             <input type="text" name="name" placeholder="Name (e.g. Period 1)" required class="w-full bg-slate-50 border border-slate-200 rounded-lg px-3 py-1.5 text-sm focus:ring-2 focus:ring-brand-500">
@@ -56,6 +57,7 @@
     <div class="lg:col-span-2 bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
         <h2 class="font-heading font-semibold text-slate-800 mb-4">Schedule Class</h2>
         <form method="post" action="{% url 'academics:timetable' %}" class="space-y-4 mb-6 bg-slate-50 p-4 rounded-xl border border-slate-100">
+            {% csrf_token %}
             <input type="hidden" name="action" value="add_slot">
             <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div>
