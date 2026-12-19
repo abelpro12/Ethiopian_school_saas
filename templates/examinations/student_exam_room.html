@@ -359,6 +359,7 @@
         "maxViolations": {{ exam.max_violations_allowed }},
         "saveAnswerUrl": "{% url 'examinations:save_answer_api' %}",
         "logEventUrl": "{% url 'examinations:log_proctoring_api' %}",
+        "csrfToken": "{{ csrf_token }}",
         "questions": [
             {% for item in questions_data %}
             {
@@ -395,7 +396,8 @@
                 enableProctoring: rawData.enableProctoring,
                 maxViolations: rawData.maxViolations,
                 saveAnswerUrl: rawData.saveAnswerUrl,
-                logEventUrl: rawData.logEventUrl
+                logEventUrl: rawData.logEventUrl,
+                csrfToken: rawData.csrfToken
             },
             questions: rawData.questions,
             currentQuestionIndex: 0,
@@ -564,7 +566,7 @@
 
                 fetch(this.examConfig.saveAnswerUrl, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.examConfig.csrfToken },
                     body: JSON.stringify({
                         attempt_id: this.examConfig.attemptId,
                         question_id: q.id,
@@ -613,7 +615,7 @@
             logProctoringEvent(type, description) {
                 fetch(this.examConfig.logEventUrl, {
                     method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
+                    headers: { 'Content-Type': 'application/json', 'X-CSRFToken': this.examConfig.csrfToken },
                     body: JSON.stringify({
                         attempt_id: this.examConfig.attemptId,
                         event_type: type,

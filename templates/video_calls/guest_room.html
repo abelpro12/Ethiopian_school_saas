@@ -228,6 +228,7 @@
         let attendanceHeartbeatInterval = null;
 
         const meetingId = '{{ meeting.id }}';
+        const csrfToken = '{{ csrf_token }}';
         const attendanceId = '{{ attendance_id|default:"" }}';
         const jitsiRoom = '{{ jitsi_room }}';
         const jitsiDomain = '{{ jitsi_domain }}';
@@ -370,7 +371,7 @@
         function sendGuestAttendancePing(action) {
             fetch(`/video-calls/room/${meetingId}/api/attendance/`, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
                 body: JSON.stringify({
                     action: action,
                     attendance_id: attendanceId,
