@@ -1,7 +1,7 @@
 from django.core.exceptions import PermissionDenied
 from apps.students.models import StudentProfile
 from apps.teachers.models import TeacherProfile
-from .models import SchoolSubscription, SubscriptionStatus, TenantUsageMeter
+from .models import SchoolSubscription, SubscriptionStatus
 
 
 class SubscriptionService:

@@ -6,6 +6,8 @@ After=network.target
 User=www-data
 Group=www-data
 WorkingDirectory=/var/www/ethiopian_school_saas
+EnvironmentFile=/var/www/ethiopian_school_saas/.env
+Environment=DJANGO_SETTINGS_MODULE=config.settings.production
 ExecStart=/var/www/ethiopian_school_saas/venv/bin/gunicorn --config deployment/gunicorn/gunicorn_conf.py config.wsgi:application
 
 [Install]

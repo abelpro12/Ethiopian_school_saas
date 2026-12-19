@@ -11,9 +11,9 @@ from apps.finance.models import (
     StudentInvoice, FeeCategory
 )
 from apps.finance.discount_service import DiscountService
-from apps.academics.models import AcademicYear, Grade
+from apps.academics.models import AcademicYear
 from apps.students.models import StudentProfile
-from apps.parents.models import ParentProfile, GuardianRelationship
+from apps.parents.models import ParentProfile
 
 logger = logging.getLogger(__name__)
 

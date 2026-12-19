@@ -1,21 +1,23 @@
 import os
 import json
 import logging
-from decimal import Decimal
+from apps.communication.bulk_jobs import start_job
+from apps.communication.models import BulkMessageJob
 from django.conf import settings
+from django.urls import reverse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import JsonResponse, HttpResponse
-from django.db.models import Q, Count
+from django.http import JsonResponse
+from django.db.models import Q
 from django.views.decorators.http import require_POST
 
 logger = logging.getLogger(__name__)
 
-from apps.accounts.models import User, UserRole
-from apps.academics.models import Grade, Section, Subject, AcademicYear, AcademicPeriod
-from apps.assessments.models import AssessmentComponent, StudentMark
-from apps.assessments.views import get_school, get_active_term, check_admin_access
+from apps.accounts.models import UserRole
+from apps.academics.models import Grade, Section, Subject, AcademicPeriod
+from apps.assessments.models import AssessmentComponent
+from apps.assessments.views import get_school, get_active_term
 from apps.communication.models import SMSTemplate, SMSTemplateType, ExamResultSMSLog, ReportCardSMSLog
 from apps.communication.services import (
     ExamResultSMSService,
@@ -24,7 +26,6 @@ from apps.communication.services import (
     ensure_default_sms_templates,
 )
 from apps.teachers.models import TeacherAssignment
-from apps.audit.services import AuditService
 from apps.notifications.services import NotificationService
 
 
@@ -230,48 +231,16 @@ def exam_results_sms_send_api(request):
         elif isinstance(student_ids_raw, list):
             student_ids = [str(s).strip() for s in student_ids_raw if str(s).strip()]
 
-    summary = ExamResultSMSService.bulk_dispatch_results(
-        school=school,
-        component=component,
-        section=section,
-        student_ids=student_ids,
-        custom_message=custom_message if custom_message else None,
-        lang_override=lang,
-        sender_user=request.user,
-        channels=channels
-    )
-
-    channel_breakdown = []
-    if summary.get('sms_dispatched'):
-        channel_breakdown.append(f"SMS: {summary['sms_dispatched']}")
-    if summary.get('telegram_dispatched'):
-        channel_breakdown.append(f"Telegram Bot: {summary['telegram_dispatched']}")
-    if summary.get('email_dispatched'):
-        channel_breakdown.append(f"Email: {summary['email_dispatched']}")
-
-    channel_info_str = f" ({', '.join(channel_breakdown)})" if channel_breakdown else ""
-    channel_names = []
-    if 'SMS' in channels: channel_names.append('SMS')
-    if 'TELEGRAM' in channels: channel_names.append('Telegram Bot')
-    if 'EMAIL' in channels: channel_names.append('Email')
-    channel_display = ', '.join(channel_names) or 'selected channels'
-
-    if channels == ['SMS']:
-        msg = f"Dispatched {summary['dispatched']} SMS alert{'s' if summary['dispatched'] != 1 else ''} to parents for '{component.name}'."
-    else:
-        msg = f"Successfully dispatched exam results to {summary['dispatched']} parent{'s' if summary['dispatched'] != 1 else ''} for '{component.name}' via {channel_display}{channel_info_str}."
-
-    if summary['skipped_no_phone'] > 0 and channels == ['SMS']:
-        msg += f" ({summary['skipped_no_phone']} skipped due to missing parent phone number)."
-    if summary['failed'] > 0 and summary['dispatched'] == 0:
-        if summary.get('failure_reasons'):
-            msg += f" (Note: {summary['failure_reasons'][0]})"
-
-    return JsonResponse({
-        'success': True,
-        'message': msg,
-        'summary': summary
+    job = start_job(school, request.user, BulkMessageJob.KIND_EXAM_RESULTS, {
+        'component_id': component.pk,
+        'component_name': component.name,
+        'section_id': section.pk if section else None,
+        'student_ids': student_ids,
+        'custom_message': custom_message or None,
+        'lang': lang,
+        'channels': channels,
     })
+    return bulk_job_response(job)
 
 
 @login_required
@@ -409,23 +378,15 @@ def test_all_subjects_sms_send_api(request):
     if not check_can_dispatch_sms(request.user, section=section, school=school):
         return JsonResponse({'success': False, 'error': 'Unauthorized.'}, status=403)
 
-    summary = TestAllSubjectsSMSService.bulk_dispatch_test_all_subjects(
-        school=school,
-        section=section,
-        test_name=test_name,
-        student_ids=student_ids,
-        custom_message=custom_msg,
-        lang_override=lang,
-        sender_user=request.user,
-        channels=channels
-    )
-
-    return JsonResponse({
-        'success': True,
-        'message': f"Dispatched '{test_name}' across all subjects to {summary['dispatched']} parents.",
-        'summary': summary,
-        'dispatched': summary['dispatched']
+    job = start_job(school, request.user, BulkMessageJob.KIND_TEST_ALL_SUBJECTS, {
+        'section_id': section.pk,
+        'test_name': test_name,
+        'student_ids': student_ids,
+        'custom_message': custom_msg,
+        'lang': lang,
+        'channels': channels,
     })
+    return bulk_job_response(job)
 @login_required
 def exam_results_sms_history(request):
     """
@@ -620,43 +581,16 @@ def report_cards_sms_send_api(request):
         ay, sem = get_active_term(request)
         period = sem
 
-    try:
-        summary = ReportCardSMSService.bulk_dispatch_report_cards(
-            school=school,
-            section=section,
-            period=period,
-            is_annual=is_annual,
-            student_ids=student_ids,
-            custom_message=custom_message,
-            lang_override=lang_override,
-            sender_user=request.user,
-            channels=channels
-        )
-
-        channel_breakdown = []
-        if summary.get('sms_dispatched'):
-            channel_breakdown.append(f"SMS: {summary['sms_dispatched']}")
-        if summary.get('telegram_dispatched'):
-            channel_breakdown.append(f"Telegram: {summary['telegram_dispatched']}")
-        if summary.get('email_dispatched'):
-            channel_breakdown.append(f"Email: {summary['email_dispatched']}")
-
-        return JsonResponse({
-            'success': True,
-            'dispatched': summary['dispatched'],
-            'sms_dispatched': summary.get('sms_dispatched', 0),
-            'telegram_dispatched': summary.get('telegram_dispatched', 0),
-            'email_dispatched': summary.get('email_dispatched', 0),
-            'channel_summary_str': ", ".join(channel_breakdown) if channel_breakdown else "",
-            'skipped_no_phone': summary['skipped_no_phone'],
-            'failed': summary['failed'],
-            'total_students': summary['total_students'],
-            'failure_reasons': summary.get('failure_reasons', []),
-            'details': summary['details']
-        })
-    except Exception as e:
-        logger.exception("Failed to dispatch report card SMS")
-        return JsonResponse({'success': False, 'error': f"Failed to dispatch SMS: {str(e)}"}, status=500)
+    job = start_job(school, request.user, BulkMessageJob.KIND_REPORT_CARDS, {
+        'section_id': section.pk,
+        'period_id': period.pk if period else None,
+        'is_annual': bool(is_annual),
+        'student_ids': student_ids,
+        'custom_message': custom_message,
+        'lang': lang_override,
+        'channels': channels,
+    })
+    return bulk_job_response(job)
 
 
 @login_required
@@ -769,3 +703,94 @@ def report_cards_sms_history(request):
         'selected_status': status,
         'query': q,
     })
+
+
+
+# ─── Background bulk-messaging jobs ─────────────────────────────────────────
+def _format_exam_results(summary, params):
+    channels = params.get('channels') or ['SMS']
+    name = params.get('component_name', '')
+    breakdown = []
+    if summary.get('sms_dispatched'):
+        breakdown.append(f"SMS: {summary['sms_dispatched']}")
+    if summary.get('telegram_dispatched'):
+        breakdown.append(f"Telegram Bot: {summary['telegram_dispatched']}")
+    if summary.get('email_dispatched'):
+        breakdown.append(f"Email: {summary['email_dispatched']}")
+    info = f" ({', '.join(breakdown)})" if breakdown else ""
+    names = [n for c, n in (('SMS', 'SMS'), ('TELEGRAM', 'Telegram Bot'), ('EMAIL', 'Email')) if c in channels]
+    display = ', '.join(names) or 'selected channels'
+    n = summary.get('dispatched', 0)
+    if channels == ['SMS']:
+        msg = f"Dispatched {n} SMS alert{'s' if n != 1 else ''} to parents for '{name}'."
+    else:
+        msg = f"Successfully dispatched exam results to {n} parent{'s' if n != 1 else ''} for '{name}' via {display}{info}."
+    if summary.get('skipped_no_phone', 0) > 0 and channels == ['SMS']:
+        msg += f" ({summary['skipped_no_phone']} skipped due to missing parent phone number)."
+    if summary.get('failed', 0) > 0 and n == 0 and summary.get('failure_reasons'):
+        msg += f" (Note: {summary['failure_reasons'][0]})"
+    return {'success': True, 'message': msg, 'summary': summary}
+
+
+def _format_test_all_subjects(summary, params):
+    return {
+        'success': True,
+        'message': f"Dispatched '{params.get('test_name', '')}' across all subjects to {summary.get('dispatched', 0)} parents.",
+        'summary': summary,
+        'dispatched': summary.get('dispatched', 0),
+    }
+
+
+def _format_report_cards(summary, params):
+    breakdown = []
+    if summary.get('sms_dispatched'):
+        breakdown.append(f"SMS: {summary['sms_dispatched']}")
+    if summary.get('telegram_dispatched'):
+        breakdown.append(f"Telegram: {summary['telegram_dispatched']}")
+    if summary.get('email_dispatched'):
+        breakdown.append(f"Email: {summary['email_dispatched']}")
+    return {
+        'success': True,
+        'dispatched': summary.get('dispatched', 0),
+        'sms_dispatched': summary.get('sms_dispatched', 0),
+        'telegram_dispatched': summary.get('telegram_dispatched', 0),
+        'email_dispatched': summary.get('email_dispatched', 0),
+        'channel_summary_str': ", ".join(breakdown),
+        'skipped_no_phone': summary.get('skipped_no_phone', 0),
+        'failed': summary.get('failed', 0),
+        'total_students': summary.get('total_students', 0),
+        'failure_reasons': summary.get('failure_reasons', []),
+        'details': summary.get('details', []),
+    }
+
+
+_JOB_FORMATTERS = {
+    BulkMessageJob.KIND_EXAM_RESULTS: _format_exam_results,
+    BulkMessageJob.KIND_TEST_ALL_SUBJECTS: _format_test_all_subjects,
+    BulkMessageJob.KIND_REPORT_CARDS: _format_report_cards,
+}
+
+
+def bulk_job_response(job):
+    """Finished job: the same JSON the page always got. Queued/running: a job id to poll."""
+    if job.status == BulkMessageJob.STATUS_DONE:
+        return JsonResponse(_JOB_FORMATTERS[job.kind](job.result, job.params))
+    if job.status == BulkMessageJob.STATUS_FAILED:
+        return JsonResponse({'success': False, 'error': f'Failed to send messages: {job.error}'}, status=500)
+    return JsonResponse({
+        'success': True,
+        'queued': True,
+        'job_id': str(job.pk),
+        'status': job.status,
+        'status_url': reverse('assessments:bulk_message_job_status', args=[job.pk]),
+        'message': 'Sending in the background. You can leave this page; results appear in the history.',
+    }, status=202)
+
+
+@login_required
+def bulk_message_job_status(request, job_id):
+    """Poll a background bulk-messaging job started by the current user."""
+    job = get_object_or_404(BulkMessageJob, pk=job_id)
+    if job.created_by_id != request.user.pk and not request.user.is_superuser:
+        return JsonResponse({'success': False, 'error': 'Not found'}, status=404)
+    return bulk_job_response(job)

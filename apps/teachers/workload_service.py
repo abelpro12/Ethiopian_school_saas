@@ -1,9 +1,8 @@
 import logging
 from typing import Dict, List, Any, Optional
 from django.db.models import Count, Q
-from apps.teachers.models import TeacherProfile, TeacherAssignment, Department
-from apps.academics.models import TimetableSlot, DayOfWeek, AcademicYear, Section, Subject
-from apps.audit.services import AuditService
+from apps.teachers.models import TeacherProfile, Department
+from apps.academics.models import TimetableSlot, DayOfWeek, AcademicYear, Subject
 
 logger = logging.getLogger(__name__)
 

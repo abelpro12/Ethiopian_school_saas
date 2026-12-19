@@ -1,20 +1,25 @@
-name: Ethiopian School SaaS - Deploy
+name: Ethiopian School SaaS - Docker Build
 
+# Builds the production image and runs Django's system checks inside it.
+# This does NOT deploy anything; see deployment/README.md for how to deploy.
 on:
   push:
     branches: [ main ]
+  pull_request:
+    branches: [ main ]
 
 jobs:
-  docker-build-and-deploy:
+  docker-build:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v4
-    
-    - name: Build Docker Image
+
+    - name: Build Docker image
+      run: docker build -t ethiopian-school-saas:ci .
+
+    - name: Django checks inside the image
       run: |
-        docker build -t ethiopian-school-saas:latest .
-        
-    - name: Deploy Placeholder
-      run: |
-        echo "Deployment script will execute here."
-        echo "Connecting to production VPS and pushing image..."
+        docker run --rm -e DJANGO_SETTINGS_MODULE=config.settings.testing ethiopian-school-saas:ci \
+          python manage.py check
+        docker run --rm -e DJANGO_SETTINGS_MODULE=config.settings.testing ethiopian-school-saas:ci \
+          sh -c "command -v pg_dump && celery --version"

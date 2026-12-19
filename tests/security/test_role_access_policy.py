@@ -74,6 +74,9 @@ class RoleAccessPolicyTests(TestCase):
         comp = AssessmentComponent.objects.create(
             school=cls.school, academic_year=ay, period=period, subject=subject, name='Midterm', weight=30.0,
         )
+        from apps.teachers.models import TeacherAssignment, TeacherProfile
+        tprof = TeacherProfile.objects.create(school=cls.school, user=cls.users[UserRole.TEACHER], employee_id='POL-T1')
+        TeacherAssignment.objects.create(school=cls.school, academic_year=ay, teacher=tprof, subject=subject, section=section)
 
         cls.me = StudentProfile.objects.create(school=cls.school, user=cls.users[UserRole.STUDENT], student_id='POL-1', first_name='Me')
         other_user = User.objects.create_user(username='pol_other_student', password='x', school=cls.school, role=UserRole.STUDENT)

@@ -1,3 +1,4 @@
+import logging
 import datetime
 import json
 from decimal import Decimal
@@ -5,39 +6,34 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, logout, authenticate
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
-from django.db.models import Sum, Count, Avg, Q, Max
+from django.http import JsonResponse
+from django.db.models import Sum, Q, Max
 from django.views.decorators.csrf import csrf_exempt
 
 from apps.tenants.models import School, SchoolStatus
 from apps.accounts.models import User, UserRole
-from apps.academics.models import AcademicYear, AcademicPeriod, Grade, Stream, Section, Subject, TimetableSlot, SchoolEvent, EventType, TargetAudience
-from apps.students.models import StudentProfile, StudentStatus, StudentDemographics
+from apps.academics.models import AcademicYear, AcademicPeriod, Grade, Section, Subject, TimetableSlot, SchoolEvent, EventType, TargetAudience
+from apps.students.models import StudentProfile
 from apps.parents.models import ParentProfile, GuardianRelationship
 from apps.teachers.models import (
     TeacherProfile, TeacherAssignment, StaffProfile, StaffPosition,
-    StaffEmploymentStatus, StaffDocument, StaffDocumentType, StaffLeaveRequest, LeaveType, LeaveRequestStatus
+    StaffDocument, StaffDocumentType, StaffLeaveRequest, LeaveType, LeaveRequestStatus
 )
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
-from apps.attendance.models import AttendanceRecord, AttendanceStatus, StaffAttendanceRecord, StaffAttendanceStatus
+from apps.attendance.models import AttendanceRecord, AttendanceStatus
 from apps.attendance.services import StaffLeaveService
 from apps.assessments.models import StudentMark, AssessmentComponent, MarkStatus, StudentConduct, ConductGrade
-from apps.grading.services import GradeService
 from apps.rankings.services import RankingService
-from apps.finance.models import FeeCategory, StudentInvoice, InvoiceStatus, Payment, PaymentStatus
+from apps.finance.models import StudentInvoice, InvoiceStatus, Payment, PaymentStatus
 from apps.payments.services import ChapaService
-from apps.subscriptions.models import SubscriptionPlan, SchoolSubscription, SubscriptionStatus, TenantUsageMeter
 from apps.subscriptions.services import SubscriptionService
-from apps.communication.models import Announcement
-from apps.audit.models import AuditLog
 from apps.audit.services import AuditService
 from apps.teachers.services import HomeroomService
 from apps.reports.services import EthiopianEducationReportingService
-from utils.photo_processor import PhotoProcessingService
 from apps.platform_management.decorators import school_context_required
 
 
-from apps.schools.models import AdministrativeHierarchy, SchoolSetting, SchoolNews, SchoolGallery, SchoolContactMessage
+from apps.schools.models import SchoolNews, SchoolGallery, SchoolContactMessage
 
 
 
@@ -380,7 +376,7 @@ def manage_news_view(request):
                         n.save(update_fields=['order'])
                     messages.success(request, f"Moved '{item.title}' {'up' if action == 'move_up' else 'down'} in order.")
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in manage_news_view()', exc_info=True)
 
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                 return JsonResponse({'status': 'ok'})
@@ -524,7 +520,7 @@ def manage_gallery_view(request):
                         g.save(update_fields=['order'])
                     messages.success(request, f"Moved '{item.title}' {'up' if action == 'move_up' else 'down'} in order.")
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in manage_gallery_view()', exc_info=True)
 
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
                 return JsonResponse({'status': 'ok'})
@@ -1098,7 +1094,7 @@ def teacher_portal(request):
                         defaults={'mark_value': val, 'status': MarkStatus.SUBMITTED, 'entered_by': request.user}
                     )
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in teacher_portal()', exc_info=True)
 
             messages.success(request, "Student marks saved and submitted for approval!")
             return redirect(f"/teacher/?section_id={selected_section.id}")
@@ -1718,7 +1714,6 @@ def portal_selectors_api(request):
     role = request.GET.get('role', 'STUDENT')
 
     from apps.academics.models import Grade, Section
-    from apps.students.models import StudentProfile
     from apps.teachers.models import TeacherProfile
     from apps.parents.models import ParentProfile
     from apps.enrollment.models import StudentEnrollment

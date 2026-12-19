@@ -33,6 +33,17 @@ services:
     command: celery -A config worker --loglevel=info
     environment:
       - DJANGO_SETTINGS_MODULE=config.settings.staging
+      - SECRET_KEY=staging-secret-key-ethiopia
+    depends_on:
+      - db
+      - redis
+
+  celery-beat:
+    build: .
+    command: celery -A config beat --loglevel=info --schedule /tmp/celerybeat-schedule
+    environment:
+      - DJANGO_SETTINGS_MODULE=config.settings.staging
+      - SECRET_KEY=staging-secret-key-ethiopia
     depends_on:
       - db
       - redis

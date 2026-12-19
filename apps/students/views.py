@@ -1,4 +1,5 @@
-from django.http import JsonResponse, HttpResponse
+import logging
+from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
@@ -9,8 +10,6 @@ from apps.assessments.models import StudentMark, MarkStatus, AcademicPeriodResul
 from apps.academics.models import Section, AcademicYear
 from apps.rankings.models import StudentRanking
 from apps.communication.models import Announcement
-from apps.documents.models import SchoolDocument
-from apps.library.models import BorrowRecord
 
 
 @login_required
@@ -848,7 +847,7 @@ def student_profile_admin_view(request, student_id):
                 try:
                     student.date_of_birth = dob
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in student_profile_admin_view()', exc_info=True)
             student.phone = phone
             student.address = address
             student.region = region

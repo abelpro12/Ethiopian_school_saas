@@ -3,12 +3,10 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.core.exceptions import ValidationError
-from django.db.models import Q, Count
-from django.http import HttpResponse
+from django.db.models import Q
 
 from apps.students.models import StudentClearance, StudentProfile, ClearanceStatus, WithdrawalReason, WithdrawalType
 from apps.accounts.models import UserRole
-from apps.enrollment.models import StudentEnrollment
 from apps.students.clearance_service import ClearanceService
 from apps.platform_management.decorators import school_context_required
 

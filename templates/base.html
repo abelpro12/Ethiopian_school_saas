@@ -246,6 +246,24 @@
         }
     </style>
     {% block extra_head %}{% endblock %}
+    <script>
+    /* fetch() for bulk-messaging endpoints: if the server queues the send (HTTP 202 + status_url),
+       poll until the job finishes and resolve with the final response, so callers need no changes. */
+    window.fetchBulkJob = async function (url, options) {
+        const first = await fetch(url, options);
+        if (first.status !== 202) return first;
+        let data = await first.clone().json();
+        const statusUrl = data.status_url;
+        for (let i = 0; i < 900 && data.queued; i++) {   // up to ~30 minutes
+            await new Promise(r => setTimeout(r, 2000));
+            const poll = await fetch(statusUrl, {headers: {'Accept': 'application/json'}});
+            if (poll.status !== 202) return poll;
+            data = await poll.json();
+        }
+        return new Response(JSON.stringify({success: false, error: 'Still sending in the background. Check the history page shortly.'}),
+                            {status: 200, headers: {'Content-Type': 'application/json'}});
+    };
+    </script>
 </head>
 <body class="h-full bg-slate-50 text-slate-800 antialiased flex overflow-hidden seattle-theme">
 

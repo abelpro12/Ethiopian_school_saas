@@ -2,17 +2,16 @@ import logging
 from decimal import Decimal
 from typing import List, Dict, Any, Optional
 from django.utils import timezone
-from django.db.models import Q
 from django.contrib.auth import get_user_model
 
 User = get_user_model()
 
 from apps.assessments.models import (
-    AcademicIntervention, InterventionType, InterventionStatus,
-    StudentMark, AssessmentComponent, GradingScale
+    AcademicIntervention, InterventionStatus, StudentMark,
+    AssessmentComponent, GradingScale
 )
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
-from apps.academics.models import Subject, Grade, Section, AcademicYear, AcademicPeriod
+from apps.academics.models import Subject, AcademicYear, AcademicPeriod
 from apps.communication.models import NotificationChannel
 from apps.notifications.services import NotificationService as NotificationDispatcher
 from apps.audit.services import AuditService
@@ -192,7 +191,7 @@ class AcademicInterventionService:
                         if tp:
                             assigned_teacher = tp.user
                     except Exception:
-                        pass
+                        logging.getLogger(__name__).warning('Suppressed error in create_intervention()', exc_info=True)
 
         # Ensure scheduled_date is parsed to date object if passed as string
         parsed_date = scheduled_date
@@ -309,7 +308,7 @@ class AcademicInterventionService:
                     from django.utils.dateparse import parse_date
                     sch_date = parse_date(sch_date.strip())
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in dispatch_parent_notification()', exc_info=True)
 
         if hasattr(sch_date, 'strftime'):
             date_en = sch_date.strftime('%b %d, %Y')

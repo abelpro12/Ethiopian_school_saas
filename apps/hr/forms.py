@@ -1,5 +1,5 @@
 from django import forms
-from .models import StaffContract, SalaryStructure, AllowanceDeduction, PayrollPeriod, StaffPerformanceReview, StaffLeaveBalance
+from .models import StaffContract, SalaryStructure, AllowanceDeduction, PayrollPeriod, StaffPerformanceReview
 
 class StaffContractForm(forms.ModelForm):
     class Meta:

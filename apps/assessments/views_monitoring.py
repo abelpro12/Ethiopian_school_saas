@@ -1,14 +1,15 @@
+import logging
 import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import JsonResponse, HttpResponse
-from django.db.models import Q, Count
+from django.http import JsonResponse
+from django.db.models import Q
 from django.views.decorators.http import require_POST
 
 from apps.tenants.utils import get_school
 from apps.accounts.models import User, UserRole
-from apps.academics.models import Grade, Section, Subject, AcademicPeriod, AcademicYear
+from apps.academics.models import Section, Subject
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
 from apps.assessments.models import (
     StudentMonitoringSheet, StudentMonitoringEntry, PerformanceRating,
@@ -268,7 +269,7 @@ def student_monitoring_sheet_entry(request, sheet_id):
                 try:
                     sheet.date_of_report = datetime.datetime.strptime(rep_date, '%Y-%m-%d').date()
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in student_monitoring_sheet_entry()', exc_info=True)
             sheet.save()
 
             if request.headers.get('x-requested-with') == 'XMLHttpRequest':
@@ -366,7 +367,7 @@ def create_intervention_from_monitoring(request, entry_id):
             try:
                 sched_date = datetime.datetime.strptime(scheduled_date_str, '%Y-%m-%d').date()
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in create_intervention_from_monitoring()', exc_info=True)
 
         # Find active enrollment
         enrollment = StudentEnrollment.objects.filter(

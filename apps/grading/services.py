@@ -3,7 +3,7 @@ from django.db.models import Sum
 from .models import GradeScaleRule
 from apps.assessments.models import StudentMark, MarkStatus
 from apps.enrollment.models import StudentEnrollment
-from apps.academics.models import AcademicPeriod, AcademicYear, Subject
+from apps.academics.models import AcademicPeriod, Subject
 
 class GradeService:
     @staticmethod

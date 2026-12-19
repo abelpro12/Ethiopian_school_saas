@@ -1,3 +1,5 @@
+import uuid
+from django.conf import settings
 from django.db import models
 from apps.tenants.models import TenantAwareModel
 from apps.accounts.models import User, UserRole
@@ -238,3 +240,34 @@ class ReportCardSMSLog(TenantAwareModel):
         term = 'Annual' if self.is_annual else (self.period.name if self.period else 'Semester')
         return f"Report Card SMS ({term}) for {self.student.full_name} ({self.recipient_phone}) - {self.status}"
 
+
+
+class BulkMessageJob(TenantAwareModel):
+    """A bulk SMS/Telegram/email send that runs in the Celery worker, so the page never times out."""
+    KIND_EXAM_RESULTS = 'EXAM_RESULTS'
+    KIND_TEST_ALL_SUBJECTS = 'TEST_ALL_SUBJECTS'
+    KIND_REPORT_CARDS = 'REPORT_CARDS'
+    KIND_CHOICES = [
+        (KIND_EXAM_RESULTS, 'Exam results'),
+        (KIND_TEST_ALL_SUBJECTS, 'Test across all subjects'),
+        (KIND_REPORT_CARDS, 'Report cards'),
+    ]
+    STATUS_QUEUED, STATUS_RUNNING, STATUS_DONE, STATUS_FAILED = 'QUEUED', 'RUNNING', 'DONE', 'FAILED'
+    STATUS_CHOICES = [(s, s.title()) for s in (STATUS_QUEUED, STATUS_RUNNING, STATUS_DONE, STATUS_FAILED)]
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    kind = models.CharField(max_length=30, choices=KIND_CHOICES)
+    status = models.CharField(max_length=10, choices=STATUS_CHOICES, default=STATUS_QUEUED, db_index=True)
+    params = models.JSONField(default=dict)
+    result = models.JSONField(default=dict, blank=True)
+    error = models.TextField(blank=True, default='')
+    created_by = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.SET_NULL, null=True, related_name='bulk_message_jobs')
+    created_at = models.DateTimeField(auto_now_add=True)
+    started_at = models.DateTimeField(null=True, blank=True)
+    finished_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f'{self.get_kind_display()} job {self.pk} ({self.status})'

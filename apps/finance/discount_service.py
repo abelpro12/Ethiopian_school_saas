@@ -5,8 +5,8 @@ from django.utils import timezone
 from apps.accounts.models import UserRole
 from apps.finance.models import (
     DiscountPolicy, DiscountType, DiscountCategory, StudentDiscount,
-    StudentInvoice, InvoiceItem, FinancialTransaction, TransactionType,
-    InvoiceStatus, FeeCategory
+    StudentInvoice, FinancialTransaction, TransactionType, InvoiceStatus,
+    FeeCategory
 )
 from apps.parents.models import GuardianRelationship
 from apps.students.models import StudentProfile

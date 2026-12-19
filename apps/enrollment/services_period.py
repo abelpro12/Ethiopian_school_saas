@@ -4,7 +4,6 @@ Computes final student results for a period, assigns ranks, and publishes.
 """
 from decimal import Decimal
 from django.utils import timezone
-from apps.academics.models import AcademicPeriod
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
 from apps.assessments.models import (
     StudentMark, MarkStatus, AcademicPeriodResult, AcademicPeriodPublishLog

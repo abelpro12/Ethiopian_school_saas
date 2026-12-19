@@ -1,7 +1,6 @@
 import datetime
 from decimal import Decimal
-from django.shortcuts import render, redirect
-from django.contrib import messages
+from django.shortcuts import render
 from django.http import JsonResponse
 from apps.subscriptions.models import SchoolSubscription, SubscriptionStatus, SubscriptionPlan
 

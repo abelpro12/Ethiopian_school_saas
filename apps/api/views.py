@@ -1,3 +1,4 @@
+import logging
 from rest_framework import viewsets, permissions, serializers, status, filters
 from rest_framework.decorators import api_view, permission_classes, throttle_classes
 from rest_framework.permissions import AllowAny
@@ -88,7 +89,11 @@ class TenantScopedViewSet(viewsets.ModelViewSet):
             if str(header_school_id) != str(school.id):
                 raise PermissionDenied("Cross-tenant access prohibited.")
 
-        serializer.save(school=school)
+        serializer.save(school=school, **self.extra_save_kwargs())
+
+    def extra_save_kwargs(self):
+        """Extra fields set server-side on create/update (e.g. entered_by)."""
+        return {}
 
     def perform_update(self, serializer):
         user = self.request.user
@@ -96,7 +101,7 @@ class TenantScopedViewSet(viewsets.ModelViewSet):
         if user.role != 'SUPER_ADMIN' and not user.is_superuser:
             if getattr(instance, 'school_id', None) != getattr(user, 'school_id', None):
                 raise PermissionDenied("Cross-tenant modification prohibited.")
-        serializer.save()
+        serializer.save(**self.extra_save_kwargs())
 
     def perform_destroy(self, instance):
         user = self.request.user
@@ -161,11 +166,95 @@ class AttendanceRecordViewSet(TenantScopedViewSet):
 
 
 class StudentMarkViewSet(TenantScopedViewSet):
+    """
+    Marks. Writes follow the same rules as the web mark-entry page:
+    locked terms block everyone; admin lock rules block non-admins; teachers
+    only touch their assigned section+subject and cannot approve/publish or
+    edit approved/published marks; every change is audit-logged.
+    """
     read_roles = R.ACADEMIC_STAFF | R.LEARNERS
     write_roles = R.ACADEMIC_STAFF
     learner_lookup = 'enrollment__student'
     queryset = StudentMark.objects.all().order_by('id')
     serializer_class = StudentMarkSerializer
+
+    FINAL_STATUSES = ('APPROVED', 'PUBLISHED', 'LOCKED')
+    STAFF_ALLOWED_STATUSES = ('DRAFT', 'SUBMITTED')
+
+    def extra_save_kwargs(self):
+        return {'entered_by': self.request.user}
+
+    def _is_admin(self):
+        return R.has_role(self.request.user, R.ADMIN)
+
+    def _check_write(self, enrollment, component, new_status=None, instance=None):
+        from apps.academics.models import PeriodStatus
+        from apps.assessments.models import MarkEntryLock
+        from apps.teachers.models import TeacherAssignment
+
+        user = self.request.user
+        period = getattr(component, 'period', None)
+        if period and getattr(period, 'status', None) in (PeriodStatus.LOCKED, PeriodStatus.CLOSED, PeriodStatus.ARCHIVED):
+            raise PermissionDenied(f"Term '{period.name}' is {period.status.lower()}; marks cannot be changed.")
+        if self._is_admin():
+            return
+        if instance is not None and instance.status in self.FINAL_STATUSES:
+            raise PermissionDenied('This mark is already approved or published; ask school leadership to change it.')
+        if new_status and new_status not in self.STAFF_ALLOWED_STATUSES:
+            raise PermissionDenied('Only school leadership can approve, publish or lock marks.')
+        if R.role_of(user) == 'TEACHER':
+            assigned = TeacherAssignment.objects.filter(
+                school_id=enrollment.school_id, teacher__user=user, section_id=enrollment.section_id,
+                subject_id=component.subject_id, academic_year_id=component.academic_year_id,
+            ).exists()
+            if not assigned:
+                raise PermissionDenied('You are not assigned to teach this subject in this section.')
+        locked, reason, _ = MarkEntryLock.check_lock(
+            school=enrollment.school, academic_year=component.academic_year, period=period,
+            grade=enrollment.grade, subject=component.subject,
+            teacher=user if R.role_of(user) == 'TEACHER' else None,
+            section=enrollment.section, assessment_component=component,
+        )
+        if locked:
+            raise PermissionDenied(reason or 'Mark entry is locked for this class.')
+
+    def _audit(self, action, mark, before=None):
+        from apps.audit.services import AuditService
+        AuditService.log_action(
+            school=mark.school, user=self.request.user, action=action,
+            object_type='StudentMark', object_id=str(mark.pk), before_val=before or {},
+            after_val={'mark_value': str(mark.mark_value), 'status': mark.status,
+                       'enrollment': str(mark.enrollment_id), 'component': str(mark.assessment_component_id), 'via': 'api'},
+            ip_address=AuditService.get_client_ip(self.request),
+        )
+
+    @staticmethod
+    def _snapshot(mark):
+        return {'mark_value': str(mark.mark_value), 'status': mark.status}
+
+    def perform_create(self, serializer):
+        data = serializer.validated_data
+        self._check_write(data['enrollment'], data['assessment_component'], data.get('status'))
+        super().perform_create(serializer)
+        self._audit('MARK_API_CREATE', serializer.instance)
+
+    def perform_update(self, serializer):
+        instance = serializer.instance
+        before = self._snapshot(instance)
+        data = serializer.validated_data
+        enrollment = data.get('enrollment', instance.enrollment)
+        component = data.get('assessment_component', instance.assessment_component)
+        self._check_write(enrollment, component, data.get('status'), instance)
+        if (enrollment, component) != (instance.enrollment, instance.assessment_component):
+            self._check_write(instance.enrollment, instance.assessment_component, None, instance)
+        super().perform_update(serializer)
+        self._audit('MARK_API_UPDATE', serializer.instance, before)
+
+    def perform_destroy(self, instance):
+        self._check_write(instance.enrollment, instance.assessment_component, None, instance)
+        before = self._snapshot(instance)
+        self._audit('MARK_API_DELETE', instance, before)
+        super().perform_destroy(instance)
 
 
 class StudentInvoiceViewSet(TenantScopedViewSet):
@@ -174,6 +263,28 @@ class StudentInvoiceViewSet(TenantScopedViewSet):
     learner_lookup = 'student'
     queryset = StudentInvoice.objects.all().order_by('id')
     serializer_class = StudentInvoiceSerializer
+
+    def _audit(self, action, invoice, before=None):
+        from apps.audit.services import AuditService
+        AuditService.log_action(
+            school=invoice.school, user=self.request.user, action=action,
+            object_type='StudentInvoice', object_id=str(invoice.pk), before_val=before or {},
+            after_val={'total_amount': str(invoice.total_amount), 'due_date': str(invoice.due_date), 'via': 'api'},
+            ip_address=AuditService.get_client_ip(self.request),
+        )
+
+    def perform_create(self, serializer):
+        super().perform_create(serializer)
+        self._audit('INVOICE_API_CREATE', serializer.instance)
+
+    def perform_update(self, serializer):
+        before = {'total_amount': str(serializer.instance.total_amount), 'due_date': str(serializer.instance.due_date)}
+        super().perform_update(serializer)
+        self._audit('INVOICE_API_UPDATE', serializer.instance, before)
+
+    def perform_destroy(self, instance):
+        self._audit('INVOICE_API_DELETE', instance, {'total_amount': str(instance.total_amount)})
+        super().perform_destroy(instance)
 
 
 @api_view(['POST'])
@@ -395,7 +506,7 @@ class CustomTokenRefreshSerializer(TokenRefreshSerializer):
                 if user:
                     data['must_change_password'] = user.must_change_password
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in validate()', exc_info=True)
         return data
 
 

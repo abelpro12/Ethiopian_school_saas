@@ -1,17 +1,59 @@
 version: '3.8'
 
+# Production stack. PostgreSQL is external (DATABASE_URL in .env).
+# Redis backs the cache, sessions, rate limits and the Celery queue.
+# Paths are relative to this file: run from the repo root with
+#   docker compose -f deployment/docker/docker-compose.prod.yml up -d
+x-app: &app
+  build:
+    context: ../..
+    dockerfile: Dockerfile
+  env_file:
+    - ../../.env
+  environment:
+    - DJANGO_SETTINGS_MODULE=config.settings.production
+    - REDIS_URL=${REDIS_URL:-redis://redis:6379/1}
+    - CELERY_BROKER_URL=${CELERY_BROKER_URL:-redis://redis:6379/0}
+  depends_on:
+    - redis
+  restart: unless-stopped
+
 services:
   web:
-    build: .
+    <<: *app
+    # Migrate + collectstatic, then start gunicorn.
+    entrypoint: ["sh", "deployment/docker/entrypoint.sh"]
     command: gunicorn --bind 0.0.0.0:8000 --config deployment/gunicorn/gunicorn_conf.py config.wsgi:application
     volumes:
-      - static_volume:/var/www/ethiopian_school_saas/staticfiles
-      - media_volume:/var/www/ethiopian_school_saas/media
-    env_file:
-      - .env
+      - static_volume:/app/staticfiles
+      - media_volume:/app/media
     expose:
       - "8000"
+
+  # Runs background jobs: bulk SMS/Telegram/email dispatch, backups, reminders.
+  celery-worker:
+    <<: *app
+    command: celery -A config worker --loglevel=info --concurrency=2
+    volumes:
+      - media_volume:/app/media
+
+  # Schedules periodic jobs (nightly backup, daily payment reminders).
+  # Run exactly ONE beat process.
+  celery-beat:
+    <<: *app
+    command: celery -A config beat --loglevel=info --schedule /var/lib/celery/celerybeat-schedule
+    volumes:
+      - beat_schedule:/var/lib/celery
+
+  redis:
+    image: redis:7-alpine
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
 
 volumes:
   static_volume:
   media_volume:
+  beat_schedule:
+  redis_data:

@@ -3,22 +3,19 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_http_methods
 from django.contrib import messages
-from django.db.models import Q, Count
+from django.db.models import Q
 from django.http import JsonResponse
-from apps.platform_management.decorators import school_context_required
-from apps.accounts.models import User, UserRole
+from apps.accounts.models import UserRole
 from apps.students.models import StudentProfile
-from apps.parents.models import ParentProfile, GuardianRelationship
+from apps.parents.models import GuardianRelationship
 from apps.finance.models import StudentInvoice, InvoiceStatus
 from apps.communication.models import (
     SMSTemplate,
-    SMSTemplateType,
     ParentMeetingRequest,
     ParentMeetingCategory,
     ParentMeetingStatus,
     PaymentReminderLog,
     PaymentReminderStage,
-    NotificationLog,
 )
 from apps.communication.services import (
     ensure_default_sms_templates,

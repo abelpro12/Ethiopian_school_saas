@@ -4,7 +4,6 @@ from apps.accounts.models import User, UserRole
 from apps.tenants.models import School, SchoolStatus
 from apps.platform_management.models import PlatformAuditLog
 from apps.students.models import StudentProfile
-import uuid
 
 class SchoolContextTests(TestCase):
     def setUp(self):

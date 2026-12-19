@@ -49,7 +49,6 @@ def check_attendance_alerts(school, threshold=3):
     """
     Scans student attendance records and returns students with consecutive absences exceeding threshold.
     """
-    from apps.attendance.models import AttendanceRecord
     from apps.students.models import StudentProfile
     from django.db.models import Count
 

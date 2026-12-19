@@ -1,9 +1,7 @@
 import datetime
 import logging
-from decimal import Decimal
 from django.conf import settings
 from django.core.mail import send_mail
-from django.utils import timezone
 from apps.finance.models import StudentInvoice, InvoiceStatus
 from apps.notifications.services import NotificationService
 

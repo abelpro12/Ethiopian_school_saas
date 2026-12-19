@@ -1,15 +1,13 @@
 from django.db.models import Q
-from django.shortcuts import render, get_object_or_404, redirect
+from django.shortcuts import render, redirect
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from apps.accounts.models import UserRole
 from apps.parents.models import ParentProfile, GuardianRelationship
-from apps.students.models import StudentProfile
 from apps.attendance.models import AttendanceRecord
-from apps.assessments.models import StudentMark, MarkStatus, AcademicPeriodResult
-from apps.finance.models import StudentInvoice, Payment
+from apps.assessments.models import StudentMark, AcademicPeriodResult
+from apps.finance.models import StudentInvoice
 from apps.communication.models import Announcement
-from apps.library.models import BorrowRecord
 
 
 @login_required

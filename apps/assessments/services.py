@@ -1,8 +1,7 @@
 from django.db import transaction
-from django.utils import timezone
 from apps.assessments.models import (
-    StudentMark, MarkChangeAudit, ResultCorrectionRequest,
-    ResultCorrectionRequestStatus, AcademicPeriodResult, MarkStatus
+    StudentMark, MarkChangeAudit, ResultCorrectionRequestStatus,
+    AcademicPeriodResult
 )
 
 class MarkCorrectionError(Exception):

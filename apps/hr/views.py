@@ -1,23 +1,21 @@
-import datetime
 from decimal import Decimal, ROUND_HALF_UP
 from django.shortcuts import render, redirect, get_object_or_404
-from django.views.generic import View, TemplateView, ListView, DetailView
+from django.views.generic import View, TemplateView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.contrib import messages
-from django.db.models import Sum, Count
+from django.db import transaction
+from django.db.models import Sum
 from django.utils import timezone
 
 from apps.accounts.models import User, UserRole
 from apps.teachers.models import StaffProfile, TeacherProfile, StaffLeaveRequest
 from apps.attendance.models import StaffAttendanceRecord, StaffAttendanceStatus
 from .models import (
-    StaffContract, SalaryStructure, AllowanceDeduction, ItemType,
-    PayrollPeriod, Payslip, PayslipItem, PayslipStatus, LateDeductionPolicy,
-    StaffPerformanceReview, StaffLeaveBalance
+    StaffContract, SalaryStructure, ItemType, PayrollPeriod,
+    Payslip, PayslipItem, PayslipStatus, LateDeductionPolicy, StaffPerformanceReview
 )
 from .forms import (
-    StaffContractForm, SalaryStructureForm, AllowanceDeductionForm,
-    PayrollPeriodForm, StaffPerformanceReviewForm
+    StaffContractForm, PayrollPeriodForm, StaffPerformanceReviewForm
 )
 from apps.platform_management.decorators import school_context_required
 from django.utils.decorators import method_decorator
@@ -124,24 +122,43 @@ class PayrollListView(LoginRequiredMixin, View):
 
 
 class ProcessPayrollView(LoginRequiredMixin, View):
+    # Every school employee role (super admins belong to the platform, not a school's payroll)
+    PAYROLL_ROLES = [r for r in (UserRole.SCHOOL_ADMIN, UserRole.PRINCIPAL, UserRole.REGISTRAR, UserRole.ACCOUNTANT,
+                                 UserRole.HR_MANAGER, UserRole.LIBRARIAN, UserRole.TEACHER)]
+
     def post(self, request, period_id):
         school = get_school(request)
         period = get_object_or_404(PayrollPeriod, id=period_id, school=school)
-        
-        staff_users = User.objects.filter(
-            school=school,
-            role__in=[UserRole.TEACHER, UserRole.SCHOOL_ADMIN, UserRole.REGISTRAR, UserRole.ACCOUNTANT, UserRole.HR_MANAGER]
-        )
+
+        staff_users = User.objects.filter(school=school, is_active=True, role__in=self.PAYROLL_ROLES)
+        salary_by_user = {s.staff_user_id: s for s in SalaryStructure.objects.filter(school=school, staff_user__in=staff_users)}
+        missing_salary = [u for u in staff_users if u.pk not in salary_by_user]
+        paid_user_ids = set(Payslip.objects.filter(school=school, payroll_period=period, status=PayslipStatus.PAID)
+                            .values_list('staff_user_id', flat=True))
 
         working_days = Decimal(str(period.working_days or 22))
+        processed = 0
 
+        with transaction.atomic():
+            self._process(request, school, period, staff_users, salary_by_user, paid_user_ids, working_days)
+            processed = len([u for u in staff_users if u.pk in salary_by_user and u.pk not in paid_user_ids])
+
+        msg = f'Payroll period "{period.name}" calculated for {processed} staff members.'
+        if paid_user_ids:
+            msg += f' {len(paid_user_ids)} already-paid payslips were left unchanged.'
+        messages.success(request, msg)
+        if missing_salary:
+            names = ', '.join((u.get_full_name() or u.username) for u in missing_salary[:10])
+            more = f' and {len(missing_salary) - 10} more' if len(missing_salary) > 10 else ''
+            messages.warning(request, f'No payslip for {len(missing_salary)} staff without a salary set up: {names}{more}.')
+        return redirect('hr:period_payslips', period_id=period.id)
+
+    def _process(self, request, school, period, staff_users, salary_by_user, paid_user_ids, working_days):
         for staff in staff_users:
-            salary_struct, _ = SalaryStructure.objects.get_or_create(
-                school=school,
-                staff_user=staff,
-                defaults={'basic_salary': Decimal('10000.00')}
-            )
-            
+            salary_struct = salary_by_user.get(staff.pk)
+            if salary_struct is None or staff.pk in paid_user_ids:
+                continue
+
             basic = Decimal(str(salary_struct.basic_salary))
             daily_rate = (basic / working_days).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
             allowances_sum = Decimal('0.00')
@@ -250,9 +267,6 @@ class ProcessPayrollView(LoginRequiredMixin, View):
         period.processed_by = request.user
         period.processed_at = timezone.now()
         period.save()
-
-        messages.success(request, f'Payroll period "{period.name}" successfully calculated with attendance deductions for {staff_users.count()} staff members.')
-        return redirect('hr:period_payslips', period_id=period.id)
 
 
 @method_decorator(school_context_required, name='dispatch')

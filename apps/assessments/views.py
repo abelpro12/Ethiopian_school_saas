@@ -1,9 +1,8 @@
-import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
-from django.db.models import Sum, Avg, F, Count, Q
+from django.http import HttpResponse
+from django.db.models import Count, Q
 from django.db import transaction
 
 from apps.accounts.models import User, UserRole

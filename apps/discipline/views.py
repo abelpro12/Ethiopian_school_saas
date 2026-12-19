@@ -6,7 +6,7 @@ from apps.accounts.models import UserRole
 from apps.students.models import StudentProfile
 from apps.parents.models import GuardianRelationship
 from apps.messaging.models import Conversation, Message
-from .models import DisciplinaryIncident, DisciplinaryAction, IncidentStatus, DisciplinaryActionType
+from .models import DisciplinaryIncident, DisciplinaryAction, IncidentStatus
 
 
 @login_required

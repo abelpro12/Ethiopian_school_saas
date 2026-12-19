@@ -1,3 +1,4 @@
+import logging
 import csv
 import json
 from datetime import timedelta
@@ -102,12 +103,12 @@ def activity_log_view(request):
             try:
                 qs = qs.filter(timestamp__date__gte=date_from)
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in apply_time_filter()', exc_info=True)
         if date_to:
             try:
                 qs = qs.filter(timestamp__date__lte=date_to)
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in apply_time_filter()', exc_info=True)
         return qs
 
     activity_qs = apply_time_filter(activity_qs)

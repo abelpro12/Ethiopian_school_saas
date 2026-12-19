@@ -1,7 +1,6 @@
-from django.http import JsonResponse, HttpResponse
-from django.shortcuts import get_object_or_404
+from django.http import JsonResponse
 from django.contrib.auth.decorators import login_required
-from apps.support.models import SupportTicket, TicketMessage, TicketStatus, TicketPriority
+from apps.support.models import SupportTicket, TicketPriority
 
 
 @login_required

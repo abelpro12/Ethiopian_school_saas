@@ -8,13 +8,15 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential \
     libpq-dev \
+    postgresql-client \
+    gettext \
     git \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
-COPY requirements/base.txt /app/requirements/
-COPY requirements/production.txt /app/requirements/
-RUN pip install --no-cache-dir -r requirements/production.txt
+# Exact versions from the lockfile (regenerate: see deployment/README.md)
+COPY requirements/production.lock /app/requirements/
+RUN pip install --no-cache-dir -r requirements/production.lock
 
 COPY . /app/
 

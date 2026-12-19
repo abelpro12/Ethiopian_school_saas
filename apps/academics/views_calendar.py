@@ -1,8 +1,9 @@
+import logging
 import json
 import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse, HttpResponseForbidden
+from django.http import JsonResponse
 from django.contrib import messages
 from django.utils import timezone
 from django.views.decorators.http import require_POST
@@ -12,12 +13,11 @@ from apps.academics.models import (
     AcademicPeriod,
     SchoolEvent,
     EventCategory,
-    EventType,
     EventStatus,
     TargetAudience,
 )
 from apps.academics.calendar_service import AcademicCalendarService
-from apps.academics.ethiopian_date import format_school_date, format_ethiopian_date
+from apps.academics.ethiopian_date import format_ethiopian_date
 from apps.audit.services import AuditService
 
 
@@ -333,7 +333,7 @@ def calendar_events_json_view(request):
                     'can_manage': False,
                 })
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in calendar_events_json_view()', exc_info=True)
 
     return JsonResponse(events_payload, safe=False)
 

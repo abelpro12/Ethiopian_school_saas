@@ -1,5 +1,6 @@
+from apps.tenants.models import School  # noqa: F401  (re-exported: other modules import it from here)
 from django.db import models
-from apps.tenants.models import TenantAwareModel, School
+from apps.tenants.models import TenantAwareModel
 
 
 class HierarchyLevel(models.TextChoices):

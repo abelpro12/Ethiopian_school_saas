@@ -1,12 +1,11 @@
 from rest_framework import serializers
 from apps.tenants.models import School
 from apps.accounts.models import User
-from apps.academics.models import AcademicYear, AcademicPeriod, Grade, Stream, Section, Subject
+from apps.academics.models import AcademicYear, Grade, Section
 from apps.students.models import StudentProfile
-from apps.enrollment.models import StudentEnrollment
 from apps.attendance.models import AttendanceRecord
-from apps.assessments.models import StudentMark, AssessmentComponent
-from apps.finance.models import StudentInvoice, Payment
+from apps.assessments.models import StudentMark
+from apps.finance.models import StudentInvoice
 
 
 class TenantScopedModelSerializer(serializers.ModelSerializer):
@@ -164,6 +163,9 @@ class StudentMarkSerializer(TenantScopedModelSerializer):
         component = attrs.get('assessment_component') or (self.instance.assessment_component if self.instance else None)
         if enrollment and component and enrollment.school_id != component.school_id:
             raise serializers.ValidationError("Enrollment and Assessment Component must belong to the same school.")
+        value = attrs.get('mark_value')
+        if component is not None and value is not None and component.max_marks is not None and value > component.max_marks:
+            raise serializers.ValidationError({'mark_value': f'Mark exceeds the maximum of {component.max_marks} for {component.name}.'})
         return attrs
 
 
@@ -174,7 +176,9 @@ class StudentInvoiceSerializer(TenantScopedModelSerializer):
     class Meta:
         model = StudentInvoice
         fields = ['id', 'student', 'student_name', 'academic_year', 'period', 'invoice_number', 'total_amount', 'discount_amount', 'paid_amount', 'remaining_balance', 'due_date', 'status']
-        read_only_fields = ['school']
+        # Money received and discounts change only through the payment and discount
+        # workflows (which keep receipts and approvals), never by editing the invoice.
+        read_only_fields = ['school', 'discount_amount', 'paid_amount', 'status']
 
 
 class ApiLoginRequestSerializer(serializers.Serializer):

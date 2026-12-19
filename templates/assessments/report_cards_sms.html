@@ -648,7 +648,7 @@ function dispatchSelectedReportCards() {
     btn.disabled = true;
     btn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Dispatching notifications...';
 
-    fetch("{% url 'assessments:report_cards_sms_send' %}", {
+    fetchBulkJob("{% url 'assessments:report_cards_sms_send' %}", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",
@@ -732,7 +732,7 @@ function dispatchSingleStudent(studentId, studentName, phone, btnEl) {
         triggerBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin text-[10px]"></i>';
     }
 
-    fetch("{% url 'assessments:report_cards_sms_send' %}", {
+    fetchBulkJob("{% url 'assessments:report_cards_sms_send' %}", {
         method: "POST",
         headers: {
             "Content-Type": "application/json",

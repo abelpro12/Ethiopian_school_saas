@@ -31,6 +31,7 @@ urlpatterns = [
     path('report-cards/sms-send/', views_sms.report_cards_sms_send_api, name='report_cards_sms_send'),
     path('report-cards/sms-preview-api/<int:section_id>/', views_sms.report_cards_sms_preview_modal_api, name='report_cards_sms_preview_modal'),
     path('report-cards/sms-history/', views_sms.report_cards_sms_history, name='report_cards_sms_history'),
+    path('sms-jobs/<uuid:job_id>/', views_sms.bulk_message_job_status, name='bulk_message_job_status'),
 
     # Flexible Grading Scale & Policy Routes
     path('grading-scales/', views_grading.grading_scale_list, name='grading_scales'),

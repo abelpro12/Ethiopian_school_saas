@@ -13,7 +13,7 @@ from django.contrib.auth.tokens import default_token_generator
 from django.core.cache import cache
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.shortcuts import render, redirect
-from django.utils.encoding import force_bytes, force_str
+from django.utils.encoding import force_str
 from django.utils.http import urlsafe_base64_decode
 from django.views.decorators.cache import never_cache
 
@@ -299,7 +299,7 @@ def setup_account_password(request, uidb64, token):
         try:
             cache.delete(target_key)
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in setup_account_password()', exc_info=True)
 
         messages.success(
             request,

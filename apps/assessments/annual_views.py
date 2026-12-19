@@ -2,15 +2,14 @@ from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.db import transaction
-from django.db.models import Avg, Exists, OuterRef
+from django.db.models import Exists, OuterRef
 
-from apps.academics.models import AcademicYear, AcademicPeriod, Grade, Section, Subject
+from apps.academics.models import AcademicYear, Grade, Section, Subject
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
 from apps.assessments.models import AcademicPeriodResult, AnnualResult, PromotionStatus
 from apps.attendance.models import AttendanceRecord, AttendanceStatus
 from apps.audit.services import AuditService
 
-import json
 
 
 def get_school(request):

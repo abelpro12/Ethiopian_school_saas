@@ -1,21 +1,18 @@
 import datetime
-from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import JsonResponse, HttpResponse
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg
 
 from apps.tenants.utils import get_school
-from apps.accounts.models import User, UserRole
-from apps.academics.models import Grade, Section, Subject, AcademicYear, AcademicPeriod
-from apps.teachers.models import TeacherProfile, TeacherRubricEvaluation, RubricType, Department
+from apps.accounts.models import UserRole
+from apps.academics.models import Section, Subject
+from apps.teachers.models import TeacherProfile, TeacherRubricEvaluation, Department
 from apps.assessments.views import get_active_term
 from apps.audit.services import AuditService
 from apps.teachers.rubric_definitions import (
     ALL_TEACHER_RUBRICS, FORMATIVE_DESIGN_RUBRIC,
-    FORMATIVE_PRACTICE_RUBRIC, EXAM_EVALUATION_RUBRIC,
-    calculate_rubric_performance_level
+    FORMATIVE_PRACTICE_RUBRIC, EXAM_EVALUATION_RUBRIC
 )
 
 

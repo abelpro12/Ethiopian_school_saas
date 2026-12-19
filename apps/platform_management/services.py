@@ -1,4 +1,3 @@
-from django.utils import timezone
 from apps.tenants.models import School, SchoolStatus
 from apps.subscriptions.models import SchoolSubscription, SubscriptionStatus
 from apps.audit.services import AuditService

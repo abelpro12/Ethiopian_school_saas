@@ -18,9 +18,10 @@ Security rationale:
     - API endpoints (JWT-authenticated endpoints should handle this separately).
 """
 
+import logging
 from django.conf import settings
 from django.shortcuts import redirect
-from django.urls import reverse, NoReverseMatch
+from django.urls import reverse
 from django.http import JsonResponse
 
 
@@ -82,7 +83,6 @@ class UserPresenceMiddleware:
     def __call__(self, request):
         if hasattr(request, 'user') and request.user.is_authenticated:
             try:
-                import datetime
                 from django.utils import timezone
                 now = timezone.now()
                 last = getattr(request.user, 'last_seen', None)
@@ -90,7 +90,7 @@ class UserPresenceMiddleware:
                     request.user.last_seen = now
                     request.user.save(update_fields=['last_seen'])
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in __call__()', exc_info=True)
 
         return self.get_response(request)
 
@@ -106,6 +106,7 @@ TWO_FACTOR_EXEMPT_PREFIXES = (
     '/health/',
     '/ready/',
     '/i18n/',
+    '/csp-report/',
     '/admin/logout/',
     # Token endpoints enforce the code themselves
     '/api/v1/auth/login/',

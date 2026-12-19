@@ -804,7 +804,7 @@ async function executeDispatch(studentIds, btnEl) {
     }
 
     try {
-        const response = await fetch("{% url 'assessments:exam_results_sms_send' %}", {
+        const response = await fetchBulkJob("{% url 'assessments:exam_results_sms_send' %}", {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
