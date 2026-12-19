@@ -2,6 +2,7 @@ import csv
 import logging
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.views.decorators.http import require_http_methods
 from django.contrib import messages
 from django.http import HttpResponse, JsonResponse
 from django.core.exceptions import ValidationError
@@ -766,6 +767,7 @@ def export_timetable_view(request):
 
 
 @login_required
+@require_http_methods(['POST'])
 def seed_seattle_timetable_api(request):
     """
     One-click sync/seed of the official Seattle Academy weekly timetable matching the

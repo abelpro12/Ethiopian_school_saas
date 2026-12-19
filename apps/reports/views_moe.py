@@ -76,6 +76,11 @@ def moe_export_excel_view(request):
     from django.utils import timezone
 
     school = getattr(request, 'school', None)
+    if school is None:
+        from django.contrib import messages
+        from django.shortcuts import redirect
+        messages.error(request, "Select a school before exporting the MoE report.")
+        return redirect('index')
     current_ay = getattr(request, 'academic_year', None)
     moe_data = _get_moe_data(school, current_ay)
 

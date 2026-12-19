@@ -237,9 +237,14 @@ class TenantIsolationSecurityTest(TestCase):
         client = APIClient()
         client.force_authenticate(user=user_a_teacher)
 
-        # 1. School A attempts to create a section referencing School B's Grade -> 400 Bad Request
+        # 1. School A admin attempts to create a section referencing School B's Grade -> 400 Bad Request
+        #    (teachers may not create sections at all; that is covered by the role policy)
+        user_a_admin = User.objects.create_user(username="admin_a_fk", school=school_a, role=UserRole.SCHOOL_ADMIN)
+        admin_client = APIClient()
+        admin_client.force_authenticate(user=user_a_admin)
+        self.assertEqual(client.post('/api/v1/sections/', {'name': 'X', 'grade': grade_b.id}).status_code, 403)
         initial_sections_count = Section.objects.count()
-        resp_sec_grade_b = client.post('/api/v1/sections/', {
+        resp_sec_grade_b = admin_client.post('/api/v1/sections/', {
             'name': 'Malicious-Sec',
             'grade': grade_b.id,
             'stream': stream_a.id,
@@ -249,7 +254,7 @@ class TenantIsolationSecurityTest(TestCase):
         self.assertEqual(Section.objects.count(), initial_sections_count, "No section record should be created")
 
         # 2. School A attempts to create a section referencing School B's Stream -> 400 Bad Request
-        resp_sec_stream_b = client.post('/api/v1/sections/', {
+        resp_sec_stream_b = admin_client.post('/api/v1/sections/', {
             'name': 'Malicious-Sec-2',
             'grade': grade_a.id,
             'stream': stream_b.id,
@@ -301,7 +306,7 @@ class TenantIsolationSecurityTest(TestCase):
         self.assertEqual(StudentMark.objects.count(), initial_marks_count, "No mark record should be created")
 
         # 7. School A attempts PATCH on existing section to substitute School B's Grade -> 400 Bad Request
-        resp_patch_sec = client.patch(f'/api/v1/sections/{section_a.id}/', {
+        resp_patch_sec = admin_client.patch(f'/api/v1/sections/{section_a.id}/', {
             'grade': grade_b.id
         })
         self.assertEqual(resp_patch_sec.status_code, 400, "Patch substituting foreign grade must return 400")
@@ -309,7 +314,7 @@ class TenantIsolationSecurityTest(TestCase):
         self.assertEqual(section_a.grade_id, grade_a.id, "Section grade must remain unchanged")
 
         # 8. Legitimate same-school creation succeeds cleanly -> 201 Created
-        resp_valid_sec = client.post('/api/v1/sections/', {
+        resp_valid_sec = admin_client.post('/api/v1/sections/', {
             'name': '9-Legit',
             'grade': grade_a.id,
             'stream': stream_a.id,

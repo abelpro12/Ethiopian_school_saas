@@ -131,9 +131,9 @@
                     <tr class="hover:bg-slate-50/50 transition">
                         <td class="py-3 px-4">
                             <div>
-                                <a href="{% url 'finance:invoice_detail' log.invoice.id %}" class="font-mono font-bold text-xs text-brand-600 hover:text-brand-800">
+                                <span class="font-mono font-bold text-xs text-brand-600">
                                     #{{ log.invoice.invoice_number }}
-                                </a>
+                                </span>
                                 <p class="text-xs text-slate-700 font-semibold">{{ log.invoice.student.full_name }}</p>
                             </div>
                         </td>

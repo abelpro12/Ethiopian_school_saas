@@ -426,6 +426,7 @@ def test_all_subjects_sms_send_api(request):
         'summary': summary,
         'dispatched': summary['dispatched']
     })
+@login_required
 def exam_results_sms_history(request):
     """
     Audit and history view of all exam result SMS dispatches across the school.

@@ -1538,7 +1538,7 @@ class TestAllSubjectsSMSService:
             student = enr.student
             parent = guardian_map.get(student.id)
 
-            phone = parent.phone or (getattr(parent.user, 'phone', '') if parent and parent.user else '') or student.phone or student.emergency_contact or ''
+            phone = (parent.phone if parent else '') or (getattr(parent.user, 'phone', '') if parent and parent.user else '') or student.phone or student.emergency_contact or ''
             phone = str(phone).strip()
 
             email_addr = (

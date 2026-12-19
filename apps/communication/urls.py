@@ -8,8 +8,8 @@ urlpatterns = [
     # Parent Meeting Requests Module
     path('parent-meetings/', views.parent_meetings_list, name='parent_meetings'),
     path('parent-meetings/create/', views.create_parent_meeting, name='create_parent_meeting'),
-    path('parent-meetings/<str:meeting_id>/status/', views.update_parent_meeting_status, name='update_parent_meeting_status'),
-    path('parent-meetings/<str:meeting_id>/resend-sms/', views.resend_parent_meeting_sms, name='resend_parent_meeting_sms'),
+    path('parent-meetings/<int:meeting_id>/status/', views.update_parent_meeting_status, name='update_parent_meeting_status'),
+    path('parent-meetings/<int:meeting_id>/resend-sms/', views.resend_parent_meeting_sms, name='resend_parent_meeting_sms'),
 
     # Configurable SMS Templates
     path('templates/', views.sms_templates_view, name='sms_templates'),

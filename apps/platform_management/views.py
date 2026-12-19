@@ -153,6 +153,7 @@ def school_detail(request, school_id):
 
 @super_admin_required
 def school_action(request, school_id):
+    action = None
     if request.method == 'POST':
         school = get_object_or_404(School, id=school_id)
         action = request.POST.get('action') or request.POST.get('school_action_type')

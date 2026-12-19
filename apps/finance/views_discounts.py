@@ -28,6 +28,10 @@ def discounts_dashboard(request):
         messages.error(request, "Unauthorized access to Discount & Scholarship Management.")
         return redirect('finance:dashboard')
 
+    if school is None:
+        messages.error(request, "Select a school to manage its discounts.")
+        return redirect('index')
+
     current_ay = getattr(request, 'academic_year', None)
     if not current_ay:
         current_ay = AcademicYear.objects.filter(school=school, is_active=True).first()

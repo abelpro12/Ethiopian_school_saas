@@ -21,3 +21,28 @@ def send_async_notification(user_id: str, message: str, channel: str = 'IN_APP')
         return f"Notification delivered to {user.username}"
     except User.DoesNotExist:
         return "User not found"
+
+
+@shared_task
+def run_daily_payment_reminders():
+    """Send 7-day, 3-day, due-date and overdue fee reminders for every active school.
+
+    Scheduled daily by CELERY_BEAT_SCHEDULE. Replaces relying on someone opening
+    the manual trigger page. Each school is isolated so one failure does not stop
+    the rest.
+    """
+    import logging
+    from apps.tenants.models import School, SchoolStatus
+    from .services import PaymentReminderService
+
+    logger = logging.getLogger(__name__)
+    totals = {'schools': 0, 'reminders_dispatched': 0, 'failed_schools': 0}
+    for school in School.objects.filter(status=SchoolStatus.ACTIVE, is_active=True):
+        try:
+            result = PaymentReminderService.run_due_date_reminders(school)
+            totals['schools'] += 1
+            totals['reminders_dispatched'] += result.get('reminders_dispatched', 0)
+        except Exception:
+            totals['failed_schools'] += 1
+            logger.exception("Payment reminders failed for school %s", school.pk)
+    return totals
