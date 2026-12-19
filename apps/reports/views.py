@@ -1,3 +1,4 @@
+import logging
 from django.http import JsonResponse, HttpResponse
 from django.core.exceptions import PermissionDenied
 from core.permissions.roles import can_access_student, has_role, FINANCE, REGISTRY
@@ -8,12 +9,12 @@ from apps.students.models import StudentProfile
 from apps.enrollment.models import StudentEnrollment
 import datetime
 from apps.academics.models import AcademicYear, AcademicPeriod
-from apps.assessments.models import StudentMark, MarkStatus, GradingScale, AcademicIntervention
+from apps.assessments.models import StudentMark, GradingScale, AcademicIntervention
 from apps.attendance.models import AttendanceRecord, AttendanceStatus
 from apps.finance.models import Payment
 from apps.rankings.models import StudentRanking
 from utils.pdf_utils import generate_report_card_pdf, generate_receipt_pdf, generate_transcript_pdf
-from .models import DocumentVerification, DocumentType, DocumentStatus, HistoricalTranscriptYear
+from .models import DocumentVerification, DocumentType, DocumentStatus
 
 
 def verify_document_view(request, token):
@@ -440,7 +441,7 @@ def download_receipt_pdf_view(request, payment_id):
     response['Content-Disposition'] = f'attachment; filename="Receipt_{payment.receipt_no or payment.tx_ref}.pdf"'
     return response
 
-from .models import DocumentVerification, HistoricalTranscriptYear
+from .models import DocumentVerification
 
 @login_required
 def download_transcript_pdf_view(request, student_id):
@@ -662,8 +663,8 @@ def build_transcript_context(school, student, request=None):
     dynamically binding school leadership, student metadata, real academic progression,
     and only added subjects.
     """
-    from apps.academics.models import Subject, AcademicYear
-    from apps.enrollment.models import StudentEnrollment, SubjectEnrollment
+    from apps.academics.models import Subject
+    from apps.enrollment.models import SubjectEnrollment
     from apps.assessments.models import StudentMark, AnnualResult, AcademicPeriodResult
     from apps.rankings.models import StudentRanking
     from apps.reports.models import HistoricalTranscriptYear
@@ -995,7 +996,7 @@ def build_transcript_context(school, student, request=None):
                 }
             )
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in build_transcript_context()', exc_info=True)
 
     school_students = []
     available_grades_set = set()
@@ -1452,8 +1453,7 @@ def bulk_transcripts_pdf_view(request):
     return response
 
 def get_student_transcript_data(student, school):
-    from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
-    from apps.assessments.models import AcademicPeriodResult
+    pass
     
     enrollments = student.enrollments.filter(school=school).order_by('academic_year__gregorian_start_date')
     

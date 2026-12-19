@@ -1,6 +1,6 @@
 from celery import shared_task
 from apps.accounts.models import User
-from .models import NotificationLog, NotificationChannel
+from .models import NotificationLog
 
 
 @shared_task
@@ -46,3 +46,10 @@ def run_daily_payment_reminders():
             totals['failed_schools'] += 1
             logger.exception("Payment reminders failed for school %s", school.pk)
     return totals
+
+
+@shared_task(acks_late=True)
+def run_bulk_message_job(job_id):
+    """Send a queued bulk parent-messaging job (see apps/communication/bulk_jobs.py)."""
+    from .bulk_jobs import execute
+    execute(job_id)

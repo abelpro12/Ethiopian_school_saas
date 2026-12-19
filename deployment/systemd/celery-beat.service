@@ -1,0 +1,17 @@
+[Unit]
+Description=Celery beat scheduler (run exactly one) for Ethiopian School SaaS
+After=network.target redis-server.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/ethiopian_school_saas
+Environment=DJANGO_SETTINGS_MODULE=config.settings.production
+EnvironmentFile=/var/www/ethiopian_school_saas/.env
+StateDirectory=celery
+ExecStart=/var/www/ethiopian_school_saas/venv/bin/celery -A config beat --loglevel=info --schedule /var/lib/celery/celerybeat-schedule
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

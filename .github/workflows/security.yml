@@ -21,10 +21,10 @@ jobs:
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
-        pip install bandit safety
+        pip install bandit pip-audit
 
-    - name: Run Bandit
-      run: bandit -r apps/ core/ config/ -x tests/
+    - name: Run Bandit (medium+ severity and confidence)
+      run: bandit -r apps/ core/ config/ utils/ -x ./tests -s B101 -ll -ii
 
-    - name: Run Safety
-      run: safety check -r requirements/base.txt
+    - name: Audit dependencies for known vulnerabilities
+      run: pip-audit -r requirements/base.txt

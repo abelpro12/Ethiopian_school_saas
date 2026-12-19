@@ -1,4 +1,5 @@
-from django.http import JsonResponse, HttpResponse
+import logging
+from django.http import JsonResponse
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 from .services import ChapaService
@@ -26,7 +27,7 @@ def chapa_webhook_view(request):
             tx_ref = data.get('trx_ref') or data.get('tx_ref')
             status = data.get('status', 'success')
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in chapa_webhook_view()', exc_info=True)
 
     if not tx_ref:
         return JsonResponse({'error': 'Missing transaction reference'}, status=400)

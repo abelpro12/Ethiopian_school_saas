@@ -2,7 +2,6 @@ from django.test import TestCase, Client
 from django.urls import reverse
 from apps.accounts.models import User, UserRole
 from apps.tenants.models import School
-from apps.audit.models import AuditLog, LoginAuditLog
 from apps.audit.services import AuditService
 
 

@@ -1,3 +1,4 @@
+import logging
 import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
@@ -65,13 +66,13 @@ def academics_config_view(request):
                         start_date = calc_start.isoformat()
                         end_date = calc_end.isoformat()
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in academics_config_view()', exc_info=True)
             elif start_date and not eth_year:
                 try:
                     ey, em, ed = gregorian_to_ethiopian(datetime.date.fromisoformat(start_date))
                     eth_year = ey
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in academics_config_view()', exc_info=True)
 
             try:
                 ay = AcademicYear.objects.create(
@@ -464,7 +465,7 @@ def switch_academic_year_view(request):
                         request.session['selected_academic_year_id'] = year_id
                         messages.success(request, f"Academic year context switched to {target_ay.name}.")
             except Exception as e:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in switch_academic_year_view()', exc_info=True)
         
         referer = request.META.get('HTTP_REFERER')
         if referer:

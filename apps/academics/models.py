@@ -1,3 +1,4 @@
+import logging
 from django.db import models
 from django.core.exceptions import ValidationError
 from apps.tenants.models import TenantAwareModel
@@ -53,7 +54,7 @@ class AcademicYear(TenantAwareModel):
                 if not self.gregorian_end_date or (self.gregorian_end_date and gregorian_to_ethiopian(self.gregorian_end_date)[0] != self.ethiopian_year):
                     self.gregorian_end_date = calc_end
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in save()', exc_info=True)
 
         self.clean()
         if self.gregorian_start_date:
@@ -61,13 +62,13 @@ class AcademicYear(TenantAwareModel):
                 from apps.academics.ethiopian_date import format_ethiopian_date
                 self.ethiopian_start_date = format_ethiopian_date(self.gregorian_start_date)
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in save()', exc_info=True)
         if self.gregorian_end_date:
             try:
                 from apps.academics.ethiopian_date import format_ethiopian_date
                 self.ethiopian_end_date = format_ethiopian_date(self.gregorian_end_date)
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in save()', exc_info=True)
         if self.is_active:
             # Deactivate all other years for this school
             AcademicYear.objects.filter(school=self.school, is_active=True).exclude(pk=self.pk).update(is_active=False, status=AcademicYearStatus.ARCHIVED)
@@ -600,6 +601,6 @@ def auto_sync_components_for_new_subject(sender, instance, created, **kwargs):
                             defaults={'weight': mc.weight, 'max_marks': mc.max_marks}
                         )
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in auto_sync_components_for_new_subject()', exc_info=True)
 
 

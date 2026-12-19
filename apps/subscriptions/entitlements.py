@@ -1,4 +1,3 @@
-from apps.subscriptions.models import SchoolSubscription, SubscriptionStatus, PlanTier
 
 
 class EntitlementService:

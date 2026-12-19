@@ -210,6 +210,11 @@ class TenantIsolationSecurityTest(TestCase):
         enrollment_a = StudentEnrollment.objects.create(
             school=school_a, academic_year=ay_a, student=student_a, grade=grade_a, stream=stream_a, section=section_a
         )
+        from apps.teachers.models import TeacherAssignment, TeacherProfile
+        TeacherAssignment.objects.create(
+            school=school_a, academic_year=ay_a, subject=subject_a, section=section_a,
+            teacher=TeacherProfile.objects.create(school=school_a, user=user_a_teacher, employee_id='T-A-FK'),
+        )
 
         # Academic fixtures for School B
         ay_b = AcademicYear.objects.create(

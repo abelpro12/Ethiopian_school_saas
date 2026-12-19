@@ -9,9 +9,7 @@ from apps.academics.models import (
     AcademicPeriod,
     PeriodStatus,
     PeriodType,
-    Grade,
     Section,
-    Stream,
     Subject,
 )
 from apps.enrollment.models import (

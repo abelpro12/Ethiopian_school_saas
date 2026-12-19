@@ -21,3 +21,13 @@ class TwoFactorJWTAuthentication(JWTAuthentication):
                 code='TWO_FACTOR_REQUIRED',
             )
         return user, token
+
+
+try:  # Keep "Bearer <JWT>" in the OpenAPI docs for the 2FA-aware authenticator.
+    from drf_spectacular.contrib.rest_framework_simplejwt import SimpleJWTScheme
+
+    class TwoFactorJWTScheme(SimpleJWTScheme):
+        target_class = 'apps.api.authentication.TwoFactorJWTAuthentication'
+        name = 'jwtAuth'
+except ImportError:  # pragma: no cover
+    pass

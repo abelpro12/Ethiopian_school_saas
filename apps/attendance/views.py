@@ -1,14 +1,14 @@
 import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.views.generic import View, TemplateView, ListView
+from django.views.generic import View, TemplateView
 from django.contrib import messages
 from django.db.models import Count, Q
 
 from apps.academics.models import Section
 from apps.students.models import StudentProfile
 from apps.attendance.models import AttendanceRecord, StaffAttendanceRecord, AttendanceStatus, StaffAttendanceStatus, TutorialAttendanceRecord
-from apps.attendance.forms import StudentAttendanceFormSet, StaffAttendanceFormSet
+from apps.attendance.forms import StaffAttendanceFormSet
 from apps.accounts.models import User, UserRole
 from apps.enrollment.models import StudentEnrollment
 from apps.messaging.models import Conversation, Message
@@ -451,7 +451,6 @@ class AttendanceReportSummaryView(LoginRequiredMixin, TemplateView):
             gregorian_to_ethiopian,
             ethiopian_to_gregorian,
             ETHIOPIAN_MONTHS,
-            ETHIOPIAN_MONTHS_AMHARIC,
             get_current_today
         )
 

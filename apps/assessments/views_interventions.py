@@ -1,16 +1,16 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
+from django.http import HttpResponse
 from decimal import Decimal
 
 from apps.tenants.utils import get_school
 from apps.accounts.models import User, UserRole
-from apps.assessments.views import check_admin_access, get_active_term
-from apps.academics.models import Grade, Section, Subject, AcademicPeriod
+from apps.assessments.views import get_active_term
+from apps.academics.models import Grade, Section, Subject
 from apps.assessments.models import (
     AcademicIntervention, InterventionType, InterventionStatus,
-    AssessmentComponent, StudentMark, GradingScale
+    StudentMark, GradingScale
 )
 from apps.assessments.intervention_service import AcademicInterventionService
 from apps.audit.services import AuditService

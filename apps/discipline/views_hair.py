@@ -3,13 +3,12 @@ import json
 import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
-from django.http import JsonResponse, HttpResponseBadRequest
+from django.http import JsonResponse
 from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
 from django.contrib import messages
 from django.utils import timezone
 from apps.accounts.models import UserRole
-from apps.academics.models import AcademicYear, Grade, Section
+from apps.academics.models import AcademicYear
 from apps.students.models import StudentProfile
 from apps.enrollment.models import StudentEnrollment
 from apps.parents.models import GuardianRelationship

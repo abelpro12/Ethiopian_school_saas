@@ -125,6 +125,7 @@ MIDDLEWARE = [
     'apps.accounts.middleware.UserLanguageMiddleware',   # Signed-in user's saved language wins
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'core.middleware.csp.ContentSecurityPolicyMiddleware',
 
     # Tenant & Audit Custom Middleware
     'apps.tenants.middleware.TenantMiddleware',
@@ -377,3 +378,24 @@ JITSI_DOMAIN = os.environ.get('JITSI_DOMAIN', 'meet.jit.si')
 # Staff roles that must use an authenticator app on every login.
 TWO_FACTOR_ENFORCED = os.environ.get('TWO_FACTOR_ENFORCED', 'True').lower() in ('true', '1', 'yes')
 TWO_FACTOR_REQUIRED_ROLES = ('SUPER_ADMIN', 'SCHOOL_ADMIN', 'PRINCIPAL', 'ACCOUNTANT', 'HR_MANAGER')
+
+# ─── CONTENT SECURITY POLICY ─────────────────────────────────────────────────
+# Report-only first: violations are logged by /csp-report/ (logger 'security.csp').
+# Set CSP_REPORT_ONLY=False once the logs show no legitimate violations.
+CSP_REPORT_ONLY = os.environ.get('CSP_REPORT_ONLY', 'True').lower() in ('true', '1', 'yes')
+CSP_REPORT_URI = '/csp-report/'
+CSP_POLICY = {
+    'default-src': ["'self'"],
+    'script-src': ["'self'", "'unsafe-inline'", 'https://cdn.tailwindcss.com', 'https://cdnjs.cloudflare.com',
+                   'https://cdn.jsdelivr.net', 'https://meet.jit.si'],
+    'style-src': ["'self'", "'unsafe-inline'", 'https://fonts.googleapis.com', 'https://cdnjs.cloudflare.com',
+                  'https://cdn.jsdelivr.net'],
+    'font-src': ["'self'", 'data:', 'https://fonts.gstatic.com', 'https://cdnjs.cloudflare.com'],
+    'img-src': ["'self'", 'data:', 'blob:', 'https:'],
+    'connect-src': ["'self'"],
+    'frame-src': ["'self'", 'https://meet.jit.si', 'https://www.google.com', 'https://maps.google.com'],
+    'frame-ancestors': ["'self'"],
+    'form-action': ["'self'", 'https://checkout.chapa.co'],
+    'base-uri': ["'self'"],
+    'object-src': ["'none'"],
+}

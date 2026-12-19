@@ -5,7 +5,7 @@ from django.db import transaction
 from django.db.models import Q
 
 from apps.academics.models import (
-    TimetableSlot, PeriodSlot, Section, Subject, DayOfWeek, AcademicYear
+    TimetableSlot, PeriodSlot, Section, DayOfWeek, AcademicYear
 )
 from apps.teachers.models import TeacherAssignment, TeacherProfile
 from apps.audit.services import AuditService

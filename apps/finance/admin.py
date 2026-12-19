@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import FeeCategory, FeeStructure, StudentInvoice, InvoiceItem, Payment, Receipt
+from .models import FeeCategory, FeeStructure, StudentInvoice, Payment, Receipt
 
 @admin.register(FeeCategory)
 class FeeCategoryAdmin(admin.ModelAdmin):

@@ -1079,7 +1079,7 @@
                 };
             }
 
-            const response = await fetch(endpointUrl, {
+            const response = await fetchBulkJob(endpointUrl, {
                 method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',

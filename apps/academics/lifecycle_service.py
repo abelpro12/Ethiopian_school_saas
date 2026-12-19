@@ -1,7 +1,7 @@
 import datetime
 from decimal import Decimal
 from django.utils import timezone
-from django.db.models import Avg, Count, Q
+from django.db.models import Avg
 
 from apps.academics.models import (
     AcademicYear,

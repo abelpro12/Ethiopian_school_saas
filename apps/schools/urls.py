@@ -1,11 +1,11 @@
 from django.urls import path
 from .views import (
     index_view, login_view, logout_view, admin_dashboard,
-    teacher_portal, parent_portal, student_portal,
-    initiate_chapa_payment_view, user_management_view, portal_selectors_api, centralized_search_api,
-    seattle_academy_website_view, seattle_academy_login_view, seattle_academy_about_view, seattle_academy_news_gallery_view,
-    manage_news_view, manage_gallery_view, seattle_academy_contact_api, manage_contact_messages_view,
-    id_card_generator_view, verify_id_card_view, upload_id_card_photo_view
+    teacher_portal, initiate_chapa_payment_view, user_management_view,
+    portal_selectors_api, centralized_search_api, seattle_academy_website_view, seattle_academy_login_view,
+    seattle_academy_about_view, seattle_academy_news_gallery_view, manage_news_view, manage_gallery_view,
+    seattle_academy_contact_api, manage_contact_messages_view, id_card_generator_view, verify_id_card_view,
+    upload_id_card_photo_view
 )
 from apps.parents.views import parent_dashboard_view
 from apps.students.views import student_dashboard_view

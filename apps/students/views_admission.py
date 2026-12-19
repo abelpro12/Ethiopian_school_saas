@@ -1,4 +1,3 @@
-import uuid
 import secrets
 from django.shortcuts import render, redirect
 from django.contrib import messages

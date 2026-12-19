@@ -3,6 +3,7 @@ Ethiopian Calendar Conversion & Utility Module
 Provides bidirectional accurate conversion between Gregorian (GC) and Ethiopian (EC) calendars,
 plus school-aware date formatting.
 """
+import logging
 import datetime
 
 ETHIOPIAN_MONTHS = [
@@ -177,7 +178,7 @@ def get_attendance_calendar_context(selected_date, school, section, current_ay=N
             from apps.academics.middleware import get_current_calendar_preference
             calendar_preference = get_current_calendar_preference()
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in get_attendance_calendar_context()', exc_info=True)
 
     if not calendar_preference and school and hasattr(school, 'calendar_preference'):
         calendar_preference = school.calendar_preference

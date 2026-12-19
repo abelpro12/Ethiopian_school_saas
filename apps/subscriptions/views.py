@@ -1,3 +1,4 @@
+import logging
 import os
 import sys
 import datetime
@@ -10,7 +11,7 @@ from django.contrib.auth.decorators import login_required
 from django.views.decorators.http import require_POST
 from apps.accounts.models import UserRole, User
 from apps.students.models import StudentProfile
-from apps.subscriptions.models import SchoolSubscription, SubscriptionStatus, SubscriptionPlan, SubscriptionPayment, PlanTier
+from apps.subscriptions.models import SchoolSubscription, SubscriptionStatus, SubscriptionPayment
 from apps.subscriptions.services import SubscriptionPaymentService
 from apps.platform_management.decorators import super_admin_required
 from apps.tenants.models import School
@@ -177,7 +178,7 @@ def subscription_webhook_view(request):
             status = data.get('status', '')
             amount_raw = data.get('amount')
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in subscription_webhook_view()', exc_info=True)
 
     if not tx_ref:
         return JsonResponse({'error': 'Missing transaction reference'}, status=400)

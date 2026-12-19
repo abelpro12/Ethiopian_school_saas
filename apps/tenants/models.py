@@ -1,6 +1,5 @@
 import uuid
 from django.db import models
-from django.core.exceptions import PermissionDenied
 
 
 class SchoolStatus(models.TextChoices):

@@ -1,23 +1,19 @@
 import logging
 import datetime
 import html
-import concurrent.futures
 from decimal import Decimal
-from django.utils import timezone
 from apps.communication.models import (
     SMSTemplate,
     SMSTemplateType,
     NotificationLog,
     NotificationChannel,
-    ParentMeetingRequest,
-    ParentMeetingStatus,
     PaymentReminderLog,
     PaymentReminderStage,
     ExamResultSMSLog,
     ReportCardSMSLog,
 )
 from apps.notifications.services import NotificationService
-from apps.parents.models import GuardianRelationship, ParentProfile
+from apps.parents.models import GuardianRelationship
 
 logger = logging.getLogger(__name__)
 
@@ -209,7 +205,7 @@ def dispatch_parent_meeting_sms(meeting_request):
         try:
             m_date = datetime.date.fromisoformat(m_date)
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in dispatch_parent_meeting_sms()', exc_info=True)
     date_str = m_date.strftime('%b %d, %Y') if hasattr(m_date, 'strftime') else str(m_date)
 
     # Format time safely
@@ -218,7 +214,7 @@ def dispatch_parent_meeting_sms(meeting_request):
         try:
             m_time = datetime.time.fromisoformat(m_time)
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in dispatch_parent_meeting_sms()', exc_info=True)
     time_str = m_time.strftime('%I:%M %p') if hasattr(m_time, 'strftime') else str(m_time)
 
     context = {
@@ -716,7 +712,6 @@ class ExamResultSMSService:
         )
 
         from apps.students.models import StudentProfile
-        from apps.parents.models import ParentProfile
 
         summary = {
             'total_students': len(recipients),
@@ -1465,10 +1460,9 @@ class TestAllSubjectsSMSService:
 
     @classmethod
     def get_test_all_subjects_results_for_dispatch(cls, school, section, test_name, period=None, student_ids=None):
-        from apps.assessments.models import AssessmentComponent, StudentMark, MarkStatus
+        from apps.assessments.models import AssessmentComponent, StudentMark
         from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
         from apps.assessments.grading_service import GradingService
-        from django.conf import settings
 
         school_name = getattr(school, 'name', 'School')
         clean_test_name = (test_name or '').strip()
@@ -1628,7 +1622,6 @@ class TestAllSubjectsSMSService:
     @classmethod
     def dispatch_single_test_all_subjects(cls, school, section, student, test_name, subject_scores, total_score, total_max, percentage, letter_grade, parent=None, parent_phone=None, custom_message=None, lang_override=None, sender_user=None, channels=None):
         from apps.communication.models import ExamResultSMSLog
-        from django.conf import settings
         from decimal import Decimal
 
         school_name = getattr(school, 'name', 'School')
@@ -1823,7 +1816,6 @@ class TestAllSubjectsSMSService:
         )
 
         from apps.students.models import StudentProfile
-        from apps.parents.models import ParentProfile
 
         summary = {
             'total_students': len(recipients),

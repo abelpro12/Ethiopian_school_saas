@@ -1,11 +1,8 @@
-import json
-import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.http import JsonResponse, HttpResponseForbidden
 from django.contrib import messages
 from django.views.decorators.http import require_POST
-from django.utils import timezone
 
 from apps.accounts.models import UserRole
 from apps.academics.models import (
@@ -16,7 +13,7 @@ from apps.academics.models import (
     PeriodType
 )
 from apps.academics.lifecycle_service import AcademicPeriodLifecycleService
-from apps.academics.ethiopian_date import format_school_date, format_ethiopian_date
+from apps.academics.ethiopian_date import format_ethiopian_date
 from apps.assessments.models import AcademicPeriodResult
 
 

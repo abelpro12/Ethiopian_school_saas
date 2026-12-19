@@ -1,3 +1,4 @@
+import logging
 import datetime
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
@@ -216,7 +217,7 @@ class StudentMark(TenantAwareModel):
                     self.letter_grade = eval_res['letter']
                     self.grade_points = eval_res['gpa']
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in save()', exc_info=True)
         super().save(*args, **kwargs)
 
 

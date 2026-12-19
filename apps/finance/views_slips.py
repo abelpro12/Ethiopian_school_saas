@@ -1,3 +1,4 @@
+import logging
 import uuid
 from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
@@ -9,9 +10,8 @@ from django.utils import timezone
 
 from apps.accounts.models import UserRole
 from apps.finance.models import (
-    ManualPaymentAuthorization, ManualPaymentStatus, Payment,
-    PaymentStatus, StudentInvoice, InvoiceStatus, FinancialTransaction,
-    TransactionType, Receipt
+    ManualPaymentAuthorization, ManualPaymentStatus, PaymentStatus,
+    InvoiceStatus, FinancialTransaction, TransactionType, Receipt
 )
 from apps.reports.models import DocumentVerification
 
@@ -119,7 +119,7 @@ def verify_deposit_slip(request, auth_id):
                         payment.amount_paid = verified_amount
                         auth_record.verified_amount = verified_amount
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in verify_deposit_slip()', exc_info=True)
 
             notes = request.POST.get('notes', '').strip()
             if notes:

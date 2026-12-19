@@ -551,7 +551,6 @@ class TeacherRubricEvaluation(TenantAwareModel):
         self.performance_level = calculate_rubric_performance_level(float(self.percentage))
 
     def save(self, *args, **kwargs):
-        from decimal import Decimal
         self.calculate_scores()
         super().save(*args, **kwargs)
 

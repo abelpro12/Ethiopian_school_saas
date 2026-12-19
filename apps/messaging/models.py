@@ -1,7 +1,6 @@
 from django.db import models
 from apps.tenants.models import TenantAwareModel
 from apps.accounts.models import User
-from apps.academics.models import AcademicYear
 
 
 class Conversation(TenantAwareModel):

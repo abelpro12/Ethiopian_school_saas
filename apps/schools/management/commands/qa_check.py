@@ -1,7 +1,6 @@
 from django.core.management.base import BaseCommand
 from django.db import connection
-from apps.tenants.models import School
-from apps.academics.models import AcademicYear, Grade, Stream, Section, Subject
+from apps.academics.models import Grade
 from apps.enrollment.models import StudentEnrollment
 from apps.students.models import StudentProfile
 from apps.accounts.models import User

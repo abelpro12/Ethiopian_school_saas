@@ -10,7 +10,7 @@ def _get_moe_data(school, current_ay):
     from apps.students.models import StudentProfile
     from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
     from apps.teachers.models import TeacherProfile
-    from apps.academics.models import Grade, Section
+    from apps.academics.models import Grade
 
     data = {}
 

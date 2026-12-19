@@ -1,4 +1,3 @@
-import uuid
 from django.db import models
 from apps.tenants.models import TenantAwareModel
 from apps.accounts.models import User

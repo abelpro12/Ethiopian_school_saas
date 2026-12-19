@@ -1,3 +1,4 @@
+import logging
 import json
 from decimal import Decimal
 import datetime
@@ -10,10 +11,9 @@ from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
 from django.db import models
 
-from apps.accounts.models import User, UserRole
+from apps.accounts.models import UserRole
 from apps.academics.models import AcademicYear, AcademicPeriod, Subject, Section, Grade
 from apps.enrollment.models import StudentEnrollment
-from apps.students.models import StudentProfile
 from apps.assessments.models import AssessmentComponent
 
 from .models import (
@@ -749,7 +749,7 @@ def online_exam_submission_grade_view(request, exam_id, attempt_id):
                     ans.teacher_feedback = feedback_str
                     ans.save(update_fields=['marks_awarded', 'is_correct', 'teacher_feedback'])
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in online_exam_submission_grade_view()', exc_info=True)
 
         attempt.graded_by = user
         attempt.feedback = request.POST.get('general_feedback', '').strip()

@@ -98,7 +98,6 @@ class User(AbstractUser):
         if not self.last_seen:
             return 'Never'
         from django.utils import timezone
-        import datetime
         diff = timezone.now() - self.last_seen
         seconds = int(diff.total_seconds())
         if seconds < 60:

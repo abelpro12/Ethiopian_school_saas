@@ -206,7 +206,7 @@ class TelegramBotHandler:
                 try:
                     f_handle.close()
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in send_photo()', exc_info=True)
                 f_handle = None
 
             if res and res.status_code == 200:
@@ -237,7 +237,7 @@ class TelegramBotHandler:
                 try:
                     f_handle.close()
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in send_photo()', exc_info=True)
             logger.warning(f"[Telegram Bot Photo Exception] {e}")
             if getattr(settings, 'TELEGRAM_SIMULATION', False) or 'test' in sys.argv:
                 return True
@@ -333,7 +333,7 @@ class TelegramBotHandler:
                 try:
                     fh.close()
                 except Exception:
-                    pass
+                    logging.getLogger(__name__).warning('Suppressed error in send_media_group()', exc_info=True)
 
     @classmethod
     def handle_incoming_message(cls, message: dict) -> dict:
@@ -724,7 +724,7 @@ class TelegramBotHandler:
                     if content.isdigit():
                         last_offset = int(content)
             except Exception:
-                pass
+                logging.getLogger(__name__).warning('Suppressed error in sync_updates()', exc_info=True)
 
         params = {'limit': limit, 'timeout': 5}
         if last_offset > 0:

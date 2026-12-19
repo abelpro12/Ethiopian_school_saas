@@ -1338,7 +1338,7 @@ msgstr "ማስተማር"
 msgid "Term & Semester Lifecycle"
 msgstr "የወቅት እና የሴሚስተር ሂደት"
 
-#: apps\api\views.py:385
+#: apps\api\views.py:496
 msgid "The user's password has been changed."
 msgstr "የተጠቃሚው የይለፍ ቃል ተቀይሯል።"
 

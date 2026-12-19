@@ -3,7 +3,7 @@ from decimal import Decimal
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.db.models import Sum, Q
+from django.db.models import Sum
 
 from apps.accounts.models import UserRole
 from apps.finance.models import (
@@ -11,8 +11,7 @@ from apps.finance.models import (
     Payment, PaymentMethod, PaymentStatus, ManualPaymentAuthorization,
     ManualPaymentStatus, FinancialTransaction, TransactionType, InvoiceStatus
 )
-from apps.academics.models import AcademicYear, Grade, AcademicPeriod
-from apps.students.models import StudentProfile
+from apps.academics.models import AcademicYear, Grade
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
 from apps.finance.services_warnings import get_fee_warning_metrics, send_payment_due_warnings
 

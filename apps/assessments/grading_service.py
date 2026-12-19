@@ -1,6 +1,6 @@
 from decimal import Decimal
 from typing import Dict, Any, Optional
-from apps.assessments.models import GradingScale, GradingScaleRule, GradingScaleType, AssessmentComponent
+from apps.assessments.models import GradingScale
 
 
 class GradingService:

@@ -8,7 +8,7 @@ from django.http import HttpResponse, JsonResponse
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from apps.academics.models import PeriodSlot, TimetableSlot, Section, DayOfWeek, Subject, Grade, AcademicYear
+from apps.academics.models import PeriodSlot, TimetableSlot, Section, DayOfWeek, AcademicYear
 from apps.teachers.models import TeacherAssignment, TeacherProfile
 from apps.accounts.models import UserRole
 from apps.timetable.conflict_checker import TimetableConflictChecker

@@ -4,7 +4,6 @@ from django.conf import settings
 from django.core.mail import send_mail
 from apps.students.models import StudentApplication, AdmissionAppointmentStatus
 from apps.notifications.services import NotificationService
-from apps.academics.ethiopian_date import gregorian_to_ethiopian
 
 ADMISSION_SLOTS = [
     "08:30 AM - 10:00 AM (Morning Slot 1)",

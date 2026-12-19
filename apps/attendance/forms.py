@@ -1,6 +1,6 @@
 from django import forms
 from django.forms import modelformset_factory
-from .models import AttendanceRecord, StaffAttendanceRecord, AttendanceStatus, StaffAttendanceStatus
+from .models import AttendanceRecord, StaffAttendanceRecord
 
 class TakeStudentAttendanceForm(forms.ModelForm):
     class Meta:

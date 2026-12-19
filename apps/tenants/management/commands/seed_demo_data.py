@@ -1,4 +1,3 @@
-import uuid
 import datetime
 from django.core.management.base import BaseCommand
 from django.contrib.auth.hashers import make_password
@@ -7,7 +6,7 @@ from apps.accounts.models import User, UserRole
 from apps.tenants.models import School, SchoolStatus
 from apps.academics.models import AcademicYear, AcademicPeriod, Grade, Stream, Section, Subject
 from apps.students.models import StudentProfile, StudentStatus
-from apps.teachers.models import TeacherProfile, EmploymentStatus
+from apps.teachers.models import TeacherProfile
 from apps.parents.models import ParentProfile, GuardianRelationship
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
 

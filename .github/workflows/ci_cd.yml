@@ -52,22 +52,4 @@ jobs:
           python manage.py migrate
           pytest -v tests/
 
-  deploy-staging:
-    needs: lint-and-test
-    if: github.ref == 'refs/heads/staging'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to Staging Environment
-        run: |
-          echo "Deploying build artifact to staging environment..."
-          curl -f https://staging.ethiopiaschools.et/ready/
-
-  deploy-production:
-    needs: lint-and-test
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    steps:
-      - name: Deploy to Production Cluster
-        run: |
-          echo "Deploying release candidate to production cluster..."
-          curl -f https://app.ethiopiaschools.et/ready/
+# Deployment is not automated yet: see deployment/README.md (docker compose or systemd).

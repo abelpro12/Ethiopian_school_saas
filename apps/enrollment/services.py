@@ -1,7 +1,7 @@
+from apps.academics.services import AcademicYearRolloverService  # noqa: F401  (re-exported: other modules import it from here)
 from apps.academics.models import Grade, Stream, Section, PromotionPolicy, StreamCriteria
-from apps.enrollment.models import StudentEnrollment, StudentPromotionDecision, PromotionDecisionType, StudentStreamPreference, EnrollmentStatus, PromotionHistory
+from apps.enrollment.models import StudentEnrollment, StudentPromotionDecision, PromotionDecisionType, StudentStreamPreference, EnrollmentStatus
 from apps.assessments.models import AcademicPeriodResult, SupplementaryExam, SupplementaryExamStatus
-from apps.academics.services import AcademicYearRolloverService
 
 class PromotionEvaluationEngine:
     @staticmethod

@@ -1,5 +1,5 @@
 from decimal import Decimal
-from django.db.models import Avg, Count
+from django.db.models import Avg
 from apps.tenants.models import School
 from apps.academics.models import AcademicYear, Section, Grade, Stream
 from apps.students.models import StudentProfile, StudentStatus, StudentDemographics

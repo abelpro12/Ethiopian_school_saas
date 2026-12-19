@@ -1,5 +1,5 @@
 from decimal import Decimal
-from django.db.models import Sum, Avg
+from django.db.models import Sum
 from apps.assessments.models import StudentMark, MarkStatus
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
 from .models import StudentRanking

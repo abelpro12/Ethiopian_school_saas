@@ -1,0 +1,17 @@
+[Unit]
+Description=Celery worker (bulk messaging, backups, reminders) for Ethiopian School SaaS
+After=network.target redis-server.service
+
+[Service]
+User=www-data
+Group=www-data
+WorkingDirectory=/var/www/ethiopian_school_saas
+Environment=DJANGO_SETTINGS_MODULE=config.settings.production
+EnvironmentFile=/var/www/ethiopian_school_saas/.env
+
+ExecStart=/var/www/ethiopian_school_saas/venv/bin/celery -A config worker --loglevel=info --concurrency=2
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

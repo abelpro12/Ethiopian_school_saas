@@ -32,6 +32,18 @@ jobs:
     - name: Install Playwright browser
       run: python -m playwright install --with-deps chromium
 
+    - name: Check migrations are complete and apply cleanly
+      env:
+        DJANGO_SETTINGS_MODULE: config.settings.testing
+      run: |
+        python manage.py makemigrations --check --dry-run
+        python manage.py migrate --noinput
+
+    - name: Check Amharic translations are complete and compiled
+      env:
+        DJANGO_SETTINGS_MODULE: config.settings.testing
+      run: python manage.py build_translations --check
+
     - name: Run Pytest Suite
       env:
         DJANGO_SETTINGS_MODULE: config.settings.testing

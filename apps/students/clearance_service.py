@@ -3,7 +3,7 @@ from django.utils import timezone
 from django.core.exceptions import ValidationError
 from django.db import transaction
 
-from apps.students.models import StudentClearance, StudentProfile, ClearanceStatus, WithdrawalReason
+from apps.students.models import StudentClearance, ClearanceStatus, WithdrawalReason
 from apps.enrollment.models import StudentEnrollment
 from apps.audit.services import AuditService
 from apps.communication.models import NotificationChannel

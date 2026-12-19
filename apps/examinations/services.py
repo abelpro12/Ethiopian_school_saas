@@ -1,15 +1,10 @@
 from decimal import Decimal
-import datetime
-from django.db import models
-from django.utils import timezone
-from django.core.exceptions import ValidationError
 from apps.examinations.models import (
-    ExamSchedule, OnlineExam, ExamQuestion, QuestionOption,
-    StudentExamAttempt, StudentAnswer, ExamProctoringLog,
-    QuestionType, AttemptStatus, ProctoringEventType
+    ExamSchedule, OnlineExam, StudentExamAttempt, StudentAnswer,
+    ExamProctoringLog, QuestionType, AttemptStatus,
+    ProctoringEventType
 )
 from apps.enrollment.models import StudentEnrollment
-from apps.students.models import StudentProfile
 
 
 class ExamGradingService:

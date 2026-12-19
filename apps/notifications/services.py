@@ -1,8 +1,5 @@
-import os
-import sys
 import abc
 import logging
-from django.core.mail import send_mail
 from django.conf import settings
 from apps.communication.models import NotificationLog, NotificationChannel, TelegramAccountLink, UserNotificationPreference
 
@@ -41,7 +38,7 @@ def _safe_console_print(text: str):
             safe_text = text.encode(encoding, errors='replace').decode(encoding, errors='replace')
             print(safe_text)
         except Exception:
-            pass
+            logging.getLogger(__name__).warning('Suppressed error in _safe_console_print()', exc_info=True)
 
 
 def is_sms_simulation_allowed() -> bool:
@@ -150,7 +147,8 @@ class HahuSMSProvider(SMSProviderBase):
         return cleaned
 
     def send_sms(self, phone_number: str, message: str) -> bool:
-        import os, sys, requests
+        import os
+        import requests
         self.last_error = None
         self.last_details = {}
 
@@ -518,7 +516,7 @@ class SMSEthiopiaProvider(SMSProviderBase):
 class TelegramService:
     @staticmethod
     def send_telegram_message(user, message: str) -> bool:
-        import os, sys
+        import sys
         if not user:
             return False
 

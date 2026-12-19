@@ -1,15 +1,13 @@
 import datetime
-from django.utils import timezone
 from apps.academics.models import (
     AcademicYear,
-    AcademicPeriod,
     SchoolEvent,
     EventCategory,
     EventType,
     EventStatus,
     TargetAudience,
 )
-from apps.academics.ethiopian_date import ethiopian_to_gregorian, gregorian_to_ethiopian, format_ethiopian_date
+from apps.academics.ethiopian_date import ethiopian_to_gregorian
 from apps.audit.services import AuditService
 
 

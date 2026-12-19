@@ -2,6 +2,7 @@ import datetime
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Q
 from apps.accounts.models import UserRole
 from .models import Book, BookCopy, BorrowRecord, BookStatus
@@ -178,58 +179,58 @@ def add_book_view(request):
         due_date_str = request.POST.get('due_date')
 
         try:
-            book = Book.objects.create(
-                school=school, title=title, author=author, isbn=isbn,
-                category=category, subject=subject, grade_level=grade_level,
-                total_copies=total_copies, publisher=publisher,
-                publication_year=int(pub_year) if pub_year else None
-            )
-            # Create copy records
-            created_copies = []
-            for i in range(1, total_copies + 1):
-                c = BookCopy.objects.create(
-                    school=school, book=book, copy_number=f"COPY-{i:03d}"
+            with transaction.atomic():
+                book = Book.objects.create(
+                    school=school, title=title, author=author, isbn=isbn,
+                    category=category, subject=subject, grade_level=grade_level,
+                    total_copies=total_copies, publisher=publisher,
+                    publication_year=int(pub_year) if pub_year else None
                 )
-                created_copies.append(c)
+                # Create copy records
+                created_copies = []
+                for i in range(1, total_copies + 1):
+                    c = BookCopy.objects.create(
+                        school=school, book=book, copy_number=f"COPY-{i:03d}"
+                    )
+                    created_copies.append(c)
 
-            if issue_immediately and created_copies:
-                first_copy = created_copies[0]
-                due_date = datetime.datetime.strptime(due_date_str, '%Y-%m-%d').date() if due_date_str else (today + datetime.timedelta(days=14))
+                if issue_immediately and created_copies:
+                    first_copy = created_copies[0]
+                    due_date = datetime.datetime.strptime(due_date_str, '%Y-%m-%d').date() if due_date_str else (today + datetime.timedelta(days=14))
                 
-                if student_id:
-                    from apps.students.models import StudentProfile
-                    student = StudentProfile.objects.get(id=student_id, school=school)
-                    BorrowRecord.objects.create(
-                        school=school,
-                        book_copy=first_copy,
-                        borrower_student=student,
-                        borrowed_date=today,
-                        due_date=due_date,
-                        issued_by=user
-                    )
-                    first_copy.status = BookStatus.BORROWED
-                    first_copy.save()
-                    messages.success(request, f"🎉 Book '{book.title}' created and immediately issued to {student.full_name}!")
-                elif external_borrower_name:
-                    from apps.teachers.models import StaffProfile
-                    staff = StaffProfile.objects.filter(school=school).first()
-                    BorrowRecord.objects.create(
-                        school=school,
-                        book_copy=first_copy,
-                        borrower_staff=staff,
-                        borrowed_date=today,
-                        due_date=due_date,
-                        issued_by=user
-                    )
-                    first_copy.status = BookStatus.BORROWED
-                    first_copy.save()
-                    messages.success(request, f"🎉 Book '{book.title}' created and immediately issued to {external_borrower_name}!")
+                    if student_id:
+                        from apps.students.models import StudentProfile
+                        student = StudentProfile.objects.get(id=student_id, school=school)
+                        BorrowRecord.objects.create(
+                            school=school,
+                            book_copy=first_copy,
+                            borrower_student=student,
+                            borrowed_date=today,
+                            due_date=due_date,
+                            issued_by=user
+                        )
+                        first_copy.status = BookStatus.BORROWED
+                        first_copy.save()
+                        messages.success(request, f"🎉 Book '{book.title}' created and immediately issued to {student.full_name}!")
+                    elif external_borrower_name:
+                        # Outside borrower (not a student or user account): record the name on the loan.
+                        BorrowRecord.objects.create(
+                            school=school,
+                            book_copy=first_copy,
+                            borrowed_date=today,
+                            due_date=due_date,
+                            issued_by=user,
+                            notes=f"External borrower: {external_borrower_name}",
+                        )
+                        first_copy.status = BookStatus.BORROWED
+                        first_copy.save()
+                        messages.success(request, f"🎉 Book '{book.title}' created and immediately issued to {external_borrower_name}!")
+                    else:
+                        messages.success(request, f"Book '{book.title}' added with {total_copies} copies.")
                 else:
                     messages.success(request, f"Book '{book.title}' added with {total_copies} copies.")
-            else:
-                messages.success(request, f"Book '{book.title}' added with {total_copies} copies.")
 
-            return redirect('library:dashboard')
+                return redirect('library:dashboard')
         except Exception as e:
             messages.error(request, f"Error adding book: {e}")
 

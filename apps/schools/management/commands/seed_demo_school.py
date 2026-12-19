@@ -1,15 +1,13 @@
 import datetime
 import random
 from decimal import Decimal
-from django.core.management.base import BaseCommand, CommandError
+from django.core.management.base import BaseCommand
 from django.db import transaction
-from django.utils import timezone
 from apps.tenants.models import School
 from apps.accounts.models import User, UserRole
 from apps.academics.models import AcademicYear, AcademicPeriod, Grade, Stream, Section, Subject
 from apps.students.models import StudentProfile
 from apps.parents.models import ParentProfile, GuardianRelationship
-from apps.teachers.models import TeacherProfile, TeacherAssignment
 from apps.enrollment.models import StudentEnrollment
 from apps.finance.models import FeeCategory, StudentInvoice, InvoiceStatus
 

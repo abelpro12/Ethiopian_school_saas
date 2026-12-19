@@ -138,9 +138,8 @@ CACHES = {
     'default': {
         'BACKEND': 'django.core.cache.backends.redis.RedisCache',
         'LOCATION': REDIS_URL,
-        'OPTIONS': {
-            'CLIENT_CLASS': 'django_redis.client.DefaultClient',
-        },
+        # Django's built-in Redis backend: no django-redis CLIENT_CLASS option here
+        # (passing one raises TypeError on every cache call).
         'KEY_PREFIX': 'ethioschool',
         'TIMEOUT': 300,
     }
