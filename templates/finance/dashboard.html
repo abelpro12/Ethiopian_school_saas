@@ -9,6 +9,9 @@
         <p class="text-sm text-slate-500">Configure fee structures, generate student invoices, and record payments.</p>
     </div>
     <div class="flex flex-wrap gap-2">
+        <button onclick="openModal('sendPaymentWarningsModal')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl px-4 py-2.5 text-sm transition shadow-xs">
+            <i class="fa-solid fa-bell text-rose-600"></i>Send Due Warnings {% if warning_metrics.overdue_count %}<span class="bg-rose-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">{{ warning_metrics.overdue_count }}</span>{% endif %}
+        </button>
         <a href="{% url 'finance:discounts_dashboard' %}" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-purple-50 hover:bg-purple-100 text-purple-700 border border-purple-200 font-bold rounded-xl px-4 py-2.5 text-sm transition shadow-xs">
             <i class="fa-solid fa-percent text-purple-600"></i>Discounts & Scholarships
         </a>
@@ -21,11 +24,20 @@
         <button onclick="openModal('feeStructureModal')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold rounded-xl px-4 py-2.5 text-sm transition shadow-sm">
             <i class="fa-solid fa-plus text-brand-600"></i>Fee Structure
         </button>
+        {% if not fee_structures %}
+        <form method="post" action="{% url 'finance:dashboard' %}" class="inline">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="seed_standard_fees">
+            <button type="submit" class="flex-1 sm:flex-none flex items-center justify-center gap-2 bg-amber-500 hover:bg-amber-600 text-white font-bold rounded-xl px-4 py-2.5 text-sm transition shadow-sm">
+                <i class="fa-solid fa-wand-magic-sparkles"></i>Seed Standard Fees
+            </button>
+        </form>
+        {% endif %}
     </div>
 </div>
 
 <!-- Financial Summary Cards -->
-<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-6 sm:mb-8">
+<div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6 mb-6">
     <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-3xl border border-slate-700 shadow-xl relative overflow-hidden group">
         <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-brand-500/20 rounded-full blur-2xl group-hover:bg-brand-500/30 transition"></div>
         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Total Invoiced</span>
@@ -44,6 +56,58 @@
         <h2 class="text-3xl font-extrabold {% if outstanding_balance > 0 %}text-red-400{% else %}text-amber-400{% endif %} font-mono mt-2">
             ETB {{ outstanding_balance|floatformat:2 }}
         </h2>
+    </div>
+</div>
+
+{% if not fee_structures %}
+<!-- Empty Fee Structure Alert Banner -->
+<div class="mb-8 p-5 rounded-2xl bg-amber-50 border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-xs">
+    <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-amber-100 text-amber-700 flex items-center justify-center flex-shrink-0 text-xl shadow-xs">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+            <h3 class="font-bold text-slate-800 text-sm">No Fee Structures Configured Yet</h3>
+            <p class="text-xs text-slate-600 mt-0.5">Student invoices cannot be generated until fee amounts are assigned to your grades. Click "Seed Standard Fees" to initialize standard Ethiopian school fees (Monthly Tuition: 2,500 ETB, Registration: 1,000 ETB) across all grades with 1 click.</p>
+        </div>
+    </div>
+    <form method="post" action="{% url 'finance:dashboard' %}" class="flex-shrink-0">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="seed_standard_fees">
+        <button type="submit" class="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> Seed Standard School Fees (2,500 ETB)
+        </button>
+    </form>
+</div>
+{% endif %}
+
+<!-- Automated Payment Due & Overdue Warnings Widget -->
+<div class="p-5 rounded-2xl bg-white border border-slate-200 shadow-xs mb-8 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+    <div class="flex items-start gap-4">
+        <div class="w-12 h-12 rounded-2xl {% if warning_metrics.overdue_count > 0 %}bg-rose-100 text-rose-600{% else %}bg-slate-100 text-slate-500{% endif %} flex items-center justify-center text-xl flex-shrink-0">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <h3 class="font-bold text-slate-800 text-base">Payment Due Warnings &amp; Automated Reminders</h3>
+                {% if warning_metrics.overdue_count > 0 %}
+                <span class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-rose-100 text-rose-700">
+                    {{ warning_metrics.overdue_count }} Overdue Notice{{ warning_metrics.overdue_count|pluralize }} Active
+                </span>
+                {% endif %}
+            </div>
+            <p class="text-xs text-slate-500 mt-1">
+                Overdue: <strong class="text-rose-600 font-mono">{{ warning_metrics.overdue_count }}</strong> students (ETB {{ warning_metrics.overdue_amount|floatformat:2 }}) &bull;
+                Due in ≤5 Days: <strong class="text-amber-600 font-mono">{{ warning_metrics.due_soon_count }}</strong> students (ETB {{ warning_metrics.due_soon_amount|floatformat:2 }}) &bull;
+                Academic service gates restrict report cards &amp; certificates for unpaid students.
+            </p>
+        </div>
+    </div>
+    <div class="flex items-center gap-2 flex-shrink-0">
+        <button onclick="openModal('sendPaymentWarningsModal')" 
+                class="w-full sm:w-auto bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-700 hover:to-red-700 text-white font-extrabold px-4 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
+            <i class="fa-solid fa-paper-plane"></i> Send Warnings (SMS &amp; Email)
+        </button>
     </div>
 </div>
 
@@ -168,6 +232,86 @@
     </div>
 </div>
 
+<!-- Fee Structures Overview Card -->
+<div class="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden mb-8">
+    <div class="p-5 border-b border-slate-200 bg-slate-50/50 flex flex-wrap items-center justify-between gap-3">
+        <div>
+            <h2 class="font-bold text-slate-800 text-lg font-heading">Configured Fee Structures</h2>
+            <span class="text-xs text-slate-500 font-bold uppercase tracking-wider mt-1 block">Grade-Level Fee Amounts for {{ school.name }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+            <button onclick="openModal('feeStructureModal')" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-brand-50 hover:bg-brand-100 text-brand-700 font-bold rounded-xl text-xs transition border border-brand-200/50">
+                <i class="fa-solid fa-plus"></i> Add Structure
+            </button>
+            <form method="post" action="{% url 'finance:dashboard' %}" class="inline">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="seed_standard_fees">
+                <button type="submit" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 font-bold rounded-xl text-xs transition border border-amber-200">
+                    <i class="fa-solid fa-wand-magic-sparkles text-amber-600"></i> Auto-Seed Fees
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Desktop Table -->
+    <div class="hidden sm:block overflow-x-auto">
+        <table class="w-full text-left text-sm whitespace-nowrap">
+            <thead class="bg-slate-100/50 text-slate-500 text-xs font-bold uppercase tracking-wider border-b border-slate-200">
+                <tr>
+                    <th class="py-4 px-5">Academic Year</th>
+                    <th class="py-4 px-5">Grade Level</th>
+                    <th class="py-4 px-5">Fee Category</th>
+                    <th class="py-4 px-5">Amount (ETB)</th>
+                    <th class="py-4 px-5">Default Due Date</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100">
+                {% for fs in fee_structures %}
+                <tr class="hover:bg-slate-50/50 transition">
+                    <td class="py-4 px-5 font-medium text-slate-700">{{ fs.academic_year.display_name }}</td>
+                    <td class="py-4 px-5 font-bold text-slate-800">{{ fs.grade.name }}</td>
+                    <td class="py-4 px-5">
+                        <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-100 text-slate-700">
+                            {{ fs.fee_category.name }}
+                        </span>
+                    </td>
+                    <td class="py-4 px-5 font-mono text-brand-700 font-extrabold text-base">ETB {{ fs.amount|floatformat:2 }}</td>
+                    <td class="py-4 px-5 text-slate-500 font-mono text-xs">{{ fs.due_date|date:"M d, Y" }}</td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="py-8 text-center text-slate-400">
+                        <i class="fa-solid fa-coins text-3xl opacity-20 mb-2 block"></i>
+                        No fee structures configured. Click "Auto-Seed Fees" or "Add Structure" above to set up tuition and fees.
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <!-- Mobile Cards -->
+    <div class="sm:hidden divide-y divide-slate-100">
+        {% for fs in fee_structures %}
+        <div class="p-4 space-y-2">
+            <div class="flex items-start justify-between">
+                <div>
+                    <p class="font-bold text-slate-800 text-sm">{{ fs.grade.name }}</p>
+                    <p class="text-xs text-slate-400 mt-0.5">{{ fs.fee_category.name }} · {{ fs.academic_year.display_name }}</p>
+                </div>
+                <span class="font-mono text-brand-700 font-extrabold text-sm">ETB {{ fs.amount|floatformat:2 }}</span>
+            </div>
+            <p class="text-xs text-slate-500 font-mono">Due: {{ fs.due_date|date:"M d, Y" }}</p>
+        </div>
+        {% empty %}
+        <div class="p-8 text-center text-slate-400">
+            <i class="fa-solid fa-coins text-2xl opacity-20 mb-2 block"></i>
+            <p class="text-xs font-bold text-slate-500">No fee structures configured yet</p>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
 <!-- Modal: Fee Structure -->
 <div id="feeStructureModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 backdrop-blur-sm">
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden max-h-[90vh] overflow-y-auto">
@@ -227,12 +371,20 @@
 </div>
 
 <!-- Modal: Generate Invoices -->
-<div id="generateInvoicesModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 backdrop-blur-sm">
-    <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden max-h-[90vh] overflow-y-auto">
+<div id="generateInvoicesModal" class="fixed inset-0 bg-slate-900/50 hidden items-center justify-center z-50 backdrop-blur-sm p-4">
+    <div class="bg-white rounded-3xl shadow-xl w-full max-w-lg overflow-hidden max-h-[90vh] overflow-y-auto border border-slate-100">
         <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
-            <h3 class="font-bold text-lg text-slate-800">Batch Generate Invoices</h3>
-            <button onclick="closeModal('generateInvoicesModal')" class="text-slate-400 hover:text-slate-600">
-                <i class="fa-solid fa-xmark text-xl"></i>
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-brand-600 text-white flex items-center justify-center text-sm shadow-xs">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-800">Batch Generate Invoices</h3>
+                    <p class="text-[11px] text-slate-500">Issue monthly or term invoices for enrolled students</p>
+                </div>
+            </div>
+            <button onclick="closeModal('generateInvoicesModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
         <form method="post" action="{% url 'finance:dashboard' %}" class="p-6 space-y-4">
@@ -240,16 +392,34 @@
             <input type="hidden" name="action" value="generate_invoices">
 
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Academic Year</label>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Academic Year</label>
                 <select name="academic_year_id" required class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
                     {% for ay in academic_years %}
-                    <option value="{{ ay.id }}">{{ ay.display_name }}</option>
+                    <option value="{{ ay.id }}" {% if ay.is_active %}selected{% endif %}>{{ ay.display_name }} {% if ay.is_active %}(Current Active Year){% endif %}</option>
                     {% endfor %}
                 </select>
             </div>
 
             <div>
-                <label class="block text-sm font-medium text-slate-700 mb-1">Grade Target</label>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Billing Period / Month</label>
+                <select name="billing_period" class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm font-medium">
+                    <option value="ANNUAL">Annual / Full Term</option>
+                    <option value="MESKEREM">Meskerem (መስከረም / Sep-Oct)</option>
+                    <option value="TIKIMT">Tikimt (ጥቅምት / Oct-Nov)</option>
+                    <option value="HIDAR">Hidar (ኅዳር / Nov-Dec)</option>
+                    <option value="TAHSAS">Tahsas (ታኅሣሥ / Dec-Jan)</option>
+                    <option value="TIR">Tir (ጥር / Jan-Feb)</option>
+                    <option value="YAKATIT">Yakatit (የካቲት / Feb-Mar)</option>
+                    <option value="MEGABIT">Megabit (መጋቢት / Mar-Apr)</option>
+                    <option value="MIAZIA">Miazia (ሚያዝያ / Apr-May)</option>
+                    <option value="GINBOT">Ginbot (ግንቦት / May-Jun)</option>
+                    <option value="SENE">Sene (ሰኔ / Jun-Jul)</option>
+                </select>
+                <p class="text-[11px] text-slate-500 mt-1">Select the monthly billing cycle. Generating separate monthly invoices prevents collisions across different months.</p>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Target Grade Level</label>
                 <select name="grade_id" class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
                     <option value="">All Grades (Whole School)</option>
                     {% for gr in grades %}
@@ -258,9 +428,117 @@
                 </select>
             </div>
 
-            <div class="flex justify-end space-x-3 pt-4">
-                <button type="button" onclick="closeModal('generateInvoicesModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 font-medium rounded-xl text-sm transition">Cancel</button>
-                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-4 py-2 font-medium rounded-xl text-sm transition shadow-sm">Generate Invoices</button>
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Fee Category (Optional)</label>
+                <select name="fee_category_id" class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                    <option value="">All Categories (Tuition, Registration, etc.)</option>
+                    {% for cat in fee_categories %}
+                    <option value="{{ cat.id }}">{{ cat.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">Due Date Override (Optional)</label>
+                <input type="date" name="due_date" class="w-full rounded-xl border-slate-300 focus:ring-brand-500 focus:border-brand-500 text-sm">
+                <p class="text-[11px] text-slate-500 mt-1">Leave empty to use the default due date defined in each Fee Structure.</p>
+            </div>
+
+            <div class="flex justify-end space-x-3 pt-3 border-t border-slate-100">
+                <button type="button" onclick="closeModal('generateInvoicesModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 font-bold rounded-xl text-xs transition">Cancel</button>
+                <button type="submit" class="bg-brand-600 hover:bg-brand-700 text-white px-5 py-2.5 font-extrabold rounded-xl text-xs transition shadow-sm flex items-center gap-2">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Generate Invoices
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Send Payment Due & Overdue Warnings -->
+<div id="sendPaymentWarningsModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
+        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-rose-50/70">
+            <div class="flex items-center gap-2.5">
+                <div class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center text-sm shadow-xs">
+                    <i class="fa-solid fa-bell"></i>
+                </div>
+                <div>
+                    <h3 class="font-extrabold text-base text-slate-900">Send Payment Due Warnings</h3>
+                    <p class="text-[11px] text-slate-500">Automated SMS &amp; Email reminders to parents</p>
+                </div>
+            </div>
+            <button onclick="closeModal('sendPaymentWarningsModal')" class="text-slate-400 hover:text-slate-600 p-1">
+                <i class="fa-solid fa-xmark text-lg"></i>
+            </button>
+        </div>
+        <form method="post" action="{% url 'finance:send_payment_warnings' %}" class="p-6 space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">Target Student Invoices</label>
+                <div class="space-y-2">
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-rose-200 bg-rose-50/50 hover:bg-rose-50 cursor-pointer transition">
+                        <input type="radio" name="filter_type" value="OVERDUE" checked class="mt-0.5 text-rose-600 focus:ring-rose-500">
+                        <div>
+                            <span class="text-xs font-extrabold text-slate-900 block">
+                                🚨 All Overdue Invoices ({{ warning_metrics.overdue_count }} Students &bull; ETB {{ warning_metrics.overdue_amount|floatformat:2 }})
+                            </span>
+                            <span class="text-[11px] text-slate-500">
+                                Invoices that have exceeded their due date and have an unpaid balance.
+                            </span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-amber-200 bg-amber-50/40 hover:bg-amber-50 cursor-pointer transition">
+                        <input type="radio" name="filter_type" value="DUE_SOON" class="mt-0.5 text-amber-600 focus:ring-amber-500">
+                        <div>
+                            <span class="text-xs font-extrabold text-slate-900 block">
+                                ⏰ Due Soon (Within ≤ 5 Days) ({{ warning_metrics.due_soon_count }} Students &bull; ETB {{ warning_metrics.due_soon_amount|floatformat:2 }})
+                            </span>
+                            <span class="text-[11px] text-slate-500">
+                                Friendly advance reminders before due dates arrive.
+                            </span>
+                        </div>
+                    </label>
+
+                    <label class="flex items-start gap-3 p-3 rounded-xl border border-slate-200 hover:bg-slate-50 cursor-pointer transition">
+                        <input type="radio" name="filter_type" value="ALL_UNPAID" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
+                        <div>
+                            <span class="text-xs font-extrabold text-slate-900 block">
+                                📋 All Outstanding Invoices ({{ warning_metrics.total_unpaid_count }} Students &bull; ETB {{ warning_metrics.total_unpaid_amount|floatformat:2 }})
+                            </span>
+                            <span class="text-[11px] text-slate-500">
+                                All unpaid balances across the active academic year.
+                            </span>
+                        </div>
+                    </label>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
+                <div class="font-bold text-slate-800 flex items-center gap-1.5">
+                    <i class="fa-solid fa-message text-indigo-600"></i> Dispatch Channels Active:
+                </div>
+                <div class="flex items-center gap-2 pt-0.5">
+                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">
+                        <i class="fa-solid fa-signal mr-1"></i>Hahu.io / SMS Gateway
+                    </span>
+                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px]">
+                        <i class="fa-solid fa-envelope mr-1"></i>Email Notification
+                    </span>
+                </div>
+                <p class="text-[10px] text-slate-500 pt-1">
+                    Each alert contains the student's name, exact amount due, Ethiopian calendar due date, and a direct 1-click online payment link.
+                </p>
+            </div>
+
+            <div class="flex justify-end space-x-2 pt-2 border-t border-slate-100">
+                <button type="button" onclick="closeModal('sendPaymentWarningsModal')" class="px-4 py-2 text-slate-600 hover:bg-slate-100 font-bold rounded-xl text-xs transition">
+                    Cancel
+                </button>
+                <button type="submit" class="bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-paper-plane text-xs"></i> Dispatch Warnings Now
+                </button>
             </div>
         </form>
     </div>

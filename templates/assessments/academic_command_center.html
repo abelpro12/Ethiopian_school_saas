@@ -1,0 +1,641 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Academic Intelligence & QA Command Center | {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-8 pb-12">
+
+    <!-- Top Executive Header Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-2xl border border-indigo-900/50">
+        <div class="absolute -right-12 -bottom-12 w-80 h-80 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-36 top-0 w-64 h-64 bg-emerald-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold mb-3 border border-indigo-400/30">
+                    <i class="fa-solid fa-shield-halved"></i> Seattle Academy Executive Academic Intelligence
+                </div>
+                <h1 class="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight">Academic Leadership Command Center</h1>
+                <p class="text-slate-300 text-sm sm:text-base mt-2 max-w-3xl leading-relaxed">
+                    Unified quality assurance answering the four core management questions: 
+                    <b>real-time student struggle detection</b>, <b>institutional intervention tracking</b>, <b>teacher instructional rigor</b>, and <b>measurable performance recovery</b>.
+                </p>
+            </div>
+
+            <!-- Header Quick Action Links -->
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{% url 'assessments:student_monitoring' %}" class="btn-secondary text-xs sm:text-sm bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-list-check text-indigo-400 mr-2"></i> Monitoring Sheets (E/S/N/P)
+                </a>
+                <a href="{% url 'teachers:supervision_rubrics' %}" class="btn-secondary text-xs sm:text-sm bg-slate-800/80 text-slate-200 border-slate-700 hover:bg-slate-700 transition">
+                    <i class="fa-solid fa-chalkboard-user text-amber-400 mr-2"></i> Teacher QA Rubrics
+                </a>
+                <a href="{% url 'assessments:interventions' %}" class="btn-primary text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg shadow-emerald-900/30">
+                    <i class="fa-solid fa-user-shield mr-2"></i> Interventions Hub
+                </a>
+            </div>
+        </div>
+
+        <!-- 4 Top Executive Key Indicators (The Big Numbers) -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 mt-8 pt-6 border-t border-slate-800/80">
+            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl p-4 border border-slate-700/60">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-400 font-medium">Academic Health Index</span>
+                    <i class="fa-solid fa-gauge-high text-indigo-400 text-sm"></i>
+                </div>
+                <div class="flex items-baseline gap-2 mt-2">
+                    <span class="text-2xl sm:text-3xl font-black text-white">{{ academic_health_index }}%</span>
+                    <span class="text-xs font-semibold px-2 py-0.5 rounded-full {% if academic_health_index >= 75 %}bg-emerald-500/20 text-emerald-400{% else %}bg-amber-500/20 text-amber-400{% endif %}">
+                        {% if academic_health_index >= 80 %}Healthy{% elif academic_health_index >= 65 %}Moderate{% else %}Critical{% endif %}
+                    </span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-1 block">Institutional composite QA score</span>
+            </div>
+
+            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl p-4 border border-slate-700/60">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-400 font-medium">At-Risk Students</span>
+                    <i class="fa-solid fa-triangle-exclamation text-amber-400 text-sm"></i>
+                </div>
+                <div class="flex items-baseline gap-2 mt-2">
+                    <span class="text-2xl sm:text-3xl font-black text-amber-400">{{ total_at_risk_count }}</span>
+                    <span class="text-xs text-rose-400 font-medium">({{ high_risk_count }} Critical)</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-1 block">Flagged N/P or &lt; {{ threshold|floatformat:0 }}%</span>
+            </div>
+
+            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl p-4 border border-slate-700/60">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-400 font-medium">Action Coverage</span>
+                    <i class="fa-solid fa-hand-holding-hand text-emerald-400 text-sm"></i>
+                </div>
+                <div class="flex items-baseline gap-2 mt-2">
+                    <span class="text-2xl sm:text-3xl font-black text-emerald-400">{{ action_coverage_pct }}%</span>
+                    <span class="text-xs text-slate-300">assigned</span>
+                </div>
+                <span class="text-[11px] {% if unaddressed_count > 0 %}text-rose-400 font-bold{% else %}text-emerald-400{% endif %} mt-1 block">
+                    {% if unaddressed_count > 0 %}⚠️ {{ unaddressed_count }} at-risk students unassigned{% else %}✓ Zero unaddressed students{% endif %}
+                </span>
+            </div>
+
+            <div class="bg-slate-800/60 backdrop-blur-md rounded-2xl p-4 border border-slate-700/60">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-400 font-medium">Student Recovery Rate</span>
+                    <i class="fa-solid fa-arrow-trend-up text-teal-400 text-sm"></i>
+                </div>
+                <div class="flex items-baseline gap-2 mt-2">
+                    <span class="text-2xl sm:text-3xl font-black text-teal-300">{{ effective_recovery_rate }}%</span>
+                    <span class="text-xs text-emerald-400 font-semibold">+{{ avg_score_gain }} pts avg</span>
+                </div>
+                <span class="text-[11px] text-slate-400 mt-1 block">Improved back to S / E rating</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Filter & Scope Bar -->
+    <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+        <form method="get" class="flex flex-wrap items-center gap-3 w-full sm:w-auto">
+            <div class="flex items-center gap-2">
+                <span class="text-xs font-bold text-slate-500 uppercase tracking-wider"><i class="fa-solid fa-filter text-indigo-500 mr-1"></i> Filter:</span>
+                <select name="period_id" onchange="this.form.submit()" class="text-xs font-medium rounded-xl border-slate-300 bg-slate-50 py-1.5 pl-3 pr-8 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">All Academic Terms</option>
+                    {% for p in periods %}
+                    <option value="{{ p.id }}" {% if selected_period_id == p.id|stringformat:"i" or not selected_period_id and selected_period == p %}selected{% endif %}>{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <select name="grade_id" onchange="this.form.submit()" class="text-xs font-medium rounded-xl border-slate-300 bg-slate-50 py-1.5 pl-3 pr-8 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">All Grades</option>
+                    {% for g in grades %}
+                    <option value="{{ g.id }}" {% if selected_grade_id == g.id|stringformat:"i" %}selected{% endif %}>{{ g.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div>
+                <select name="section_id" onchange="this.form.submit()" class="text-xs font-medium rounded-xl border-slate-300 bg-slate-50 py-1.5 pl-3 pr-8 focus:ring-indigo-500 focus:border-indigo-500">
+                    <option value="">All Sections</option>
+                    {% for s in sections %}
+                    <option value="{{ s.id }}" {% if selected_section_id == s.id|stringformat:"i" %}selected{% endif %}>{{ s.grade.name }} - {{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% if selected_grade_id or selected_section_id or selected_period_id %}
+            <a href="{% url 'assessments:academic_command_center' %}" class="text-xs text-rose-600 hover:text-rose-800 font-semibold px-2 py-1">
+                <i class="fa-solid fa-xmark mr-1"></i> Clear Filter
+            </a>
+            {% endif %}
+        </form>
+
+        <div class="text-xs text-slate-500 font-medium">
+            Active Year: <b class="text-slate-800">{{ ay.name|default:"Current Year" }}</b>
+        </div>
+    </div>
+
+    <!-- ========================================================================= -->
+    <!-- PILLAR 1: WHICH STUDENTS ARE STRUGGLING ACADEMICALLY RIGHT NOW? -->
+    <!-- ========================================================================= -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-6 bg-gradient-to-r from-rose-50/50 via-white to-amber-50/40 border-b border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-circle-question"></i> Management Question 1
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        Which students are struggling academically right now?
+                    </h2>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                        Continuous early-warning radar synthesized from bi-weekly <b>E/S/N/P</b> lesson monitoring sheets and continuous assessment marks below {{ threshold|floatformat:0 }}%.
+                    </p>
+                </div>
+
+                <!-- Dimension Diagnostic Pills -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Attendance</span>
+                        <span class="text-base font-extrabold text-amber-600">{{ attendance_concern_count }}</span>
+                        <span class="text-[10px] text-slate-400">cases</span>
+                    </div>
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Homework</span>
+                        <span class="text-base font-extrabold text-rose-600">{{ homework_concern_count }}</span>
+                        <span class="text-[10px] text-slate-400">cases</span>
+                    </div>
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Participation</span>
+                        <span class="text-base font-extrabold text-indigo-600">{{ participation_concern_count }}</span>
+                        <span class="text-[10px] text-slate-400">cases</span>
+                    </div>
+                    <div class="bg-white/80 p-2.5 rounded-xl border border-slate-200 shadow-2xs">
+                        <span class="text-[10px] uppercase font-bold text-slate-400 block">Grasp of Lesson</span>
+                        <span class="text-base font-extrabold text-purple-600">{{ progress_concern_count }}</span>
+                        <span class="text-[10px] text-slate-400">cases</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- At-Risk Radar Table -->
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="bg-slate-50/80 text-slate-600 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
+                        <th class="py-3.5 px-4">Student & ID</th>
+                        <th class="py-3.5 px-3">Class / Section</th>
+                        <th class="py-3.5 px-3 text-center">Risk Level</th>
+                        <th class="py-3.5 px-3">Struggling In (Subjects)</th>
+                        <th class="py-3.5 px-4">Diagnostic Concerns</th>
+                        <th class="py-3.5 px-3 text-center">Action Status</th>
+                        <th class="py-3.5 px-4 text-right">Intervene</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for item in at_risk_students %}
+                    <tr class="hover:bg-slate-50/80 transition {% if not item.has_active_intervention %}bg-rose-50/20{% endif %}">
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-slate-900 text-sm">{{ item.student.full_name }}</div>
+                            <div class="text-[11px] text-slate-500 font-mono">{{ item.student.admission_number|default:item.student.id }}</div>
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="font-medium text-slate-800">{{ item.enrollment.grade.name|default:"-" }}</span>
+                            <span class="text-slate-500 text-[11px] block">{{ item.enrollment.section.name|default:"" }}</span>
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            {% if item.risk_level == 'HIGH' %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300">
+                                <i class="fa-solid fa-fire text-rose-600"></i> HIGH ({{ item.total_flags }} flags)
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-100 text-amber-800 border border-amber-300">
+                                <i class="fa-solid fa-triangle-exclamation text-amber-600"></i> MODERATE ({{ item.total_flags }} flags)
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="font-semibold text-slate-800">{{ item.subjects_str|default:"All Subjects" }}</span>
+                            <div class="text-[10px] text-slate-400">{{ item.np_count }} N/P rating(s), {{ item.low_marks_count }} low mark(s)</div>
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="flex flex-wrap gap-1">
+                                {% for concern in item.concerns_list %}
+                                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-medium border border-slate-200">
+                                    {{ concern }}
+                                </span>
+                                {% empty %}
+                                <span class="text-slate-400 italic">Overall rating N/P</span>
+                                {% endfor %}
+                            </div>
+                        </td>
+                        <td class="py-3 px-3 text-center">
+                            {% if item.has_active_intervention %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+                                <i class="fa-solid fa-circle-check text-emerald-600"></i> Action Active
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-black bg-rose-100 text-rose-800 border border-rose-300 animate-pulse">
+                                <i class="fa-solid fa-circle-exclamation text-rose-600"></i> NO ACTION YET
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            {% if item.latest_entry_id %}
+                            <a href="{% url 'assessments:create_intervention_from_monitoring' item.latest_entry_id %}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs shadow-xs transition">
+                                <i class="fa-solid fa-plus text-[10px]"></i> Prescribe
+                            </a>
+                            {% else %}
+                            <a href="{% url 'assessments:create_intervention' %}?student_id={{ item.student.id }}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-bold text-xs transition">
+                                <i class="fa-solid fa-plus text-[10px]"></i> Prescribe
+                            </a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-slate-400">
+                            <i class="fa-solid fa-circle-check text-emerald-500 text-3xl mb-2 block"></i>
+                            <span class="font-bold text-slate-700 text-sm">No at-risk students detected for the selected scope!</span>
+                            <p class="text-xs text-slate-400 mt-1">All evaluated students meet or exceed the satisfactory standard.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- PILLAR 2: WHAT IS THE SCHOOL DOING TO HELP THOSE STUDENTS? -->
+    <!-- ========================================================================= -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-6 bg-gradient-to-r from-emerald-50/50 via-white to-teal-50/40 border-b border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-circle-question"></i> Management Question 2
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        What is the school doing to help those students?
+                    </h2>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                        Institutional accountability pipeline: Prescribed remedial tutorials, parent meetings, academic contracts, and counseling.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'assessments:interventions' %}" class="btn-secondary text-xs bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+                        <i class="fa-solid fa-sliders text-indigo-500 mr-1.5"></i> Manage All Interventions
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+            <!-- 3 Stat Cards for Question 2 -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Active Interventions Underway</span>
+                    <span class="text-3xl font-black text-indigo-600 mt-1 block">{{ active_interventions_count }}</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Tutorials, study plans & conferences in progress</span>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Resolved & Recovered</span>
+                    <span class="text-3xl font-black text-emerald-600 mt-1 block">{{ resolved_interventions_count }}</span>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Students whose performance successfully improved</span>
+                </div>
+
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-500 uppercase tracking-wider block">Parent Communication Rate</span>
+                    <div class="flex items-baseline gap-2 mt-1">
+                        <span class="text-3xl font-black text-teal-600">{{ parent_notify_rate }}%</span>
+                        <span class="text-xs text-slate-500">({{ parents_notified_count }} parents reached)</span>
+                    </div>
+                    <span class="text-[11px] text-slate-500 mt-1 block">Notified via SMS or Parent Portal</span>
+                </div>
+            </div>
+
+            <!-- Urgent Gap Alert Card if there are Unaddressed Students -->
+            {% if unaddressed_count > 0 %}
+            <div class="bg-gradient-to-r from-rose-50 to-amber-50 rounded-2xl p-5 border-2 border-rose-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-600 text-white flex items-center justify-center shrink-0 shadow-md">
+                        <i class="fa-solid fa-triangle-exclamation text-lg"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-extrabold text-rose-900 text-sm sm:text-base">Executive Accountability Alert: {{ unaddressed_count }} Students Need Remedial Assignment</h4>
+                        <p class="text-rose-700 text-xs mt-0.5 max-w-2xl">
+                            These students were flagged as <b>Needs Improvement (N)</b> or <b>Poor (P)</b> by subject teachers, but have not yet been assigned a remedial tutorial or conference.
+                        </p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <span class="text-xs font-bold text-rose-800 bg-rose-100 px-3 py-1.5 rounded-xl border border-rose-300">
+                        Action Required by Academic Office
+                    </span>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Intervention Action Distribution Breakdown -->
+            <div>
+                <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Intervention Strategies in Effect</h4>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                    {% for action in action_type_breakdown %}
+                    <div class="bg-white p-3 rounded-xl border border-slate-200 shadow-2xs">
+                        <span class="text-[11px] font-bold text-slate-600 block truncate">{{ action.label }}</span>
+                        <span class="text-xl font-black text-slate-900 mt-1 block">{{ action.count }}</span>
+                        <span class="text-[10px] text-slate-400">cases enrolled</span>
+                    </div>
+                    {% empty %}
+                    <div class="col-span-full py-4 text-center text-xs text-slate-400 italic">
+                        No interventions recorded yet this term.
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- PILLAR 3: ARE OUR TEACHERS PREPARING AND DELIVERING QUALITY EDUCATION? -->
+    <!-- ========================================================================= -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-6 bg-gradient-to-r from-amber-50/50 via-white to-indigo-50/40 border-b border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-circle-question"></i> Management Question 3
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        Are our teachers preparing and delivering quality education?
+                    </h2>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                        Official Seattle Academy 3-rubric pedagogical supervision audit: <b>Lesson Plan Design</b>, <b>Classroom Implementation</b>, and <b>Exam Construction & Item Analysis</b>.
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-3">
+                    <a href="{% url 'teachers:supervision_rubrics' %}" class="btn-primary text-xs bg-indigo-600 hover:bg-indigo-700 text-white">
+                        <i class="fa-solid fa-plus mr-1.5"></i> Conduct Teacher Appraisal
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+            <!-- 3 Seattle Academy Rubric Quality Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <!-- Form 1: Lesson Planning -->
+                <div class="bg-gradient-to-br from-slate-50 to-indigo-50/30 p-5 rounded-2xl border border-indigo-100 relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-indigo-950 uppercase tracking-wider">Form 1: Lesson Plan Design</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-indigo-100 text-indigo-800">Max 20 pts</span>
+                    </div>
+                    <div class="mt-4 flex items-baseline gap-2">
+                        <span class="text-3xl font-black text-indigo-900">{{ lp_avg_score }}</span>
+                        <span class="text-sm font-bold text-slate-500">/ 20</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-indigo-200/70 text-indigo-900 ml-auto">{{ lp_avg_pct }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mt-3">
+                        <div class="bg-indigo-600 h-full rounded-full transition-all duration-500" style="width: {{ lp_avg_pct }}%;"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-500 mt-2 block">Objectives, diagnostic checks & formative design</span>
+                </div>
+
+                <!-- Form 2: Classroom Observation -->
+                <div class="bg-gradient-to-br from-slate-50 to-teal-50/30 p-5 rounded-2xl border border-teal-100 relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-teal-950 uppercase tracking-wider">Form 2: Classroom Observation</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-800">Max 16 pts</span>
+                    </div>
+                    <div class="mt-4 flex items-baseline gap-2">
+                        <span class="text-3xl font-black text-teal-900">{{ impl_avg_score }}</span>
+                        <span class="text-sm font-bold text-slate-500">/ 16</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-teal-200/70 text-teal-900 ml-auto">{{ impl_avg_pct }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mt-3">
+                        <div class="bg-teal-600 h-full rounded-full transition-all duration-500" style="width: {{ impl_avg_pct }}%;"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-500 mt-2 block">Pedagogical execution, questioning & student engagement</span>
+                </div>
+
+                <!-- Form 3: Exam Construction -->
+                <div class="bg-gradient-to-br from-slate-50 to-purple-50/30 p-5 rounded-2xl border border-purple-100 relative overflow-hidden">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-black text-purple-950 uppercase tracking-wider">Form 3: Exam Rigor & Analysis</span>
+                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Max 36 pts</span>
+                    </div>
+                    <div class="mt-4 flex items-baseline gap-2">
+                        <span class="text-3xl font-black text-purple-900">{{ exam_avg_score }}</span>
+                        <span class="text-sm font-bold text-slate-500">/ 36</span>
+                        <span class="text-xs font-extrabold px-2 py-0.5 rounded-md bg-purple-200/70 text-purple-900 ml-auto">{{ exam_avg_pct }}%</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-2 rounded-full overflow-hidden mt-3">
+                        <div class="bg-purple-600 h-full rounded-full transition-all duration-500" style="width: {{ exam_avg_pct }}%;"></div>
+                    </div>
+                    <span class="text-[11px] text-slate-500 mt-2 block">Table of specifications, item analysis & exam remediation</span>
+                </div>
+            </div>
+
+            <!-- Supervision Coverage & Teacher Performance Tier Matrix -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <!-- Coverage Card -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="text-xs font-bold text-slate-700 uppercase tracking-wider">Faculty Supervision Coverage</span>
+                        <span class="text-xs font-extrabold text-indigo-700">{{ supervision_coverage_pct }}% Evaluated</span>
+                    </div>
+                    <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden mb-3">
+                        <div class="bg-indigo-600 h-full rounded-full" style="width: {{ supervision_coverage_pct }}%;"></div>
+                    </div>
+                    <div class="flex items-center justify-between text-xs text-slate-600">
+                        <span><b class="text-slate-900">{{ evaluated_teachers_count }}</b> of <b class="text-slate-900">{{ total_teachers }}</b> teachers observed</span>
+                        <span><b class="text-amber-600">{{ pending_supervision_count }}</b> pending supervision</span>
+                    </div>
+                </div>
+
+                <!-- Quality Level Tier Distribution -->
+                <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200">
+                    <span class="text-xs font-bold text-slate-700 uppercase tracking-wider block mb-2">Teacher Instructional Quality Distribution</span>
+                    <div class="grid grid-cols-4 gap-2 text-center">
+                        <div class="bg-emerald-100/70 p-2 rounded-xl border border-emerald-300">
+                            <span class="text-[10px] font-bold text-emerald-900 block">Excellent (≥90%)</span>
+                            <span class="text-lg font-black text-emerald-800">{{ level_counts.excellent }}</span>
+                        </div>
+                        <div class="bg-indigo-100/70 p-2 rounded-xl border border-indigo-300">
+                            <span class="text-[10px] font-bold text-indigo-900 block">Proficient (≥75%)</span>
+                            <span class="text-lg font-black text-indigo-800">{{ level_counts.proficient }}</span>
+                        </div>
+                        <div class="bg-amber-100/70 p-2 rounded-xl border border-amber-300">
+                            <span class="text-[10px] font-bold text-amber-900 block">Needs Imp. (≥60%)</span>
+                            <span class="text-lg font-black text-amber-800">{{ level_counts.needs_improvement }}</span>
+                        </div>
+                        <div class="bg-rose-100/70 p-2 rounded-xl border border-rose-300">
+                            <span class="text-[10px] font-bold text-rose-900 block">Poor (&lt;60%)</span>
+                            <span class="text-lg font-black text-rose-800">{{ level_counts.poor }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Recent Teacher Appraisals Table -->
+            <div>
+                <h4 class="text-xs font-bold text-slate-700 uppercase tracking-wider mb-3">Recent Pedagogical Appraisals</h4>
+                <div class="overflow-x-auto rounded-xl border border-slate-200">
+                    <table class="w-full text-left text-xs border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider text-[11px] border-b border-slate-200">
+                                <th class="py-2.5 px-3">Teacher</th>
+                                <th class="py-2.5 px-3">Rubric / Focus</th>
+                                <th class="py-2.5 px-3 text-center">Score & %</th>
+                                <th class="py-2.5 px-3 text-center">Level</th>
+                                <th class="py-2.5 px-3">Evaluator</th>
+                                <th class="py-2.5 px-3">Prescribed Action Plan</th>
+                                <th class="py-2.5 px-3 text-right">View Report</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-slate-100">
+                            {% for eval in recent_teacher_evals %}
+                            <tr class="hover:bg-slate-50 transition">
+                                <td class="py-2.5 px-3 font-bold text-slate-900">
+                                    {{ eval.teacher.user.get_full_name|default:eval.teacher.user.username }}
+                                </td>
+                                <td class="py-2.5 px-3 text-slate-700">
+                                    {{ eval.get_rubric_type_display }}
+                                </td>
+                                <td class="py-2.5 px-3 text-center font-bold text-slate-800">
+                                    {{ eval.total_score }} / {{ eval.max_score }} ({{ eval.percentage }}%)
+                                </td>
+                                <td class="py-2.5 px-3 text-center">
+                                    <span class="px-2 py-0.5 rounded-md text-[10px] font-black {% if eval.performance_level == 'Excellent' %}bg-emerald-100 text-emerald-800{% elif eval.performance_level == 'Proficient' %}bg-indigo-100 text-indigo-800{% elif eval.performance_level == 'Needs Improvement' %}bg-amber-100 text-amber-800{% else %}bg-rose-100 text-rose-800{% endif %}">
+                                        {{ eval.performance_level }}
+                                    </span>
+                                </td>
+                                <td class="py-2.5 px-3 text-slate-500">
+                                    {{ eval.evaluator.get_full_name|default:eval.evaluator.username|default:"Academic Director" }}
+                                </td>
+                                <td class="py-2.5 px-3 text-slate-600 max-w-xs truncate">
+                                    {{ eval.action_plan|default:"Standard pedagogical mentoring" }}
+                                </td>
+                                <td class="py-2.5 px-3 text-right">
+                                    <a href="{% url 'teachers:rubric_evaluation_detail' eval.id %}" class="text-indigo-600 hover:text-indigo-800 font-bold">
+                                        Appraisal <i class="fa-solid fa-arrow-right text-[10px]"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="7" class="py-6 text-center text-slate-400 italic">
+                                    No teacher rubric appraisals recorded yet this term.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- ========================================================================= -->
+    <!-- PILLAR 4: ARE OUR INTERVENTIONS & SUPERVISION IMPROVING PERFORMANCE? -->
+    <!-- ========================================================================= -->
+    <div class="bg-white rounded-3xl border border-slate-200/90 shadow-sm overflow-hidden">
+        <div class="p-6 bg-gradient-to-r from-teal-50/50 via-white to-emerald-50/40 border-b border-slate-200">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+                <div>
+                    <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-100 text-teal-800 text-xs font-bold uppercase tracking-wider mb-2">
+                        <i class="fa-solid fa-circle-question"></i> Management Question 4
+                    </div>
+                    <h2 class="text-xl sm:text-2xl font-black text-slate-900 tracking-tight flex items-center gap-2">
+                        Are our interventions and supervision actually improving performance?
+                    </h2>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1">
+                        Closed-loop proof of institutional impact: Tracking student recovery from <b>N/P ➔ S/E</b> and measured assessment score gains.
+                    </p>
+                </div>
+
+                <div class="text-right">
+                    <span class="text-xs text-slate-400 block font-medium">Measurable Student Recovery</span>
+                    <span class="text-2xl sm:text-3xl font-black text-teal-600">{{ effective_recovery_rate }}%</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="p-6 space-y-6">
+            <!-- 3 Closed Loop Impact Cards -->
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Lesson Monitoring Bounce-Back</span>
+                        <i class="fa-solid fa-rotate-left text-teal-500"></i>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="text-3xl font-black text-slate-900">{{ monitored_recovery_count }}</span>
+                        <span class="text-sm font-semibold text-slate-500">of {{ monitored_total_checked }} tracked</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                        Students who were flagged with <b>N</b> or <b>P</b> in earlier lessons and subsequently achieved <b>Satisfactory (S)</b> or <b>Excellent (E)</b> in subsequent monitoring.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Average Retest Score Gain</span>
+                        <i class="fa-solid fa-chart-line-up text-emerald-500"></i>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="text-3xl font-black text-emerald-600">+{{ avg_score_gain }}%</span>
+                        <span class="text-xs font-bold text-slate-400">score delta</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                        Average percentage point increase between initial trigger mark and follow-up retest mark following remedial tutorials.
+                    </p>
+                </div>
+
+                <div class="bg-slate-50 p-5 rounded-2xl border border-slate-200">
+                    <div class="flex items-center justify-between">
+                        <span class="text-xs font-bold text-slate-500 uppercase tracking-wider">Academic Return on Effort</span>
+                        <i class="fa-solid fa-award text-indigo-500"></i>
+                    </div>
+                    <div class="mt-2 flex items-baseline gap-2">
+                        <span class="text-3xl font-black text-indigo-600">{{ stability_pct }}%</span>
+                        <span class="text-xs font-bold text-slate-400">retention</span>
+                    </div>
+                    <p class="text-xs text-slate-500 mt-2 leading-relaxed">
+                        Proportion of student body maintaining healthy academic progress without unmanaged failure risk.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Executive Summary Takeaway for Owner / Leadership -->
+            <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white rounded-2xl p-6 border border-indigo-900/40">
+                <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                    <div>
+                        <h4 class="text-base font-extrabold text-white flex items-center gap-2">
+                            <i class="fa-solid fa-file-invoice text-emerald-400"></i> Executive Academic Assurance Certificate
+                        </h4>
+                        <p class="text-slate-300 text-xs mt-1 max-w-3xl leading-relaxed">
+                            This institution maintains active pedagogical surveillance under the Seattle Academy QA Framework. Early-warning student flags trigger systematic remedial tutorials and teacher supervision audits, ensuring verifiable learning outcomes and academic accountability.
+                        </p>
+                    </div>
+                    <div class="shrink-0 flex items-center gap-2">
+                        <button type="button" onclick="window.print()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold border border-white/20 transition">
+                            <i class="fa-solid fa-print mr-1.5"></i> Print Executive QA Summary
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+{% endblock %}

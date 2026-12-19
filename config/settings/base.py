@@ -3,7 +3,45 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
 
+try:
+    import dotenv
+    dotenv.load_dotenv(BASE_DIR / '.env')
+except Exception:
+    pass
+
 SECRET_KEY = os.environ.get('SECRET_KEY', 'django-insecure-ethiopian-school-saas-dev-key')
+
+# Trusted proxy IP addresses or subnets (default to localhost loopback)
+SECURE_PROXY_IPS = {'127.0.0.1', '::1'}
+
+# SMS Gateways (Hahu.io / SMSEthiopia / AfroMessage)
+HAHU_API_URL = os.environ.get('HAHU_API_URL', 'https://hahu.io/api/send/sms')
+HAHU_API_SECRET = os.environ.get('HAHU_API_SECRET', None)
+HAHU_DEVICE_ID = os.environ.get('HAHU_DEVICE_ID', None)
+HAHU_SIM_SLOT = int(os.environ.get('HAHU_SIM_SLOT', 1))
+HAHU_PRIORITY = int(os.environ.get('HAHU_PRIORITY', 1))
+SMSETHIOPIA_API_KEY = os.environ.get('SMSETHIOPIA_API_KEY', None)
+SMSETHIOPIA_STARTER_KEY = os.environ.get('SMSETHIOPIA_STARTER_KEY', None)
+SMS_DEV_PHONE = os.environ.get('SMS_DEV_PHONE', None)
+AFROMESSAGE_API_KEY = os.environ.get('AFROMESSAGE_API_KEY', None)
+
+# Telegram Bot (Free Push Notifications)
+TELEGRAM_BOT_TOKEN = os.environ.get('TELEGRAM_BOT_TOKEN', None)
+TELEGRAM_BOT_USERNAME = os.environ.get('TELEGRAM_BOT_USERNAME', None)
+TELEGRAM_POLLING_ENABLED = os.environ.get('TELEGRAM_POLLING_ENABLED', 'false').lower() in ('true', '1', 'yes')
+TELEGRAM_PROXY = os.environ.get('TELEGRAM_PROXY', os.environ.get('HTTPS_PROXY', os.environ.get('HTTP_PROXY', None)))
+TELEGRAM_CONNECT_TIMEOUT = int(os.environ.get('TELEGRAM_CONNECT_TIMEOUT', 4))
+TELEGRAM_READ_TIMEOUT = int(os.environ.get('TELEGRAM_READ_TIMEOUT', 8))
+
+# Email Gateway (100% Free via Gmail or Custom Domain SMTP)
+EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND', 'django.core.mail.backends.smtp.EmailBackend')
+EMAIL_HOST = os.environ.get('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.environ.get('EMAIL_PORT', 587))
+EMAIL_USE_TLS = os.environ.get('EMAIL_USE_TLS', 'True').lower() in ('true', '1')
+EMAIL_HOST_USER = os.environ.get('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.environ.get('DEFAULT_FROM_EMAIL', 'Seattle Academy <noreply@seattleacademy.edu.et>')
+EMAIL_TIMEOUT = int(os.environ.get('EMAIL_TIMEOUT', 10))
 
 DEBUG = True
 
@@ -95,6 +133,8 @@ MIDDLEWARE = [
 
     # Security: Redirect users with must_change_password=True to password change page
     'apps.accounts.middleware.ForcePasswordChangeMiddleware',
+    # User Active Presence Tracking
+    'apps.accounts.middleware.UserPresenceMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -184,6 +224,7 @@ REST_FRAMEWORK = {
     ],
     'DEFAULT_PERMISSION_CLASSES': [
         'rest_framework.permissions.IsAuthenticated',
+        'apps.api.permissions.IsPasswordChangeCompleted',
     ],
     'DEFAULT_THROTTLE_CLASSES': [
         'rest_framework.throttling.AnonRateThrottle',
@@ -239,6 +280,8 @@ SIMPLE_JWT = {
     'REFRESH_TOKEN_LIFETIME': timedelta(days=7),       # Refresh token valid for 7 days
     'ROTATE_REFRESH_TOKENS': True,                     # Issue a new refresh token on refresh
     'BLACKLIST_AFTER_ROTATION': False,
+    'CHECK_REVOKE_TOKEN': True,                        # Invalidate tokens if password hash changes
+    'REVOKE_TOKEN_CLAIM': 'hash_password',
     'AUTH_HEADER_TYPES': ('Bearer',),                  # Header format: Authorization: Bearer <token>
     'USER_ID_FIELD': 'id',
     'USER_ID_CLAIM': 'user_id',

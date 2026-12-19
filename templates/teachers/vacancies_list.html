@@ -1,0 +1,1113 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teacher Recruitment, Job Postings & Candidates | {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
+
+    <!-- Top Header Bar matching News & Gallery management style -->
+    <div class="bg-white rounded-3xl p-6 sm:p-8 shadow-sm border border-slate-200 flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6">
+        <div>
+            <div class="flex items-center gap-2 flex-wrap">
+                <span class="px-3 py-1 bg-emerald-50 text-emerald-700 rounded-full font-bold text-xs uppercase tracking-wider">
+                    <i class="fa-solid fa-briefcase text-emerald-600 mr-1"></i> Public Website &amp; HR Management
+                </span>
+                <span class="text-xs text-slate-400">&bull;</span>
+                <span class="text-xs text-slate-600 font-semibold">{{ school.name }}</span>
+            </div>
+            <h1 class="font-heading font-black text-2xl sm:text-3xl text-slate-900 mt-2">
+                Job Postings &amp; Applied Candidates
+            </h1>
+            <p class="text-slate-500 text-xs mt-1 max-w-2xl">
+                Publish and edit teaching positions on the live website, choose which roles appear on the main landing page, evaluate candidate credentials, and 1-click hire accepted faculty.
+            </p>
+        </div>
+
+        <div class="flex items-center gap-2.5 flex-wrap">
+            <a href="{% if school.code == 'SEA' or school.code == 'SEATTLE' %}{% url 'seattle_academy_home' %}#careers{% else %}{% url 'index' %}{% endif %}" target="_blank" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-arrow-up-right-from-square"></i> Main Landing Page
+            </a>
+            <a href="{% url 'seattle_academy_careers' %}" target="_blank" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center gap-2">
+                <i class="fa-solid fa-briefcase"></i> View Careers Portal
+            </a>
+            <a href="{% url 'manage_news' %}" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-newspaper"></i> Manage News
+            </a>
+            <a href="{% url 'manage_gallery' %}" class="px-4 py-2.5 bg-orange-500 hover:bg-orange-600 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-images"></i> Manage Gallery
+            </a>
+            <button type="button" onclick="openCreateVacancyModal()" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-md inline-flex items-center gap-2 cursor-pointer">
+                <i class="fa-solid fa-plus"></i> Post New Job Vacancy
+            </button>
+        </div>
+    </div>
+
+    <!-- Notification Messages -->
+    {% if messages %}
+    <div class="space-y-2">
+        {% for message in messages %}
+        <div class="p-4 rounded-2xl text-xs font-bold flex items-center gap-3 {% if message.tags == 'error' %}bg-rose-50 border border-rose-200 text-rose-800{% else %}bg-emerald-50 border border-emerald-200 text-emerald-800{% endif %}">
+            <i class="fa-solid {% if message.tags == 'error' %}fa-circle-exclamation text-rose-500{% else %}fa-circle-check text-emerald-500{% endif %} text-base shrink-0"></i>
+            <span>{{ message }}</span>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Metric / KPI Summary Cards -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <!-- 1. Total Vacancies -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Positions</p>
+                <p class="text-2xl font-black text-slate-900 mt-1">{{ total_vacancies }}</p>
+                <span class="text-[10px] text-slate-500 font-medium">All recorded roles</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+        </div>
+
+        <!-- 2. Active Open Positions -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">Active Open Roles</p>
+                <p class="text-2xl font-black text-emerald-700 mt-1">{{ open_vacancies_count }}</p>
+                <span class="text-[10px] text-emerald-600/80 font-medium">Accepting applications</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-bullhorn"></i>
+            </div>
+        </div>
+
+        <!-- 3. Showcased on Main Home Page -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-[11px] font-bold text-amber-600 uppercase tracking-wider">On Main Home Page</p>
+                <p class="text-2xl font-black text-amber-600 mt-1 flex items-center gap-1.5">
+                    <span>{{ featured_vacancies_count }}</span>
+                    <i class="fa-solid fa-star text-sm text-amber-500"></i>
+                </p>
+                <span class="text-[10px] text-slate-500 font-medium">{{ hidden_vacancies_count }} full portal only</span>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-house-chimney"></i>
+            </div>
+        </div>
+
+        <!-- 4. Total Candidates -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex items-center justify-between">
+            <div>
+                <p class="text-[11px] font-bold text-blue-600 uppercase tracking-wider">Candidates Applied</p>
+                <p class="text-2xl font-black text-blue-600 mt-1">{{ total_applications }}</p>
+                <button type="button" onclick="switchTab('candidates')" class="text-[10px] text-blue-600 hover:underline font-bold cursor-pointer">Review applications &rarr;</button>
+            </div>
+            <div class="w-12 h-12 rounded-2xl bg-blue-50 text-blue-600 flex items-center justify-center text-xl shrink-0">
+                <i class="fa-solid fa-users"></i>
+            </div>
+        </div>
+    </div>
+
+    <!-- Top Management Tabs -->
+    <div class="flex items-center border-b border-slate-200 gap-4">
+        <button id="tab-btn-vacancies" type="button" onclick="switchTab('vacancies')" 
+                class="pb-3 text-sm font-bold flex items-center gap-2 border-b-2 border-emerald-600 text-emerald-600 transition cursor-pointer">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Job Vacancies &amp; Postings</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800">{{ total_vacancies }}</span>
+        </button>
+        <button id="tab-btn-candidates" type="button" onclick="switchTab('candidates')" 
+                class="pb-3 text-sm font-bold flex items-center gap-2 border-b-2 border-transparent text-slate-500 hover:text-slate-800 transition cursor-pointer">
+            <i class="fa-solid fa-users"></i>
+            <span>All Applied Candidates</span>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-100 text-blue-800">{{ total_applications }}</span>
+        </button>
+    </div>
+
+    <!-- TAB 1: JOB VACANCIES & POSTINGS -->
+    <div id="tab-content-vacancies" class="space-y-6">
+        
+        <!-- Controls & Filters Bar -->
+        <div class="bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="flex items-center gap-3 flex-wrap w-full md:w-auto">
+                <!-- Search Box -->
+                <div class="relative w-full sm:w-64">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" id="vacancySearchInput" onkeyup="filterVacancyCards()" placeholder="Search position or subject..." 
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-3 py-2 text-xs text-slate-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500">
+                </div>
+
+                <!-- Status Filter -->
+                <select id="vacancyStatusFilter" onchange="filterVacancyCards()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                    <option value="ALL">All Statuses</option>
+                    <option value="OPEN">Open (Accepting)</option>
+                    <option value="UNDER_REVIEW">Under Review</option>
+                    <option value="FILLED">Position Filled</option>
+                    <option value="CLOSED">Closed</option>
+                    <option value="DRAFT">Draft</option>
+                </select>
+
+                <!-- Home Page Visibility Filter -->
+                <select id="vacancyVisibilityFilter" onchange="filterVacancyCards()" class="bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer">
+                    <option value="ALL">All Visibilities</option>
+                    <option value="FEATURED">⭐ On Main Home Page</option>
+                    <option value="HIDDEN">Careers Portal Only</option>
+                </select>
+            </div>
+
+            <div class="flex items-center gap-3 self-end md:self-auto">
+                <span class="text-xs text-slate-400 font-medium" id="vacanciesVisibleCounter">Showing {{ vacancies.count }} vacancies</span>
+                <button type="button" onclick="openCreateVacancyModal()" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition flex items-center gap-2 shadow-sm cursor-pointer">
+                    <i class="fa-solid fa-plus"></i> Add Vacancy
+                </button>
+            </div>
+        </div>
+
+        <!-- Vacancies Cards Grid -->
+        <div id="vacanciesGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            {% for vac in vacancies %}
+            <div class="vacancy-card bg-white rounded-3xl shadow-sm border border-slate-200/90 p-6 flex flex-col justify-between hover:border-emerald-300 hover:shadow-md transition relative group overflow-hidden"
+                 data-id="{{ vac.id }}"
+                 data-title="{{ vac.title|lower }}"
+                 data-dept="{% if vac.department %}{{ vac.department.name|lower }}{% endif %}"
+                 data-subj="{% if vac.subject %}{{ vac.subject.name|lower }}{% endif %}"
+                 data-qual="{{ vac.required_qualification|lower }}"
+                 data-status="{{ vac.status }}"
+                 data-featured="{% if vac.is_featured %}true{% else %}false{% endif %}">
+                
+                <!-- Safe Data Anchor for JS Modal (Prevents quote escaping syntax errors) -->
+                <input type="hidden" id="vac-data-{{ vac.id }}"
+                       data-id="{{ vac.id }}"
+                       data-title="{{ vac.title|escape }}"
+                       data-dept="{% if vac.department %}{{ vac.department.id }}{% endif %}"
+                       data-subj="{% if vac.subject %}{{ vac.subject.id }}{% endif %}"
+                       data-qual="{{ vac.required_qualification|escape }}"
+                       data-exp="{{ vac.min_years_experience }}"
+                       data-emp="{{ vac.employment_type }}"
+                       data-pos="{{ vac.open_positions }}"
+                       data-deadline="{{ vac.application_deadline|date:'Y-m-d' }}"
+                       data-status="{{ vac.status }}"
+                       data-featured="{% if vac.is_featured %}true{% else %}false{% endif %}"
+                       data-desc="{{ vac.description|escape }}"
+                       data-reqs="{{ vac.requirements|default:''|escape }}">
+
+                <div>
+                    <!-- Top Ribbon: Home Page Visibility Toggle & Status Badge -->
+                    <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-slate-100">
+                        <!-- 1-Click Home Page Visibility Toggle -->
+                        <form method="post" class="inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="toggle_featured">
+                            <input type="hidden" name="vacancy_id" value="{{ vac.id }}">
+                            <button type="submit" 
+                                    class="px-2.5 py-1 rounded-xl text-[10px] font-black uppercase tracking-wider transition flex items-center gap-1.5 cursor-pointer {% if vac.is_featured %}bg-amber-50 text-amber-700 border border-amber-200 hover:bg-amber-100{% else %}bg-slate-100 text-slate-500 border border-slate-200 hover:bg-slate-200{% endif %}"
+                                    title="Click to toggle whether this role appears on the main landing page">
+                                {% if vac.is_featured %}
+                                <i class="fa-solid fa-star text-amber-500"></i>
+                                <span>On Home Page</span>
+                                {% else %}
+                                <i class="fa-solid fa-eye-slash text-slate-400"></i>
+                                <span>Careers Only</span>
+                                {% endif %}
+                            </button>
+                        </form>
+
+                        <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider
+                            {% if vac.status == 'OPEN' %}bg-emerald-100 text-emerald-800
+                            {% elif vac.status == 'UNDER_REVIEW' %}bg-amber-100 text-amber-800
+                            {% elif vac.status == 'FILLED' %}bg-blue-100 text-blue-800
+                            {% elif vac.status == 'CLOSED' %}bg-rose-100 text-rose-800
+                            {% else %}bg-slate-100 text-slate-700{% endif %}">
+                            {{ vac.get_status_display }}
+                        </span>
+                    </div>
+
+                    <!-- Title & Department/Subject Badges -->
+                    <h3 class="text-base font-bold text-slate-900 leading-snug group-hover:text-emerald-700 transition">{{ vac.title }}</h3>
+                    
+                    <div class="flex items-center gap-1.5 flex-wrap mt-2">
+                        {% if vac.department %}
+                        <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[10px]">
+                            <i class="fa-solid fa-sitemap mr-0.5"></i> {{ vac.department.name }}
+                        </span>
+                        {% endif %}
+                        {% if vac.subject %}
+                        <span class="px-2 py-0.5 rounded-lg bg-blue-50 text-blue-700 font-bold text-[10px]">
+                            <i class="fa-solid fa-book-open mr-0.5"></i> {{ vac.subject.name }}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-xs text-slate-600 mt-2.5 line-clamp-2 leading-relaxed">{{ vac.description }}</p>
+
+                    <!-- Requirements summary -->
+                    <div class="mt-4 pt-3.5 border-t border-slate-100 space-y-2 text-xs text-slate-600">
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400 font-medium">Qualification:</span>
+                            <span class="font-bold text-slate-800 text-right truncate max-w-[170px]" title="{{ vac.required_qualification }}">{{ vac.required_qualification }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400 font-medium">Experience:</span>
+                            <span class="font-bold text-slate-800">{{ vac.min_years_experience }} year(s)</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400 font-medium">Positions &amp; Type:</span>
+                            <span class="font-bold text-slate-800">{{ vac.open_positions }} &bull; {{ vac.get_employment_type_display }}</span>
+                        </div>
+                        <div class="flex items-center justify-between">
+                            <span class="text-slate-400 font-medium">Deadline:</span>
+                            <span class="font-bold text-slate-800 flex items-center gap-1">
+                                <i class="fa-solid fa-calendar-day text-slate-400 text-[11px]"></i>
+                                {{ vac.application_deadline|date:"M d, Y" }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Footer Action Section (Clean 2-row layout that never overflows) -->
+                <div class="mt-5 space-y-2.5">
+                    <!-- Row 1: Candidate Count & Compact Status Dropdown -->
+                    <div class="pt-3.5 border-t border-slate-100 flex items-center justify-between gap-2">
+                        <a href="{% url 'teachers:vacancy_detail' vacancy_id=vac.id %}" 
+                           class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs font-bold transition shrink-0"
+                           title="View candidates for this role">
+                            <span class="w-5 h-5 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-black">{{ vac.applications_count }}</span>
+                            <span>Candidate(s)</span>
+                        </a>
+
+                        <!-- Compact Status Changer -->
+                        <form method="post" class="inline-flex items-center">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="toggle_status">
+                            <input type="hidden" name="vacancy_id" value="{{ vac.id }}">
+                            <select name="status" onchange="this.form.submit()" 
+                                    class="text-[11px] font-bold bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-1 text-slate-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer hover:bg-slate-100 transition"
+                                    title="Quick change vacancy recruitment status">
+                                <option value="OPEN" {% if vac.status == 'OPEN' %}selected{% endif %}>🟢 Open</option>
+                                <option value="UNDER_REVIEW" {% if vac.status == 'UNDER_REVIEW' %}selected{% endif %}>🟡 Under Review</option>
+                                <option value="FILLED" {% if vac.status == 'FILLED' %}selected{% endif %}>🔵 Filled</option>
+                                <option value="CLOSED" {% if vac.status == 'CLOSED' %}selected{% endif %}>🔴 Closed</option>
+                                <option value="DRAFT" {% if vac.status == 'DRAFT' %}selected{% endif %}>⚪ Draft</option>
+                            </select>
+                        </form>
+                    </div>
+
+                    <!-- Row 2: Full-width Action Toolbar (Edit + View Details + Delete) -->
+                    <div class="flex items-center gap-2">
+                        <!-- Primary EDIT BUTTON (Reliable ID-based handler) -->
+                        <button type="button" 
+                                onclick="openEditVacancyModal('{{ vac.id }}')" 
+                                class="flex-1 py-2 px-3 rounded-xl bg-blue-50 hover:bg-blue-100 active:bg-blue-200 text-blue-700 border border-blue-200/80 font-bold text-xs transition flex items-center justify-center gap-1.5 shadow-2xs cursor-pointer"
+                                title="Edit vacancy information, specifications, and home page showcase">
+                            <i class="fa-solid fa-pen-to-square text-blue-600 text-[11px]"></i>
+                            <span>Edit</span>
+                        </button>
+
+                        <!-- Manage Details Link -->
+                        <a href="{% url 'teachers:vacancy_detail' vacancy_id=vac.id %}" 
+                           class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 flex items-center justify-center text-xs font-bold transition shrink-0" 
+                           title="View full details & applicants">
+                            <i class="fa-solid fa-folder-open text-slate-600"></i>
+                        </a>
+
+                        <!-- Delete Vacancy Form -->
+                        <form method="post" onsubmit="return confirm('Are you sure you want to delete vacancy \'{{ vac.title|escapejs }}\'? This will also delete any associated candidate applications.');" class="inline shrink-0">
+                            {% csrf_token %}
+                            <input type="hidden" name="action" value="delete_vacancy">
+                            <input type="hidden" name="vacancy_id" value="{{ vac.id }}">
+                            <button type="submit" 
+                                    class="w-8 h-8 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 flex items-center justify-center text-xs font-bold transition cursor-pointer" 
+                                    title="Delete vacancy">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <div class="col-span-full bg-white rounded-3xl border border-slate-200 p-12 text-center text-slate-400">
+                <i class="fa-solid fa-briefcase text-4xl mb-3 text-slate-300"></i>
+                <h3 class="font-bold text-slate-700 text-base">No Teacher Vacancies Currently Published</h3>
+                <p class="text-xs text-slate-500 mt-1">Click the button below to post your first teaching vacancy to the website.</p>
+                <button type="button" onclick="openCreateVacancyModal()" class="mt-4 px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-sm inline-flex items-center gap-2 cursor-pointer">
+                    <i class="fa-solid fa-plus"></i> Publish New Vacancy
+                </button>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- TAB 2: APPLIED CANDIDATES PIPELINE -->
+    <div id="tab-content-candidates" class="hidden space-y-6">
+        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 bg-white rounded-3xl p-5 border border-slate-200/90 shadow-sm">
+            <div>
+                <h2 class="text-base font-bold text-slate-900">Candidate Applications Pipeline ({{ all_applications.count }})</h2>
+                <p class="text-xs text-slate-500">Every candidate who submitted their resume and credentials via the public website careers portal.</p>
+            </div>
+            
+            <!-- Live Search Input -->
+            <div class="w-full sm:w-72">
+                <div class="relative">
+                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-3 text-slate-400 text-xs"></i>
+                    <input type="text" id="candidateSearchInput" onkeyup="filterCandidateTable()" placeholder="Search by name, role, email..." 
+                           class="w-full bg-slate-50 border border-slate-200 rounded-xl pl-9 pr-4 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+                </div>
+            </div>
+        </div>
+
+        <!-- Candidate Applications Table -->
+        <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 overflow-hidden">
+            <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs" id="candidatesTable">
+                    <thead>
+                        <tr class="bg-slate-50 border-b border-slate-200 text-slate-500 uppercase tracking-wider font-bold">
+                            <th class="p-4">Candidate &amp; CV</th>
+                            <th class="p-4">Position Applied</th>
+                            <th class="p-4">Contact Info</th>
+                            <th class="p-4">Qualifications</th>
+                            <th class="p-4">Scores (Test / Interview)</th>
+                            <th class="p-4">Status</th>
+                            <th class="p-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-100">
+                        {% for app in all_applications %}
+                        <tr class="hover:bg-slate-50/70 transition candidate-row" 
+                            data-search="{{ app.full_name|lower }} {{ app.vacancy.title|lower }} {{ app.email|lower }} {{ app.phone }}">
+                            
+                            <!-- Safe Candidate Data Anchor -->
+                            <!-- Safe Candidate Data Anchor -->
+                            <td class="hidden">
+                                <input type="hidden" id="cand-data-{{ app.id }}"
+                                       data-id="{{ app.id }}"
+                                       data-name="{{ app.full_name|escape }}"
+                                       data-status="{{ app.status }}"
+                                       data-test-date="{{ app.test_date|date:'Y-m-d'|default:'' }}"
+                                       data-test-score="{{ app.test_score|default:'' }}"
+                                       data-interview-date="{{ app.interview_date|date:'Y-m-d'|default:'' }}"
+                                       data-interview-time="{{ app.interview_time|default:'' }}"
+                                       data-interview-mode="{{ app.interview_mode|default:'IN_PERSON' }}"
+                                       data-interview-location="{{ app.interview_location|default:''|escape }}"
+                                       data-interview-score="{{ app.interview_score|default:'' }}"
+                                       data-guest-video-url="{{ app.guest_video_url|default:'' }}"
+                                       data-notes="{{ app.interviewer_notes|default:''|escape }}">
+                            </td>
+
+                            <td class="p-4">
+                                <span class="font-bold text-slate-900 block text-sm">{{ app.full_name }}</span>
+                                <span class="text-[10px] text-slate-400">Applied {{ app.created_at|date:"M d, Y" }}</span>
+                                {% if app.cv_resume %}
+                                <a href="{{ app.cv_resume.url }}" target="_blank" class="text-[11px] text-blue-600 hover:text-blue-700 font-bold flex items-center gap-1 mt-1">
+                                    <i class="fa-solid fa-file-pdf text-rose-500"></i> Download CV / Resume
+                                </a>
+                                {% else %}
+                                <span class="text-[10px] text-slate-400 italic block mt-0.5">No CV uploaded</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4">
+                                <span class="font-bold text-slate-800 block">{{ app.vacancy.title }}</span>
+                                <span class="text-[10px] text-slate-500">{{ app.vacancy.get_employment_type_display }}</span>
+                            </td>
+                            <td class="p-4 text-slate-600">
+                                <div><a href="mailto:{{ app.email }}" class="hover:underline font-medium text-slate-700">{{ app.email }}</a></div>
+                                <div class="text-[11px] text-slate-500 mt-0.5"><a href="tel:{{ app.phone }}">{{ app.phone }}</a></div>
+                            </td>
+                            <td class="p-4">
+                                <span class="font-semibold text-slate-800 block">{{ app.highest_qualification }}</span>
+                                <span class="text-[11px] text-slate-500">{{ app.years_of_experience }} year(s) experience</span>
+                                {% if app.specialization %}
+                                <span class="text-[10px] text-slate-400 block mt-0.5">{{ app.specialization }}</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 text-slate-600">
+                                {% if app.test_score is not None %}
+                                <div>Test: <strong class="text-slate-800">{{ app.test_score }}%</strong></div>
+                                {% endif %}
+                                {% if app.interview_score is not None %}
+                                <div>Interview: <strong class="text-slate-800">{{ app.interview_score }}%</strong></div>
+                                {% endif %}
+
+                                {% if app.interview_date %}
+                                    {% if app.interview_mode == 'VIDEO_CALL' %}
+                                    <div class="mt-1.5 p-2 rounded-xl bg-indigo-50/90 border border-indigo-100 text-[10px] space-y-1">
+                                        <div class="font-bold text-indigo-700 flex items-center gap-1">
+                                            <i class="fa-solid fa-video text-indigo-600"></i> Video Interview
+                                        </div>
+                                        <div class="text-slate-600 font-medium">
+                                            {{ app.interview_date|date:"M d, Y" }} at {{ app.interview_time|default:"10:00 AM" }}
+                                        </div>
+                                        <div class="flex items-center gap-1 pt-0.5">
+                                            {% if app.video_meeting %}
+                                            <a href="{% url 'video_calls:room' app.video_meeting.id %}" target="_blank" 
+                                               class="px-2 py-0.5 rounded-md bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[9px] inline-flex items-center gap-1 shadow-2xs">
+                                                <i class="fa-solid fa-play text-[8px]"></i> Host Room
+                                            </a>
+                                            {% endif %}
+                                            {% if app.guest_video_url %}
+                                            <button type="button" 
+                                                    onclick="navigator.clipboard.writeText('{{ app.guest_video_url|escapejs }}'); alert('Guest Interview Video Link copied to clipboard:\n{{ app.guest_video_url|escapejs }}');"
+                                                    class="px-2 py-0.5 rounded-md bg-white hover:bg-slate-100 border border-slate-200 text-slate-700 font-bold text-[9px] inline-flex items-center gap-1 cursor-pointer" 
+                                                    title="Copy 1-Click Guest Link">
+                                                <i class="fa-solid fa-link text-[8px]"></i> Copy Guest Link
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% else %}
+                                    <div class="mt-1.5 p-2 rounded-xl bg-amber-50/90 border border-amber-100 text-[10px] space-y-0.5">
+                                        <div class="font-bold text-amber-800 flex items-center gap-1">
+                                            <i class="fa-solid fa-building text-amber-600"></i> In-Person Interview
+                                        </div>
+                                        <div class="text-slate-600 font-medium">
+                                            {{ app.interview_date|date:"M d, Y" }} at {{ app.interview_time|default:"10:00 AM" }}
+                                        </div>
+                                        <div class="text-[9px] text-slate-500 truncate max-w-[150px]" title="{{ app.interview_location }}">
+                                            <i class="fa-solid fa-location-dot text-slate-400"></i> {{ app.interview_location|default:"Campus Office" }}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                {% elif app.test_score is None and app.interview_score is None %}
+                                <span class="text-slate-400 italic text-[11px]">Pending review</span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4">
+                                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider block w-max
+                                    {% if app.status == 'ACCEPTED' %}bg-emerald-100 text-emerald-800
+                                    {% elif app.status == 'OFFERED' %}bg-blue-100 text-blue-800
+                                    {% elif app.status == 'SHORTLISTED' %}bg-indigo-100 text-indigo-800
+                                    {% elif app.status == 'REJECTED' %}bg-rose-100 text-rose-800
+                                    {% elif app.status == 'UNDER_REVIEW' %}bg-amber-100 text-amber-800
+                                    {% else %}bg-slate-100 text-slate-700{% endif %}">
+                                    {{ app.get_status_display }}
+                                </span>
+                                {% if app.converted_teacher %}
+                                <span class="block text-[10px] text-emerald-600 font-bold mt-1">
+                                    <i class="fa-solid fa-check"></i> Hired: {{ app.converted_teacher.employee_id }}
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td class="p-4 text-right space-x-1 whitespace-nowrap">
+                                <!-- Evaluate Button -->
+                                <button type="button" 
+                                        onclick="openCandidateModal('{{ app.id }}')" 
+                                        class="px-3 py-1.5 rounded-xl border border-slate-200 text-slate-700 hover:bg-slate-100 font-bold transition text-xs inline-flex items-center gap-1.5 cursor-pointer">
+                                    <i class="fa-solid fa-pen-to-square text-blue-600"></i> Evaluate
+                                </button>
+
+                                {% if not app.converted_teacher %}
+                                <!-- 1-Click Convert Candidate to Teacher -->
+                                <form method="post" action="{% url 'teachers:convert_candidate' application_id=app.id %}" class="inline" onsubmit="return confirm('Hire candidate {{ app.full_name|escapejs }}? This will automatically generate a staff account, assign an Employee ID, and onboard them into the active faculty directory.');">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{% url 'teachers:vacancies_list' %}">
+                                    <button type="submit" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold transition text-xs inline-flex items-center gap-1.5 shadow-sm cursor-pointer">
+                                        <i class="fa-solid fa-user-check"></i> Hire
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="7" class="p-12 text-center text-slate-400">
+                                <i class="fa-solid fa-inbox text-4xl mb-3 text-slate-300"></i>
+                                <p class="font-bold text-slate-600">No Candidate Applications Received Yet</p>
+                                <p class="text-xs text-slate-400 mt-1">When prospective teachers apply on the website at /seattle-academy/careers/, their applications will appear here instantly.</p>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Modal: Create / Post New Vacancy -->
+<div id="createVacancyModal" onclick="if(event.target === this) closeCreateVacancyModal();" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-bullhorn text-emerald-600"></i> Publish New Teaching Vacancy
+            </h3>
+            <button type="button" onclick="closeCreateVacancyModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form method="post" class="space-y-4 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="create_vacancy">
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Position / Vacancy Title <span class="text-rose-500">*</span></label>
+                <input type="text" name="title" required placeholder="e.g. Senior Secondary Mathematics Teacher (Grades 10–12)" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs focus:ring-2 focus:ring-emerald-500 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Department</label>
+                    <select name="department_id" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs cursor-pointer">
+                        <option value="">-- General / School-Wide --</option>
+                        {% for d in departments %}
+                        <option value="{{ d.id }}">{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Target Subject</label>
+                    <select name="subject_id" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs cursor-pointer">
+                        <option value="">-- General Subject --</option>
+                        {% for s in subjects %}
+                        <option value="{{ s.id }}">{{ s.name }} (Grade {{ s.grade.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Required Qualification <span class="text-rose-500">*</span></label>
+                    <input type="text" name="required_qualification" required placeholder="e.g. B.Sc. or M.Sc. in Mathematics Education" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Min Years Experience</label>
+                    <input type="number" name="min_years_experience" value="2" min="0" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Open Positions</label>
+                    <input type="number" name="open_positions" value="1" min="1" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Employment Type</label>
+                    <select name="employment_type" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs cursor-pointer">
+                        {% for val, label in employment_types %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Deadline <span class="text-rose-500">*</span></label>
+                    <input type="date" name="application_deadline" value="{{ default_deadline }}" required class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs">
+                </div>
+            </div>
+
+            <!-- Home Page Visibility Toggle -->
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-2xl">
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" id="create_is_featured" name="is_featured" checked class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer">
+                    <label for="create_is_featured" class="text-xs font-bold text-slate-800 cursor-pointer select-none flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i> Showcase on Main Landing Page (Seattle Academy Home Page)
+                    </label>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1 ml-7">
+                    When enabled, this opening is featured directly in the "Teaching Careers &amp; Vacancies" section on the front website page.
+                </p>
+            </div>
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Job Description</label>
+                <textarea name="description" rows="3" placeholder="Outline primary duties, teaching standards, and classroom responsibilities..." class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs"></textarea>
+            </div>
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Candidate Requirements</label>
+                <textarea name="requirements" rows="2" placeholder="Key certifications, language skills, or teaching pedagogy expectations..." class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs"></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeCreateVacancyModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-md transition cursor-pointer">
+                    Publish Position
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: EDIT Existing Vacancy -->
+<div id="editVacancyModal" onclick="if(event.target === this) closeEditVacancyModal();" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl max-w-xl w-full p-6 sm:p-8 shadow-2xl border border-slate-200 max-h-[90vh] overflow-y-auto">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <div>
+                <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-blue-600"></i> Edit Teaching Vacancy
+                </h3>
+                <p id="editModalSubTitle" class="text-xs text-slate-500 font-semibold mt-0.5">Modify role specifications and main page visibility</p>
+            </div>
+            <button type="button" onclick="closeEditVacancyModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form method="post" class="space-y-4 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="edit_vacancy">
+            <input type="hidden" id="edit_vacancy_id" name="vacancy_id" value="">
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Position / Vacancy Title <span class="text-rose-500">*</span></label>
+                <input type="text" id="edit_title" name="title" required class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs focus:ring-2 focus:ring-blue-500 focus:outline-none">
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Department</label>
+                    <select id="edit_department_id" name="department_id" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs cursor-pointer">
+                        <option value="">-- General / School-Wide --</option>
+                        {% for d in departments %}
+                        <option value="{{ d.id }}">{{ d.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Target Subject</label>
+                    <select id="edit_subject_id" name="subject_id" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs cursor-pointer">
+                        <option value="">-- General Subject --</option>
+                        {% for s in subjects %}
+                        <option value="{{ s.id }}">{{ s.name }} (Grade {{ s.grade.name }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Required Qualification <span class="text-rose-500">*</span></label>
+                    <input type="text" id="edit_required_qualification" name="required_qualification" required class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Min Years Experience</label>
+                    <input type="number" id="edit_min_years_experience" name="min_years_experience" min="0" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Open Positions</label>
+                    <input type="number" id="edit_open_positions" name="open_positions" min="1" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Employment Type</label>
+                    <select id="edit_employment_type" name="employment_type" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs cursor-pointer">
+                        {% for val, label in employment_types %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Status</label>
+                    <select id="edit_status" name="status" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs font-bold text-slate-800 cursor-pointer">
+                        {% for val, label in vacancy_statuses %}
+                        <option value="{{ val }}">{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Application Deadline <span class="text-rose-500">*</span></label>
+                <input type="date" id="edit_application_deadline" name="application_deadline" required class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs">
+            </div>
+
+            <!-- Home Page Visibility Toggle in Edit -->
+            <div class="p-3 bg-amber-50/70 border border-amber-200 rounded-2xl">
+                <div class="flex items-center gap-3">
+                    <input type="checkbox" id="edit_is_featured" name="is_featured" class="w-4 h-4 text-emerald-600 rounded border-slate-300 focus:ring-emerald-500 cursor-pointer">
+                    <label for="edit_is_featured" class="text-xs font-bold text-slate-800 cursor-pointer select-none flex items-center gap-1.5">
+                        <i class="fa-solid fa-star text-amber-500"></i> Showcase on Main Landing Page (Seattle Academy Home Page)
+                    </label>
+                </div>
+                <p class="text-[10px] text-slate-500 mt-1 ml-7">
+                    Checked positions appear in the highlighted careers section on the front homepage. Unchecked positions remain available on the dedicated Careers Portal.
+                </p>
+            </div>
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Job Description</label>
+                <textarea id="edit_description" name="description" rows="3" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs"></textarea>
+            </div>
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Candidate Requirements</label>
+                <textarea id="edit_requirements" name="requirements" rows="2" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs"></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeEditVacancyModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md transition cursor-pointer">
+                    Save Changes
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Modal: Evaluate Candidate Application -->
+<div id="evaluateCandidateModal" onclick="if(event.target === this) closeCandidateModal();" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-sm hidden p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-200">
+        <div class="flex items-center justify-between pb-4 border-b border-slate-100 mb-5">
+            <div>
+                <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-blue-600"></i> Evaluate Candidate
+                </h3>
+                <p id="evalModalCandidateName" class="text-xs text-slate-500 font-semibold mt-0.5"></p>
+            </div>
+            <button type="button" onclick="closeCandidateModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <form id="evalCandidateForm" method="post" action="" class="space-y-4 text-xs">
+            {% csrf_token %}
+            <input type="hidden" name="next" value="{% url 'teachers:vacancies_list' %}">
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Recruitment Status</label>
+                <select id="eval_status" name="status" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 text-xs font-bold text-slate-800 cursor-pointer">
+                    {% for val, label in candidate_statuses %}
+                    <option value="{{ val }}">{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Written Test Date</label>
+                    <input type="date" id="eval_test_date" name="test_date" class="w-full rounded-xl border border-slate-300 p-2.5 bg-slate-50 text-xs">
+                </div>
+                <div>
+                    <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Test Score (%)</label>
+                    <input type="number" id="eval_test_score" name="test_score" step="0.1" min="0" max="100" placeholder="e.g. 85.5" class="w-full rounded-xl border border-slate-300 p-2.5 bg-slate-50 text-xs">
+                </div>
+            </div>
+
+            <!-- Dual-Mode Interview Scheduling (In-Person vs Remote Video Call) -->
+            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200/90 space-y-3">
+                <div class="flex items-center justify-between">
+                    <span class="font-bold uppercase tracking-wider text-slate-800 text-[11px] flex items-center gap-1.5">
+                        <i class="fa-solid fa-headset text-indigo-600"></i> Interview Scheduling &amp; Assessment
+                    </span>
+                    <span class="text-[10px] text-indigo-700 bg-indigo-100/70 px-2.5 py-0.5 rounded-full font-bold">Dual Mode: In-Person / Video</span>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Interview Mode</label>
+                        <select id="eval_interview_mode" name="interview_mode" onchange="toggleInterviewModeUI()" class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs font-bold text-slate-800 cursor-pointer">
+                            <option value="IN_PERSON">🏛️ In-Person (Campus Office)</option>
+                            <option value="VIDEO_CALL">📹 Remote Video Call (1-Click Guest Access)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Interview Score (%)</label>
+                        <input type="number" id="eval_interview_score" name="interview_score" step="0.1" min="0" max="100" placeholder="e.g. 90.0" class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Interview Date</label>
+                        <input type="date" id="eval_interview_date" name="interview_date" class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs">
+                    </div>
+                    <div>
+                        <label class="block font-bold text-slate-700 mb-1">Time Slot / Window</label>
+                        <input type="text" id="eval_interview_time" name="interview_time" placeholder="e.g. 10:00 AM" class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs">
+                    </div>
+                </div>
+
+                <!-- In-Person Location Input -->
+                <div id="evalInterviewLocationContainer">
+                    <label class="block font-bold text-slate-700 mb-1">Campus Room / Location</label>
+                    <input type="text" id="eval_interview_location" name="interview_location" placeholder="e.g. Principal's Office, Academic Building B, Room 204" class="w-full rounded-xl border border-slate-300 p-2.5 bg-white text-xs">
+                </div>
+
+                <!-- Video Call Notice -->
+                <div id="evalVideoCallNotice" class="hidden p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] space-y-1">
+                    <div class="font-bold flex items-center gap-1.5 text-indigo-700">
+                        <i class="fa-solid fa-video text-indigo-600"></i> Automated 1-Click Guest Video Room
+                    </div>
+                    <p class="text-[10px] text-indigo-800/90 leading-relaxed">
+                        A secure, encrypted video conference room will be created automatically. The guest link with <strong>no password or login required</strong> will be dispatched to candidate's email &amp; phone via SMS.
+                    </p>
+                    <div id="evalExistingGuestLink" class="hidden mt-2 pt-2 border-t border-indigo-200/80 flex items-center justify-between gap-2">
+                        <span class="text-[10px] text-slate-600 font-mono truncate max-w-[280px]" id="evalGuestUrlText"></span>
+                        <button type="button" onclick="copyEvalGuestLink()" class="px-2.5 py-1 rounded-lg bg-indigo-600 text-white text-[10px] font-bold hover:bg-indigo-700 cursor-pointer shadow-2xs">
+                            <i class="fa-solid fa-copy mr-1"></i> Copy Link
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <label class="block font-bold uppercase tracking-wider text-slate-700 mb-1">Interviewer Notes &amp; Recommendations</label>
+                <textarea id="eval_notes" name="interviewer_notes" rows="3" placeholder="Pedagogical strengths, demo lesson feedback, language fluency..." class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 text-xs"></textarea>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100 flex items-center justify-end gap-3">
+                <button type="button" onclick="closeCandidateModal()" class="px-5 py-2.5 rounded-xl border border-slate-200 text-slate-600 hover:bg-slate-50 font-bold cursor-pointer">
+                    Cancel
+                </button>
+                <button type="submit" class="px-6 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-md transition cursor-pointer">
+                    Save Evaluation
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Tab switching with visual state persistence
+    function switchTab(tab) {
+        const vacBtn = document.getElementById('tab-btn-vacancies');
+        const candBtn = document.getElementById('tab-btn-candidates');
+        const vacContent = document.getElementById('tab-content-vacancies');
+        const candContent = document.getElementById('tab-content-candidates');
+
+        if (!vacBtn || !candBtn || !vacContent || !candContent) return;
+
+        if (tab === 'vacancies') {
+            vacBtn.classList.add('border-emerald-600', 'text-emerald-600');
+            vacBtn.classList.remove('border-transparent', 'text-slate-500');
+            candBtn.classList.add('border-transparent', 'text-slate-500');
+            candBtn.classList.remove('border-emerald-600', 'text-emerald-600');
+
+            vacContent.classList.remove('hidden');
+            candContent.classList.add('hidden');
+        } else {
+            candBtn.classList.add('border-emerald-600', 'text-emerald-600');
+            candBtn.classList.remove('border-transparent', 'text-slate-500');
+            vacBtn.classList.add('border-transparent', 'text-slate-500');
+            vacBtn.classList.remove('border-emerald-600', 'text-emerald-600');
+
+            candContent.classList.remove('hidden');
+            vacContent.classList.add('hidden');
+        }
+    }
+
+    // Live search & filters for Vacancies
+    function filterVacancyCards() {
+        const queryEl = document.getElementById('vacancySearchInput');
+        const statusEl = document.getElementById('vacancyStatusFilter');
+        const visibilityEl = document.getElementById('vacancyVisibilityFilter');
+
+        const query = (queryEl ? queryEl.value : '').toLowerCase().trim();
+        const statusFilter = statusEl ? statusEl.value : 'ALL';
+        const visibilityFilter = visibilityEl ? visibilityEl.value : 'ALL';
+        const cards = document.querySelectorAll('.vacancy-card');
+
+        let visibleCount = 0;
+        cards.forEach(card => {
+            const title = card.getAttribute('data-title') || '';
+            const dept = card.getAttribute('data-dept') || '';
+            const subj = card.getAttribute('data-subj') || '';
+            const qual = card.getAttribute('data-qual') || '';
+            const status = card.getAttribute('data-status') || '';
+            const featured = card.getAttribute('data-featured') === 'true';
+
+            const matchesQuery = !query || title.includes(query) || dept.includes(query) || subj.includes(query) || qual.includes(query);
+            const matchesStatus = (statusFilter === 'ALL') || (status === statusFilter);
+            let matchesVisibility = true;
+            if (visibilityFilter === 'FEATURED') {
+                matchesVisibility = featured;
+            } else if (visibilityFilter === 'HIDDEN') {
+                matchesVisibility = !featured;
+            }
+
+            if (matchesQuery && matchesStatus && matchesVisibility) {
+                card.style.display = '';
+                visibleCount++;
+            } else {
+                card.style.display = 'none';
+            }
+        });
+
+        const counterEl = document.getElementById('vacanciesVisibleCounter');
+        if (counterEl) {
+            counterEl.innerText = `Showing ${visibleCount} vacancies`;
+        }
+    }
+
+    // Modal Helpers: Create Vacancy
+    function openCreateVacancyModal() {
+        const modal = document.getElementById('createVacancyModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+    function closeCreateVacancyModal() {
+        const modal = document.getElementById('createVacancyModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    // Modal Helpers: Edit Vacancy (Robust data-attribute reader)
+    function openEditVacancyModal(id) {
+        const el = document.getElementById('vac-data-' + id);
+        if (!el) {
+            console.error('Vacancy element data not found for ID:', id);
+            return;
+        }
+
+        const idVal = el.getAttribute('data-id') || id;
+        const titleVal = el.getAttribute('data-title') || '';
+        const deptVal = el.getAttribute('data-dept') || '';
+        const subjVal = el.getAttribute('data-subj') || '';
+        const qualVal = el.getAttribute('data-qual') || '';
+        const expVal = el.getAttribute('data-exp') || '2';
+        const empVal = el.getAttribute('data-emp') || 'FULL_TIME';
+        const posVal = el.getAttribute('data-pos') || '1';
+        const deadlineVal = el.getAttribute('data-deadline') || '';
+        const statusVal = el.getAttribute('data-status') || 'OPEN';
+        const featuredVal = el.getAttribute('data-featured') === 'true';
+        const descVal = el.getAttribute('data-desc') || '';
+        const reqsVal = el.getAttribute('data-reqs') || '';
+
+        document.getElementById('edit_vacancy_id').value = idVal;
+        document.getElementById('edit_title').value = titleVal;
+        document.getElementById('edit_department_id').value = deptVal;
+        document.getElementById('edit_subject_id').value = subjVal;
+        document.getElementById('edit_required_qualification').value = qualVal;
+        document.getElementById('edit_min_years_experience').value = expVal;
+        document.getElementById('edit_employment_type').value = empVal;
+        document.getElementById('edit_open_positions').value = posVal;
+        document.getElementById('edit_application_deadline').value = deadlineVal;
+        document.getElementById('edit_status').value = statusVal;
+        document.getElementById('edit_is_featured').checked = featuredVal;
+        document.getElementById('edit_description').value = descVal;
+        document.getElementById('edit_requirements').value = reqsVal;
+
+        const subTitle = document.getElementById('editModalSubTitle');
+        if (subTitle) {
+            subTitle.innerText = 'Editing: ' + (titleVal || 'Teaching Role');
+        }
+
+        const modal = document.getElementById('editVacancyModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeEditVacancyModal() {
+        const modal = document.getElementById('editVacancyModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    // Live search for Candidates Table
+    function filterCandidateTable() {
+        const queryEl = document.getElementById('candidateSearchInput');
+        const query = (queryEl ? queryEl.value : '').toLowerCase().trim();
+        const rows = document.querySelectorAll('.candidate-row');
+
+        rows.forEach(row => {
+            const searchData = row.getAttribute('data-search') || '';
+            if (!query || searchData.includes(query)) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    // Modal Helpers: Candidate Evaluation
+    let currentCandidateGuestUrl = '';
+
+    function toggleInterviewModeUI() {
+        const modeEl = document.getElementById('eval_interview_mode');
+        const locContainer = document.getElementById('evalInterviewLocationContainer');
+        const videoNotice = document.getElementById('evalVideoCallNotice');
+        if (!modeEl) return;
+
+        const isVideo = modeEl.value === 'VIDEO_CALL';
+        if (locContainer) locContainer.style.display = isVideo ? 'none' : 'block';
+        if (videoNotice) {
+            if (isVideo) {
+                videoNotice.classList.remove('hidden');
+            } else {
+                videoNotice.classList.add('hidden');
+            }
+        }
+    }
+
+    function copyEvalGuestLink() {
+        if (!currentCandidateGuestUrl) {
+            alert('Guest video link will be generated automatically upon saving this video interview schedule.');
+            return;
+        }
+        navigator.clipboard.writeText(currentCandidateGuestUrl);
+        alert('Copied 1-Click Guest Video Interview Link:\n' + currentCandidateGuestUrl);
+    }
+
+    function openCandidateModal(appId) {
+        const el = document.getElementById('cand-data-' + appId);
+        if (!el) {
+            console.error('Candidate element data not found for ID:', appId);
+            return;
+        }
+
+        const nameVal = el.getAttribute('data-name') || '';
+        const statusVal = el.getAttribute('data-status') || 'SUBMITTED';
+        const testDateVal = el.getAttribute('data-test-date') || '';
+        const testScoreVal = el.getAttribute('data-test-score') || '';
+        const interviewDateVal = el.getAttribute('data-interview-date') || '';
+        const interviewTimeVal = el.getAttribute('data-interview-time') || '';
+        const interviewModeVal = el.getAttribute('data-interview-mode') || 'IN_PERSON';
+        const interviewLocVal = el.getAttribute('data-interview-location') || '';
+        const interviewScoreVal = el.getAttribute('data-interview-score') || '';
+        const notesVal = el.getAttribute('data-notes') || '';
+        const guestUrlVal = el.getAttribute('data-guest-video-url') || '';
+
+        currentCandidateGuestUrl = guestUrlVal;
+
+        const nameHeader = document.getElementById('evalModalCandidateName');
+        if (nameHeader) nameHeader.innerText = 'Candidate: ' + nameVal;
+
+        document.getElementById('eval_status').value = statusVal;
+        document.getElementById('eval_test_date').value = testDateVal;
+        document.getElementById('eval_test_score').value = testScoreVal;
+        document.getElementById('eval_interview_date').value = interviewDateVal;
+        document.getElementById('eval_interview_time').value = interviewTimeVal;
+        document.getElementById('eval_interview_mode').value = interviewModeVal;
+        document.getElementById('eval_interview_location').value = interviewLocVal;
+        document.getElementById('eval_interview_score').value = interviewScoreVal;
+        document.getElementById('eval_notes').value = notesVal;
+
+        // Toggle dual-mode UI
+        toggleInterviewModeUI();
+
+        const guestUrlWrap = document.getElementById('evalExistingGuestLink');
+        const guestUrlText = document.getElementById('evalGuestUrlText');
+        if (guestUrlWrap && guestUrlText) {
+            if (guestUrlVal) {
+                guestUrlText.innerText = guestUrlVal;
+                guestUrlWrap.classList.remove('hidden');
+            } else {
+                guestUrlWrap.classList.add('hidden');
+            }
+        }
+
+        const form = document.getElementById('evalCandidateForm');
+        if (form) form.action = '/teachers/recruitment/applications/' + appId + '/status/';
+
+        const modal = document.getElementById('evaluateCandidateModal');
+        if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeCandidateModal() {
+        const modal = document.getElementById('evaluateCandidateModal');
+        if (modal) modal.classList.add('hidden');
+    }
+
+    // Global keyboard Escape dismiss
+    document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape') {
+            closeCreateVacancyModal();
+            closeEditVacancyModal();
+            closeCandidateModal();
+        }
+    });
+</script>
+{% endblock %}

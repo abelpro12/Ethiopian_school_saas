@@ -316,18 +316,28 @@
         });
     }
 
-    // Ethiopian Calendar Popover Functions
     function ethiopianToGregorianJS(ethYear, ethMonth, ethDay) {
-        let n = 30 * (ethMonth - 1) + ethDay - 1;
-        let r = (ethMonth === 13 && ethDay === 6) ? 1460 : ((ethYear % 4) * 365 + n);
-        let c = Math.floor((ethYear - Math.floor(r / 365) + Math.floor(r / 1460)) / 4);
-        let ord_val = 2796 + 1461 * c + r;
-        let d = new Date(Date.UTC(1970, 0, 1));
-        d.setUTCDate(d.getUTCDate() + (ord_val - 719163));
-        let y = d.getUTCFullYear();
-        let m = String(d.getUTCMonth() + 1).padStart(2, '0');
-        let day = String(d.getUTCDate()).padStart(2, '0');
-        return `${y}-${m}-${day}`;
+        if (window.EthioCalendar && window.EthioCalendar.ethiopianToGregorian) {
+            return window.EthioCalendar.ethiopianToGregorian(ethYear, ethMonth, ethDay);
+        }
+        const yElapsed = ethYear - 1;
+        const cycles = Math.floor(yElapsed / 4);
+        const remYears = yElapsed % 4;
+        let days = cycles * 1461;
+        if (remYears === 1) days += 365;
+        else if (remYears === 2) days += 730;
+        else if (remYears === 3) days += 1096;
+        days += (ethMonth - 1) * 30 + (ethDay - 1);
+        const jdn = 1724221 + days;
+
+        const f = jdn + 1401 + Math.floor((Math.floor((4 * jdn + 274274) / 146097) * 3) / 4) - 38;
+        const e = 4 * f + 3;
+        const g = Math.floor((e % 1461) / 4);
+        const h = 5 * g + 2;
+        const day = Math.floor((h % 153) / 5) + 1;
+        const month = ((Math.floor(h / 153) + 2) % 12) + 1;
+        const year = Math.floor(e / 1461) - 4716 + Math.floor((12 + 2 - month) / 12);
+        return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
     }
 
     const ethWrapElement = document.getElementById('ethDatePickerWrapper');

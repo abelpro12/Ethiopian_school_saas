@@ -347,7 +347,8 @@ def homeroom_portal(request):
         enrollments = enrollments.filter(academic_year=current_ay)
     enrollments = enrollments.select_related('student')
 
-    today = datetime.date.today()
+    from apps.academics.ethiopian_date import get_current_today
+    today = get_current_today()
     if current_ay and current_ay.gregorian_start_date and current_ay.gregorian_end_date:
         if current_ay.gregorian_start_date <= today <= current_ay.gregorian_end_date:
             default_date = today
@@ -372,7 +373,7 @@ def homeroom_portal(request):
             for enrollment in enrollments:
                 status_value = request.POST.get(f'attendance_{enrollment.student.id}')
                 if status_value in dict(AttendanceStatus.choices):
-                    AttendanceRecord.objects.update_or_create(
+                    rec, _ = AttendanceRecord.objects.update_or_create(
                         school=school,
                         section=homeroom,
                         student=enrollment.student,
@@ -382,6 +383,9 @@ def homeroom_portal(request):
                             'recorded_by': request.user
                         }
                     )
+                    if status_value == AttendanceStatus.ABSENT:
+                        from apps.communication.services import send_student_absence_alert
+                        send_student_absence_alert(school, enrollment.student, selected_date, recorded_by=request.user)
             messages.success(request, f"Attendance for {selected_date.strftime('%b %d, %Y')} saved successfully.")
             return redirect(f"{reverse('teachers:homeroom')}?date={selected_date.strftime('%Y-%m-%d')}")
             

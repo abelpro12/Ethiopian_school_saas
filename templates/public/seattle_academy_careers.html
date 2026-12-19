@@ -1,0 +1,335 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Faculty Careers & Teaching Vacancies — Seattle Academy</title>
+    <meta name="description" content="Join our exceptional teaching staff at Seattle Academy in Addis Ababa. View open job vacancies for Kindergarten, Primary, and High School educators and apply online today.">
+    
+    <!-- Fonts & Icons -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        saBlue: {
+                            50: '#eff6ff',
+                            100: '#dbeafe',
+                            200: '#bfdbfe',
+                            500: '#3b82f6',
+                            600: '#2563eb',
+                            700: '#1d4ed8',
+                            800: '#1e40af',
+                            900: '#1e3a8a',
+                            950: '#0b1329',
+                        },
+                        saOrange: {
+                            400: '#fb923c',
+                            500: '#f97316',
+                            600: '#ea580c',
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                        heading: ['Outfit', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .header-shadow { box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.12); }
+        .mesh-bg {
+            background-color: #f8fafc;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(249, 115, 22, 0.10) 0px, transparent 50%),
+                radial-gradient(at 50% 50%, rgba(59, 130, 246, 0.08) 0px, transparent 50%);
+        }
+        .wow-card {
+            background: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 10px 30px -10px rgba(37, 99, 235, 0.08);
+            border: 1px solid rgba(226, 232, 240, 0.85);
+            transition: all 0.3s ease;
+        }
+        .wow-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 20px 40px -12px rgba(37, 99, 235, 0.15);
+            border-color: #93c5fd;
+        }
+        .eth-stripe {
+            height: 4px;
+            background: linear-gradient(90deg, #078930 0%, #078930 33.3%, #FCDD09 33.3%, #FCDD09 66.6%, #DA121A 66.6%, #DA121A 100%);
+        }
+    </style>
+</head>
+<body class="mesh-bg text-slate-800 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col justify-between">
+
+    <!-- Top Announcement Bar -->
+    <div class="bg-slate-950 text-white text-xs py-2.5 px-4 border-b border-slate-800">
+        <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-1.5">
+            <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
+                <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-3 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 2018/2019 E.C. Faculty Recruitment
+                </span>
+                <span class="text-slate-300 text-[11px] font-medium hidden md:inline">
+                    Seattle Academy Faculty Openings &bull; Join over 150+ dedicated educators in Addis Ababa.
+                </span>
+            </div>
+            <div class="flex items-center gap-3 text-[11px] text-slate-300 font-medium">
+                <a href="tel:+251937381801" class="hover:text-saOrange-500 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-phone text-saOrange-500"></i> +251 937 381 801
+                </a>
+                <span class="text-slate-700 hidden sm:inline">|</span>
+                <a href="{% url 'seattle_academy_apply' %}" class="text-saOrange-400 hover:text-saOrange-300 font-bold transition flex items-center gap-1">
+                    <i class="fa-solid fa-graduation-cap"></i> Student Admission
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN HEADER -->
+    <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md header-shadow transition-all duration-300">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-20 gap-2 xl:gap-4">
+                <a href="{% url 'seattle_academy_home' %}" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white p-1 shadow-md border border-slate-100 group-hover:scale-105 transition transform flex items-center justify-center shrink-0 overflow-hidden">
+                        <img src="{% static 'images/seattle_academy_logo.png' %}" alt="Seattle Academy Emblem" class="w-full h-full object-contain">
+                    </div>
+                    <div class="shrink-0">
+                        <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-saBlue-600 group-hover:text-saBlue-700 transition block leading-tight">Seattle Academy</span>
+                        <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase hidden 2xl:block">Careers &amp; Faculty Recruitment</p>
+                    </div>
+                </a>
+
+                <!-- Desktop Nav -->
+                <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-7 text-[13px] xl:text-[14px] 2xl:text-[15px] font-bold text-slate-700 shrink-0">
+                    <a href="{% url 'seattle_academy_home' %}" class="hover:text-saBlue-600 transition whitespace-nowrap">Home</a>
+                    <a href="{% url 'seattle_academy_about' %}" class="hover:text-saBlue-600 transition whitespace-nowrap">About Us</a>
+                    <a href="{% url 'seattle_academy_home' %}#academics" class="hover:text-saBlue-600 transition whitespace-nowrap">Academics</a>
+                    <a href="{% url 'seattle_academy_apply' %}" class="hover:text-saBlue-600 transition whitespace-nowrap">Admissions</a>
+                    <a href="{% url 'seattle_academy_careers' %}" class="text-saBlue-600 font-extrabold border-b-2 border-saBlue-600 pb-1 whitespace-nowrap">Careers</a>
+                    <a href="{% url 'seattle_academy_news_gallery' %}" class="hover:text-saBlue-600 transition whitespace-nowrap">News &amp; Events</a>
+                    <a href="{% url 'seattle_academy_news_gallery' %}#gallery" class="hover:text-saBlue-600 transition whitespace-nowrap">Gallery</a>
+                    <a href="{% url 'seattle_academy_home' %}#contact" class="hover:text-saBlue-600 transition whitespace-nowrap">Contact</a>
+                </nav>
+
+                <!-- Action Buttons -->
+                <div class="flex items-center gap-2 xl:gap-3 shrink-0">
+                    <a href="{% url 'seattle_academy_teacher_general_apply' %}" 
+                       class="hidden sm:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-bold text-xs shadow-md shadow-saOrange-500/25 transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid fa-file-signature"></i> Apply Online
+                    </a>
+                    <a href="{% url 'seattle_academy_login' %}" 
+                       class="inline-flex items-center gap-2 px-3.5 xl:px-4 py-2 xl:py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid fa-lock text-saOrange-400"></i> Portal
+                    </a>
+                </div>
+            </div>
+        </div>
+        <div class="eth-stripe"></div>
+    </header>
+
+    <!-- HERO SECTION -->
+    <section class="relative py-16 lg:py-24 overflow-hidden bg-gradient-to-b from-white via-blue-50/40 to-slate-50 border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
+            <div class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-blue-100/90 text-saBlue-700 text-xs font-extrabold shadow-sm mb-6 border border-blue-200">
+                <i class="fa-solid fa-briefcase text-saOrange-500"></i> We Are Hiring Passionate Educators
+            </div>
+            <h1 class="font-heading font-black text-4xl sm:text-5xl lg:text-6xl text-slate-900 tracking-tight leading-tight max-w-4xl mx-auto">
+                Shape the Future with <span class="bg-gradient-to-r from-saBlue-600 to-saOrange-500 bg-clip-text text-transparent">Seattle Academy</span>
+            </h1>
+            <p class="mt-6 text-lg sm:text-xl text-slate-600 max-w-2xl mx-auto font-normal leading-relaxed">
+                Join an esteemed academic community in Addis Ababa committed to STEM excellence, holistic student development, and world-class educational standards.
+            </p>
+            <div class="mt-8 flex flex-wrap items-center justify-center gap-4">
+                <a href="#vacancies" class="px-8 py-3.5 rounded-xl bg-saBlue-600 hover:bg-saBlue-700 text-white font-bold text-sm shadow-lg shadow-saBlue-600/30 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                    <i class="fa-solid fa-list-check"></i> View Open Vacancies ({{ total_vacancies }})
+                </a>
+                <a href="{% url 'seattle_academy_teacher_general_apply' %}" class="px-8 py-3.5 rounded-xl bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm shadow-md border border-slate-300 transition transform hover:-translate-y-0.5 flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-saOrange-500"></i> Submit General Application
+                </a>
+            </div>
+        </div>
+    </section>
+
+    <!-- WHY TEACH AT SEATTLE ACADEMY -->
+    <section class="py-16 bg-white border-b border-slate-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-12">
+                <h2 class="font-heading font-black text-3xl sm:text-4xl text-slate-900">Why Teach at Seattle Academy?</h2>
+                <div class="w-16 h-1 bg-saOrange-500 rounded-full mx-auto mt-3"></div>
+                <p class="text-slate-500 mt-4 text-base">We empower our teachers with the tools, mentorship, and support to inspire student greatness.</p>
+            </div>
+            
+            <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-saBlue-300 transition">
+                    <div class="w-12 h-12 rounded-xl bg-saBlue-600/10 text-saBlue-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-award"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Academic Distinction</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Teach high-achieving students with a 99.4% national exam success rate and international robotics accolades.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-saBlue-300 transition">
+                    <div class="w-12 h-12 rounded-xl bg-saOrange-500/10 text-saOrange-500 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-microchip"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Modern STEM Facilities</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Access state-of-the-art robotics labs, digital smart classrooms, and dedicated science research spaces.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-saBlue-300 transition">
+                    <div class="w-12 h-12 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-chart-line"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Professional Growth</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Ongoing pedagogical workshops, rubric evaluation training, and accelerated career advancement tracks.</p>
+                </div>
+
+                <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 hover:border-saBlue-300 transition">
+                    <div class="w-12 h-12 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center text-xl mb-4">
+                        <i class="fa-solid fa-hand-holding-dollar"></i>
+                    </div>
+                    <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Competitive Benefits</h3>
+                    <p class="text-slate-600 text-sm leading-relaxed">Attractive salary packages, performance incentives, transportation support, and children tuition benefits.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- VACANCIES SECTION -->
+    <section id="vacancies" class="py-20 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10">
+            <div>
+                <span class="text-saBlue-600 font-bold text-xs uppercase tracking-wider">Current Openings</span>
+                <h2 class="font-heading font-black text-3xl sm:text-4xl text-slate-900 mt-1">Available Teaching Positions</h2>
+                <p class="text-slate-500 text-sm mt-1">Review our open positions and submit your application online.</p>
+            </div>
+            <div class="text-xs font-semibold text-slate-500 bg-white px-4 py-2 rounded-xl border border-slate-200 shadow-sm inline-flex items-center gap-2">
+                <i class="fa-solid fa-building-columns text-saBlue-600"></i> Seattle Academy — Addis Ababa Campus
+            </div>
+        </div>
+
+        {% if vacancies %}
+        <div class="grid md:grid-cols-2 gap-6">
+            {% for vac in vacancies %}
+            <div class="wow-card p-6 sm:p-8 flex flex-col justify-between">
+                <div>
+                    <!-- Header -->
+                    <div class="flex items-start justify-between gap-4 mb-3">
+                        <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-saBlue-700 border border-blue-200">
+                            {% if vac.subject %}{{ vac.subject.name }}{% elif vac.department %}{{ vac.department.name }}{% else %}General Academics{% endif %}
+                        </span>
+                        <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5">
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span> {{ vac.get_employment_type_display|default:"Full-Time" }}
+                        </span>
+                    </div>
+
+                    <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900 mb-2">
+                        {{ vac.title }}
+                    </h3>
+
+                    <p class="text-slate-600 text-sm leading-relaxed mb-4">
+                        {{ vac.description|truncatewords:32 }}
+                    </p>
+
+                    <!-- Criteria Badges -->
+                    <div class="space-y-2 py-3 border-y border-slate-100 text-xs text-slate-600 mb-6">
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-user-graduate text-saBlue-600 w-4 text-center"></i>
+                            <span class="font-semibold text-slate-700">Qualification:</span>
+                            <span>{{ vac.required_qualification }}</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-clock-rotate-left text-saOrange-500 w-4 text-center"></i>
+                            <span class="font-semibold text-slate-700">Experience:</span>
+                            <span>{{ vac.min_years_experience }}+ years in relevant teaching</span>
+                        </div>
+                        <div class="flex items-center gap-2.5">
+                            <i class="fa-solid fa-users text-purple-600 w-4 text-center"></i>
+                            <span class="font-semibold text-slate-700">Openings:</span>
+                            <span>{{ vac.open_positions }} position{{ vac.open_positions|pluralize }}</span>
+                        </div>
+                        {% if vac.application_deadline %}
+                        <div class="flex items-center gap-2.5 text-amber-700">
+                            <i class="fa-solid fa-calendar-day text-amber-600 w-4 text-center"></i>
+                            <span class="font-semibold">Deadline:</span>
+                            <span>{{ vac.application_deadline|date:"M d, Y" }}</span>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- Action Button -->
+                <div class="pt-2 flex items-center justify-between gap-4">
+                    <span class="text-[11px] text-slate-400 font-medium">Ref: VAC-SEA-{{ vac.id }}</span>
+                    <a href="{% url 'seattle_academy_teacher_apply' vac.id %}" 
+                       class="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-md shadow-saBlue-600/25 transition transform hover:-translate-y-0.5">
+                        <i class="fa-solid fa-paper-plane text-saOrange-400"></i> Apply for this Role
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="p-12 text-center bg-white rounded-3xl border border-slate-200">
+            <i class="fa-solid fa-folder-open text-4xl text-slate-300 mb-3"></i>
+            <h3 class="font-heading font-bold text-xl text-slate-800">No Specific Vacancies Active</h3>
+            <p class="text-slate-500 text-sm mt-1 mb-6">We are always accepting unsolicited teaching resumes for future recruitment cycles.</p>
+            <a href="{% url 'seattle_academy_teacher_general_apply' %}" class="px-6 py-3 rounded-xl bg-saBlue-600 text-white font-bold text-xs shadow">
+                Submit General Application
+            </a>
+        </div>
+        {% endif %}
+
+        <!-- General Inquiries Banner -->
+        <div class="mt-12 p-8 rounded-3xl bg-gradient-to-r from-slate-900 via-slate-800 to-saBlue-950 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+                <h3 class="font-heading font-black text-2xl mb-1">Looking for Another Teaching Subject?</h3>
+                <p class="text-slate-300 text-sm max-w-xl">We welcome applications from passionate educators across all grade levels (Kindergarten, Primary, and High School) even when specific openings are filled.</p>
+            </div>
+            <a href="{% url 'seattle_academy_teacher_general_apply' %}" class="px-8 py-3.5 rounded-xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-bold text-xs shadow-lg shadow-saOrange-500/30 transition shrink-0">
+                <i class="fa-solid fa-envelope-open-text me-2"></i> Submit General Teacher Application
+            </a>
+        </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950 text-slate-400 text-xs py-12 border-t border-slate-800 mt-auto">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row justify-between items-center gap-6 pb-8 border-b border-slate-800">
+                <div class="flex items-center gap-3">
+                    <img src="{% static 'images/seattle_academy_logo.png' %}" alt="Seattle Academy" class="w-10 h-10 object-contain">
+                    <div>
+                        <span class="text-white font-heading font-bold text-base">Seattle Academy</span>
+                        <p class="text-[11px] text-slate-500">Kindergarten to High School &bull; Addis Ababa, Ethiopia</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-6 font-semibold">
+                    <a href="{% url 'seattle_academy_home' %}" class="hover:text-white transition">Home</a>
+                    <a href="{% url 'seattle_academy_about' %}" class="hover:text-white transition">About</a>
+                    <a href="{% url 'seattle_academy_apply' %}" class="hover:text-white transition">Student Admission</a>
+                    <a href="{% url 'seattle_academy_careers' %}" class="text-saOrange-400 hover:text-saOrange-300 transition">Faculty Careers</a>
+                    <a href="{% url 'seattle_academy_news_gallery' %}" class="hover:text-white transition">News &amp; Events</a>
+                    <a href="{% url 'seattle_academy_home' %}#contact" class="hover:text-white transition">Contact</a>
+                </div>
+            </div>
+            <div class="pt-6 flex flex-col sm:flex-row justify-between items-center gap-3 text-[11px] text-slate-500">
+                <p>&copy; 2026 Seattle Academy. All rights reserved. Ethiopian School Cloud SaaS.</p>
+                <p>Phone: +251 937 381 801 | Email: info@seattleacademy.edu.et</p>
+            </div>
+        </div>
+    </footer>
+
+</body>
+</html>

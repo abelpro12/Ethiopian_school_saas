@@ -23,6 +23,7 @@ class User(AbstractUser):
     phone = models.CharField(max_length=50, blank=True, null=True)
     role = models.CharField(max_length=50, choices=UserRole.choices, default=UserRole.STUDENT)
     profile_picture = models.ImageField(upload_to='profile_pictures/', blank=True, null=True)
+    last_seen = models.DateTimeField(null=True, blank=True, db_index=True)
 
     # Security: must_change_password forces a password reset on first login.
     # NEVER store raw passwords in the database.
@@ -30,45 +31,87 @@ class User(AbstractUser):
         default=False,
         help_text='If True, the user will be redirected to change their password on next login.'
     )
-    current_password_plain = models.CharField(
-        max_length=255,
-        blank=True,
-        null=True,
-        help_text='Stores active/assigned password for display in user management dashboard.'
-    )
 
-    def set_password(self, raw_password):
-        super().set_password(raw_password)
-        if raw_password:
-            self.current_password_plain = raw_password
+    @property
+    def is_activation_pending(self):
+        """
+        Returns True if the account has not yet completed initial setup / activation:
+        1. Account has an unusable password (not self.has_usable_password()).
+        2. Account has a usable temporary password, must_change_password=True, and has never logged in (last_login is None).
+        Activated accounts (usable password with must_change_password=False, or active accounts with prior logins)
+        return False.
+        """
+        if not self.has_usable_password():
+            return True
+        return bool(self.must_change_password and self.last_login is None)
+
+    @property
+    def presence_status(self):
+        """
+        Returns 'online' (<5m), 'away' (<30m), or 'offline'.
+        """
+        if not self.last_seen:
+            return 'offline'
+        from django.utils import timezone
+        import datetime
+        diff = timezone.now() - self.last_seen
+        if diff < datetime.timedelta(minutes=5):
+            return 'online'
+        elif diff < datetime.timedelta(minutes=30):
+            return 'away'
+        return 'offline'
+
+    @property
+    def presence_label(self):
+        status = self.presence_status
+        if status == 'online':
+            return 'Online'
+        elif status == 'away':
+            return 'Recently Active'
+        return 'Offline'
+
+    @property
+    def presence_badge_classes(self):
+        status = self.presence_status
+        if status == 'online':
+            return 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+        elif status == 'away':
+            return 'bg-amber-50 text-amber-700 border border-amber-200'
+        return 'bg-slate-100 text-slate-500 border border-slate-200'
+
+    @property
+    def presence_dot_class(self):
+        status = self.presence_status
+        if status == 'online':
+            return 'bg-emerald-500'
+        elif status == 'away':
+            return 'bg-amber-500'
+        return 'bg-slate-400'
+
+    @property
+    def last_seen_display(self):
+        if not self.last_seen:
+            return 'Never'
+        from django.utils import timezone
+        import datetime
+        diff = timezone.now() - self.last_seen
+        seconds = int(diff.total_seconds())
+        if seconds < 60:
+            return 'Just now'
+        elif seconds < 3600:
+            return f"{seconds // 60}m ago"
+        elif seconds < 86400:
+            return f"{seconds // 3600}h ago"
+        return self.last_seen.strftime('%b %d, %Y')
 
     @property
     def current_password(self):
         """
-        Returns active/assigned display password for User Management dashboard.
+        Security: Plaintext password storage and retrieval has been deprecated
+        and disabled (Stage 1 remediation). Always returns None to prevent
+        credential exposure across UI, exports, and templates.
         """
-        if self.role == 'SUPER_ADMIN' and not self.current_password_plain:
-            return None
-
-        if self.current_password_plain:
-            return self.current_password_plain
-        if hasattr(self, 'student_profile') and getattr(self.student_profile, 'current_password_display', None):
-            return self.student_profile.current_password_display
-        if hasattr(self, 'parent_profile') and getattr(self.parent_profile, 'current_password_display', None):
-            return self.parent_profile.current_password_display
-        
-        role_defaults = {
-            'SCHOOL_ADMIN': 'admin123',
-            'PRINCIPAL': 'principal123',
-            'LIBRARIAN': 'librarian123',
-            'TEACHER': 'teacher123',
-            'STUDENT': 'student123',
-            'PARENT': 'parent123',
-            'REGISTRAR': 'registrar123',
-            'ACCOUNTANT': 'accountant123',
-            'HR_MANAGER': 'hr123',
-        }
-        return role_defaults.get(self.role, 'password123')
+        return None
 
     def has_school_permission(self, perm_code: str) -> bool:
         if self.role == UserRole.SUPER_ADMIN or self.is_superuser:

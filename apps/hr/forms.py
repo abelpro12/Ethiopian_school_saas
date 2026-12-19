@@ -41,11 +41,14 @@ class AllowanceDeductionForm(forms.ModelForm):
 class PayrollPeriodForm(forms.ModelForm):
     class Meta:
         model = PayrollPeriod
-        fields = ['name', 'start_date', 'end_date']
+        fields = ['name', 'start_date', 'end_date', 'working_days', 'deduct_absences', 'late_deduction_policy']
         widgets = {
             'name': forms.TextInput(attrs={'class': 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm', 'placeholder': 'e.g. Meskerem 2017'}),
             'start_date': forms.DateInput(attrs={'type': 'date', 'class': 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm'}),
             'end_date': forms.DateInput(attrs={'type': 'date', 'class': 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm'}),
+            'working_days': forms.NumberInput(attrs={'class': 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm', 'min': 1, 'max': 31, 'placeholder': '22'}),
+            'deduct_absences': forms.CheckboxInput(attrs={'class': 'rounded border-slate-300 text-indigo-600 focus:ring-indigo-500'}),
+            'late_deduction_policy': forms.Select(attrs={'class': 'w-full border border-slate-300 rounded-xl px-3 py-2 text-sm bg-white'}),
         }
 
 class StaffPerformanceReviewForm(forms.ModelForm):

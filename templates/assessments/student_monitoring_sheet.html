@@ -1,0 +1,611 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Monitoring Sheet: {{ sheet.section.grade.name }}-{{ sheet.section.name }} ({{ sheet.subject.name }}) | {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6 pb-12">
+    <!-- Breadcrumb & Top Bar -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div class="flex items-center gap-3">
+            <a href="{% url 'assessments:student_monitoring' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
+                <i class="fa-solid fa-arrow-left"></i>
+            </a>
+            <div>
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md bg-indigo-50 text-indigo-700 text-xs font-bold border border-indigo-100">
+                        Seattle Academy Rubric
+                    </span>
+                    <span class="text-xs text-slate-400 font-medium">{{ sheet.week_label|default:"Bi-Weekly Monitoring" }}</span>
+                </div>
+                <h1 class="text-xl sm:text-2xl font-black text-slate-800 tracking-tight mt-0.5">
+                    Grade {{ sheet.section.grade.name }} - Section {{ sheet.section.name }} &bull; {{ sheet.subject.name }}
+                </h1>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            {% if sheet.unassigned_flagged_count > 0 %}
+            <form method="POST" action="{% url 'assessments:batch_formalize_interventions' sheet.id %}" class="inline-block" onsubmit="return confirm('Formalize all {{ sheet.unassigned_flagged_count }} unassigned flagged (N/P) student(s) on this sheet into recorded Academic Interventions?\n\nTeacher remarks and observations will be automatically transferred into each official action plan.');">
+                {% csrf_token %}
+                <button type="submit" id="btnBatchFormalize" class="btn-primary text-xs sm:text-sm bg-gradient-to-r from-rose-600 via-rose-500 to-amber-600 hover:from-rose-700 hover:to-amber-700 text-white shadow-md shadow-rose-200">
+                    <i class="fa-solid fa-bolt mr-1.5"></i> Formalize Flagged Interventions ({{ sheet.unassigned_flagged_count }})
+                </button>
+            </form>
+            {% endif %}
+            <button type="button" onclick="document.getElementById('rubricLegendModal').classList.remove('hidden')" class="btn-secondary text-xs sm:text-sm bg-white hover:bg-slate-50 text-slate-700 border-slate-200">
+                <i class="fa-solid fa-circle-question text-indigo-500 mr-1.5"></i> Rubric Guide
+            </button>
+            <a href="{% url 'assessments:print_official_monitoring_sheet' sheet.id %}" target="_blank" class="btn-secondary text-xs sm:text-sm bg-white hover:bg-slate-50 text-slate-700 border-slate-200">
+                <i class="fa-solid fa-print text-emerald-600 mr-1.5"></i> Print Official Sheet (A4)
+            </a>
+            <button type="button" onclick="fillAllSatisfactory()" class="btn-secondary text-xs sm:text-sm bg-blue-50 text-blue-700 hover:bg-blue-100 border-blue-200">
+                <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Fill All S (Satisfactory)
+            </button>
+        </div>
+    </div>
+
+    <!-- Sheet Header Info Card -->
+    <div class="bg-white rounded-2xl p-5 border border-slate-200/80 shadow-sm">
+        <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-6 gap-4">
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Subject</span>
+                <span class="text-sm font-bold text-slate-800 block mt-0.5">{{ sheet.subject.name }} ({{ sheet.subject.code }})</span>
+            </div>
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Class / Section</span>
+                <span class="text-sm font-bold text-slate-800 block mt-0.5">Grade {{ sheet.section.grade.name }} - {{ sheet.section.name }}</span>
+            </div>
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Evaluation Date</span>
+                <span class="text-sm font-bold text-slate-800 block mt-0.5">{{ sheet.date|date:"M d, Y" }}</span>
+            </div>
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Subject Teacher</span>
+                <span class="text-sm font-bold text-slate-800 block mt-0.5">{{ sheet.teacher.get_full_name|default:sheet.teacher.username }}</span>
+            </div>
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Enrolled Students</span>
+                <span class="text-sm font-bold text-slate-800 block mt-0.5">{{ entries|length }} students</span>
+            </div>
+            <div>
+                <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider block">Intervention Required</span>
+                <span id="headerInterventionCount" class="text-sm font-bold {% if counts.N or counts.P %}text-rose-600{% else %}text-emerald-600{% endif %} block mt-0.5">
+                    {{ counts.N|add:counts.P }} Flagged (N/P)
+                </span>
+            </div>
+        </div>
+
+        <!-- Rating Distribution Pills -->
+        <div class="mt-4 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex items-center gap-2">
+                <span class="text-slate-500 font-medium">Ratings Distribution:</span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> E (Excellent): {{ counts.E }}
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-blue-50 text-blue-700 font-bold border border-blue-200">
+                    <span class="w-2 h-2 rounded-full bg-blue-500"></span> S (Satisfactory): {{ counts.S }}
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700 font-bold border border-amber-200">
+                    <span class="w-2 h-2 rounded-full bg-amber-500"></span> N (Needs Impr.): {{ counts.N }}
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 font-bold border border-rose-200">
+                    <span class="w-2 h-2 rounded-full bg-rose-500"></span> P (Poor): {{ counts.P }}
+                </span>
+            </div>
+            <div class="text-slate-500 text-xs italic">
+                <i class="fa-solid fa-bolt text-amber-500 mr-1"></i> Auto-saves on every rating pill click.
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Policy Warning Banner -->
+    <div class="bg-amber-50/80 border-l-4 border-amber-500 rounded-r-2xl p-4 shadow-sm flex items-start gap-3">
+        <div class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 mt-0.5">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+        </div>
+        <div class="text-xs sm:text-sm text-amber-900 leading-relaxed">
+            <span class="font-bold">Seattle Academy Rule:</span>
+            <em>"The subject teacher judges overall performance after evaluating students for two weeks. <strong>Take some intervention for those students fall under N &amp; P.</strong>"</em>
+            Students receiving <strong>N</strong> or <strong>P</strong> are automatically highlighted below with a 1-click button to register an official Academic Intervention.
+        </div>
+    </div>
+
+    <!-- Main Grid Form -->
+    <form method="POST" id="monitoringForm" action="{% url 'assessments:monitoring_sheet_entry' sheet.id %}">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="save_entries">
+
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm">
+            <div class="overflow-x-auto rounded-t-2xl">
+                <table class="w-full text-left text-xs border-collapse">
+                    <thead>
+                        <tr class="bg-slate-900 text-white font-semibold divide-x divide-slate-800">
+                            <th class="py-3.5 px-3 text-center w-10">#</th>
+                            <th class="py-3.5 px-4 min-w-[200px]">Student Name</th>
+                            <th class="py-3.5 px-3 text-center min-w-[170px] bg-slate-950 font-bold text-amber-300">
+                                Overall Performance
+                                <span class="block text-[10px] text-slate-400 font-normal">E &bull; S &bull; N &bull; P</span>
+                            </th>
+                            <th class="py-3.5 px-3 text-center min-w-[160px]">
+                                Attendance &amp; Punctuality
+                                <span class="block text-[10px] text-slate-400 font-normal">Active &amp; On Time</span>
+                            </th>
+                            <th class="py-3.5 px-3 text-center min-w-[160px]">
+                                Teacher Que.
+                                <span class="block text-[10px] text-slate-400 font-normal">Participation</span>
+                            </th>
+                            <th class="py-3.5 px-3 text-center min-w-[160px]">
+                                Student Que.
+                                <span class="block text-[10px] text-slate-400 font-normal">Raising Inquiries</span>
+                            </th>
+                            <th class="py-3.5 px-3 text-center min-w-[160px]">
+                                Homework / Activities
+                                <span class="block text-[10px] text-slate-400 font-normal">Class Exercises</span>
+                            </th>
+                            <th class="py-3.5 px-3 text-center min-w-[160px]">
+                                Learning Progress
+                                <span class="block text-[10px] text-slate-400 font-normal">Mastery Track</span>
+                            </th>
+                            <th class="py-3.5 px-3 min-w-[220px]">
+                                Intervention &amp; Action
+                                <span class="block text-[10px] text-slate-400 font-normal">Support Status</span>
+                            </th>
+                            <th class="py-3.5 px-3 min-w-[180px]">Remarks / Notes</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-slate-200">
+                        {% for entry in entries %}
+                        <tr id="row-{{ entry.id }}" class="hover:bg-slate-50/70 transition-colors {% if entry.overall_performance == 'N' or entry.overall_performance == 'P' %}bg-amber-50/40{% endif %}">
+                            <!-- Index -->
+                            <td class="py-3 px-3 text-center font-bold text-slate-500">
+                                {{ forloop.counter }}
+                            </td>
+
+                            <!-- Student Info -->
+                            <td class="py-3 px-4">
+                                <div class="font-bold text-slate-900 text-sm">{{ entry.student.full_name }}</div>
+                                <div class="text-[11px] text-slate-400 font-mono">ID: {{ entry.student.admission_number|default:entry.student.id }}</div>
+                            </td>
+
+                            <!-- Overall Performance (Key Deciding Factor) -->
+                            <td class="py-3 px-3 text-center bg-slate-50/60 border-x border-slate-200">
+                                <input type="hidden" name="overall_{{ entry.student.id }}" id="input-overall-{{ entry.id }}" value="{{ entry.overall_performance }}">
+                                <div class="inline-flex rounded-xl p-1 bg-white border border-slate-200 shadow-xs gap-1">
+                                    {% for code, label in rating_defs.items %}
+                                    <button type="button"
+                                        onclick="setRating('{{ entry.id }}', 'overall_performance', '{{ code }}')"
+                                        id="btn-overall_performance-{{ entry.id }}-{{ code }}"
+                                        title="{{ label }}"
+                                        class="w-7 h-7 rounded-lg text-xs font-black transition-all flex items-center justify-center
+                                        {% if entry.overall_performance == code %}
+                                            {% if code == 'E' %}bg-emerald-600 text-white shadow-xs
+                                            {% elif code == 'S' %}bg-blue-600 text-white shadow-xs
+                                            {% elif code == 'N' %}bg-amber-500 text-white shadow-xs
+                                            {% else %}bg-rose-600 text-white shadow-xs{% endif %}
+                                        {% else %}
+                                            text-slate-600 hover:bg-slate-100
+                                        {% endif %}">
+                                        {{ code }}
+                                    </button>
+                                    {% endfor %}
+                                </div>
+                            </td>
+
+                            <!-- Attendance & Punctuality -->
+                            <td class="py-3 px-3 text-center">
+                                <input type="hidden" name="att_{{ entry.student.id }}" id="input-attendance_punctuality-{{ entry.id }}" value="{{ entry.attendance_punctuality }}">
+                                <div class="inline-flex rounded-xl p-1 bg-slate-100/80 border border-slate-200 shadow-2xs gap-1">
+                                    {% for code, label in rating_defs.items %}
+                                    <button type="button"
+                                        onclick="setRating('{{ entry.id }}', 'attendance_punctuality', '{{ code }}')"
+                                        id="btn-attendance_punctuality-{{ entry.id }}-{{ code }}"
+                                        title="{{ label }}"
+                                        class="w-6 h-6 rounded-md text-[11px] font-bold transition-all flex items-center justify-center
+                                        {% if entry.attendance_punctuality == code %}
+                                            {% if code == 'E' %}bg-emerald-600 text-white
+                                            {% elif code == 'S' %}bg-blue-600 text-white
+                                            {% elif code == 'N' %}bg-amber-500 text-white
+                                            {% else %}bg-rose-600 text-white{% endif %}
+                                        {% else %}
+                                            text-slate-500 hover:bg-white
+                                        {% endif %}">
+                                        {{ code }}
+                                    </button>
+                                    {% endfor %}
+                                </div>
+                            </td>
+
+                            <!-- Teacher Que Response -->
+                            <td class="py-3 px-3 text-center">
+                                <input type="hidden" name="t_que_{{ entry.student.id }}" id="input-teacher_question_response-{{ entry.id }}" value="{{ entry.teacher_question_response }}">
+                                <div class="inline-flex rounded-xl p-1 bg-slate-100/80 border border-slate-200 shadow-2xs gap-1">
+                                    {% for code, label in rating_defs.items %}
+                                    <button type="button"
+                                        onclick="setRating('{{ entry.id }}', 'teacher_question_response', '{{ code }}')"
+                                        id="btn-teacher_question_response-{{ entry.id }}-{{ code }}"
+                                        title="{{ label }}"
+                                        class="w-6 h-6 rounded-md text-[11px] font-bold transition-all flex items-center justify-center
+                                        {% if entry.teacher_question_response == code %}
+                                            {% if code == 'E' %}bg-emerald-600 text-white
+                                            {% elif code == 'S' %}bg-blue-600 text-white
+                                            {% elif code == 'N' %}bg-amber-500 text-white
+                                            {% else %}bg-rose-600 text-white{% endif %}
+                                        {% else %}
+                                            text-slate-500 hover:bg-white
+                                        {% endif %}">
+                                        {{ code }}
+                                    </button>
+                                    {% endfor %}
+                                </div>
+                            </td>
+
+                            <!-- Student Que Response -->
+                            <td class="py-3 px-3 text-center">
+                                <input type="hidden" name="s_que_{{ entry.student.id }}" id="input-student_question_response-{{ entry.id }}" value="{{ entry.student_question_response }}">
+                                <div class="inline-flex rounded-xl p-1 bg-slate-100/80 border border-slate-200 shadow-2xs gap-1">
+                                    {% for code, label in rating_defs.items %}
+                                    <button type="button"
+                                        onclick="setRating('{{ entry.id }}', 'student_question_response', '{{ code }}')"
+                                        id="btn-student_question_response-{{ entry.id }}-{{ code }}"
+                                        title="{{ label }}"
+                                        class="w-6 h-6 rounded-md text-[11px] font-bold transition-all flex items-center justify-center
+                                        {% if entry.student_question_response == code %}
+                                            {% if code == 'E' %}bg-emerald-600 text-white
+                                            {% elif code == 'S' %}bg-blue-600 text-white
+                                            {% elif code == 'N' %}bg-amber-500 text-white
+                                            {% else %}bg-rose-600 text-white{% endif %}
+                                        {% else %}
+                                            text-slate-500 hover:bg-white
+                                        {% endif %}">
+                                        {{ code }}
+                                    </button>
+                                    {% endfor %}
+                                </div>
+                            </td>
+
+                            <!-- Homework / Class Activities -->
+                            <td class="py-3 px-3 text-center">
+                                <input type="hidden" name="hw_{{ entry.student.id }}" id="input-homework_activities-{{ entry.id }}" value="{{ entry.homework_activities }}">
+                                <div class="inline-flex rounded-xl p-1 bg-slate-100/80 border border-slate-200 shadow-2xs gap-1">
+                                    {% for code, label in rating_defs.items %}
+                                    <button type="button"
+                                        onclick="setRating('{{ entry.id }}', 'homework_activities', '{{ code }}')"
+                                        id="btn-homework_activities-{{ entry.id }}-{{ code }}"
+                                        title="{{ label }}"
+                                        class="w-6 h-6 rounded-md text-[11px] font-bold transition-all flex items-center justify-center
+                                        {% if entry.homework_activities == code %}
+                                            {% if code == 'E' %}bg-emerald-600 text-white
+                                            {% elif code == 'S' %}bg-blue-600 text-white
+                                            {% elif code == 'N' %}bg-amber-500 text-white
+                                            {% else %}bg-rose-600 text-white{% endif %}
+                                        {% else %}
+                                            text-slate-500 hover:bg-white
+                                        {% endif %}">
+                                        {{ code }}
+                                    </button>
+                                    {% endfor %}
+                                </div>
+                            </td>
+
+                            <!-- Learning Progress -->
+                            <td class="py-3 px-3 text-center">
+                                <input type="hidden" name="prog_{{ entry.student.id }}" id="input-learning_progress-{{ entry.id }}" value="{{ entry.learning_progress }}">
+                                <div class="inline-flex rounded-xl p-1 bg-slate-100/80 border border-slate-200 shadow-2xs gap-1">
+                                    {% for code, label in rating_defs.items %}
+                                    <button type="button"
+                                        onclick="setRating('{{ entry.id }}', 'learning_progress', '{{ code }}')"
+                                        id="btn-learning_progress-{{ entry.id }}-{{ code }}"
+                                        title="{{ label }}"
+                                        class="w-6 h-6 rounded-md text-[11px] font-bold transition-all flex items-center justify-center
+                                        {% if entry.learning_progress == code %}
+                                            {% if code == 'E' %}bg-emerald-600 text-white
+                                            {% elif code == 'S' %}bg-blue-600 text-white
+                                            {% elif code == 'N' %}bg-amber-500 text-white
+                                            {% else %}bg-rose-600 text-white{% endif %}
+                                        {% else %}
+                                            text-slate-500 hover:bg-white
+                                        {% endif %}">
+                                        {{ code }}
+                                    </button>
+                                    {% endfor %}
+                                </div>
+                            </td>
+
+                            <!-- Intervention Status & Action -->
+                            <td class="py-3 px-3" id="intervention-col-{{ entry.id }}">
+                                {% if entry.intervention %}
+                                <div class="flex items-center gap-2">
+                                    <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-800 text-[11px] font-bold border border-emerald-200">
+                                        <i class="fa-solid fa-check-circle"></i> Intervention Active
+                                    </span>
+                                </div>
+                                <span class="text-[10px] text-slate-500 block mt-1">
+                                    {{ entry.intervention.get_intervention_type_display }} &bull; {{ entry.intervention.get_status_display }}
+                                </span>
+                                {% elif entry.overall_performance == 'N' or entry.overall_performance == 'P' or entry.intervention_needed %}
+                                <div class="flex flex-col gap-1.5">
+                                    <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">
+                                        <i class="fa-solid fa-triangle-exclamation"></i> Flagged for Intervention
+                                    </span>
+                                    <a href="{% url 'assessments:create_intervention_from_monitoring' entry.id %}" class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-xs transition">
+                                        <i class="fa-solid fa-plus mr-1"></i> Prescribe Support
+                                    </a>
+                                </div>
+                                {% else %}
+                                <span class="text-[11px] text-slate-400 italic">No intervention required</span>
+                                {% endif %}
+                            </td>
+
+                            <!-- Remarks -->
+                            <td class="py-3 px-3">
+                                <input type="text" name="remarks_{{ entry.student.id }}" value="{{ entry.remarks|default:'' }}"
+                                    onchange="saveRemark('{{ entry.id }}', this.value)"
+                                    placeholder="Add lesson notes..."
+                                    class="w-full text-xs px-2.5 py-1.5 rounded-lg border border-slate-200 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 bg-slate-50 focus:bg-white transition">
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Footer Meta Fields & Submission -->
+            <div class="p-6 bg-slate-50 border-t border-slate-200/80 rounded-b-2xl">
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Week / Evaluation Label</label>
+                        <input type="text" name="week_label" value="{{ sheet.week_label|default:'Bi-Weekly Evaluation' }}"
+                            placeholder="e.g. Week 3 & 4 Bi-Weekly"
+                            class="input-field text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Date of Official Report</label>
+                        <input type="date" name="date_of_report" value="{{ sheet.date_of_report|date:'Y-m-d' }}"
+                            class="input-field text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">Subject Teacher Signature</label>
+                        <input type="text" name="teacher_signature" value="{{ sheet.teacher_signature|default:sheet.teacher.get_full_name }}"
+                            class="input-field text-xs sm:text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1">General Observations / Notes</label>
+                        <input type="text" name="notes" value="{{ sheet.notes|default:'' }}"
+                            placeholder="Overall class demeanor or notes..."
+                            class="input-field text-xs sm:text-sm">
+                    </div>
+                </div>
+
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-slate-200">
+                    <div class="flex items-center gap-3">
+                        <span id="saveStatusIndicator" class="text-xs text-slate-500">
+                            <i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i> All ratings live synced.
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-3">
+                        {% if is_admin or request.user == sheet.teacher %}
+                        <button type="button" onclick="confirmDeleteSheet()" class="btn-secondary text-xs text-rose-600 hover:bg-rose-50 border-rose-200">
+                            <i class="fa-solid fa-trash-can mr-1.5"></i> Delete Sheet
+                        </button>
+                        {% endif %}
+                        <button type="submit" class="btn-primary text-xs sm:text-sm bg-indigo-600 hover:bg-indigo-700 text-white shadow-md shadow-indigo-200">
+                            <i class="fa-solid fa-floppy-disk mr-2"></i> Save All Evaluations
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Delete Form Modal -->
+<form id="deleteSheetForm" method="POST" action="{% url 'assessments:delete_monitoring_sheet' sheet.id %}" class="hidden">
+    {% csrf_token %}
+</form>
+
+<!-- Rubric Legend Modal -->
+<div id="rubricLegendModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
+        <button type="button" onclick="document.getElementById('rubricLegendModal').classList.add('hidden')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+            <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center font-bold">
+                <i class="fa-solid fa-clipboard-check"></i>
+            </div>
+            <div>
+                <h3 class="text-lg font-black text-slate-900">Seattle Academy Student Rubric</h3>
+                <p class="text-xs text-slate-500">Official scoring criteria and evaluation rules</p>
+            </div>
+        </div>
+
+        <div class="space-y-4 text-xs text-slate-700">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+                    <span class="font-black text-emerald-800 text-sm block">E — Excellent</span>
+                    <p class="text-emerald-700 mt-1">Active, always on time, raises thoughtful questions, completes all tasks with high quality, and shows rapid progress.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-blue-50 border border-blue-200">
+                    <span class="font-black text-blue-800 text-sm block">S — Satisfactory</span>
+                    <p class="text-blue-700 mt-1">Punctual, regularly participates, completes class activities on schedule, and meets target learning objectives.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+                    <span class="font-black text-amber-800 text-sm block">N — Needs Improvement</span>
+                    <p class="text-amber-700 mt-1">Occasional tardiness, passive during lessons, incomplete assignments, and requires targeted intervention.</p>
+                </div>
+                <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+                    <span class="font-black text-rose-800 text-sm block">P — Poor / Urgent</span>
+                    <p class="text-rose-700 mt-1">Frequent absence, disengaged, missing homework, failing to meet competency standards. Immediate parent & remedial intervention mandatory.</p>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl bg-slate-900 text-white">
+                <h4 class="font-bold text-amber-400 mb-1">Official Directive on N &amp; P Ratings:</h4>
+                <p class="text-slate-300 leading-relaxed">
+                    "The subject teacher evaluates students in each lesson across attendance, punctuality, and participation. After two weeks, overall performance is established. <strong>Take some intervention for those students fall under N &amp; P.</strong>"
+                </p>
+            </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+            <button type="button" onclick="document.getElementById('rubricLegendModal').classList.add('hidden')" class="btn-primary text-xs bg-slate-800 hover:bg-slate-700 text-white">
+                Got it
+            </button>
+        </div>
+    </div>
+</div>
+
+<script>
+const CSRF_TOKEN = '{{ csrf_token }}';
+const QUICK_SAVE_URL = "{% url 'assessments:quick_save_monitoring_entry' %}";
+
+function setRating(entryId, field, value) {
+    // 1. Update hidden input
+    const input = document.getElementById(`input-${field}-${entryId}`);
+    if (input) input.value = value;
+
+    // 2. Update button styles for this button group
+    const codes = ['E', 'S', 'N', 'P'];
+    codes.forEach(c => {
+        const btn = document.getElementById(`btn-${field}-${entryId}-${c}`);
+        if (!btn) return;
+
+        if (c === value) {
+            btn.className = btn.className.replace(/text-slate-\d+/g, '').replace(/hover:bg-slate-\d+/g, '').replace(/hover:bg-white/g, '');
+            if (c === 'E') btn.className += ' bg-emerald-600 text-white shadow-xs';
+            else if (c === 'S') btn.className += ' bg-blue-600 text-white shadow-xs';
+            else if (c === 'N') btn.className += ' bg-amber-500 text-white shadow-xs';
+            else btn.className += ' bg-rose-600 text-white shadow-xs';
+        } else {
+            btn.className = btn.className.replace(/bg-(emerald|blue|amber|rose)-\d+/g, '').replace(/text-white/g, '').replace(/shadow-xs/g, '');
+            btn.className += ' text-slate-500 hover:bg-slate-100';
+        }
+    });
+
+    // 3. If field is overall_performance, handle row styling & intervention warning
+    if (field === 'overall_performance') {
+        const row = document.getElementById(`row-${entryId}`);
+        const intCol = document.getElementById(`intervention-col-${entryId}`);
+
+        if (value === 'N' || value === 'P') {
+            if (row) row.classList.add('bg-amber-50/40');
+            if (intCol && !intCol.innerHTML.includes('Intervention Active')) {
+                intCol.innerHTML = `
+                    <div class="flex flex-col gap-1.5">
+                        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-rose-100 text-rose-800 text-[10px] font-bold">
+                            <i class="fa-solid fa-triangle-exclamation"></i> Flagged for Intervention
+                        </span>
+                        <a href="/assessments/monitoring/entry/${entryId}/intervention/" class="inline-flex items-center justify-center px-2.5 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[11px] font-semibold shadow-xs transition">
+                            <i class="fa-solid fa-plus mr-1"></i> Prescribe Support
+                        </a>
+                    </div>
+                `;
+            }
+        } else {
+            if (row) row.classList.remove('bg-amber-50/40');
+            if (intCol && !intCol.innerHTML.includes('Intervention Active')) {
+                intCol.innerHTML = '<span class="text-[11px] text-slate-400 italic">No intervention required</span>';
+            }
+        }
+    }
+
+    // 4. AJAX live quick-save
+    updateSaveIndicator('saving');
+    const formData = new FormData();
+    formData.append('csrfmiddlewaretoken', CSRF_TOKEN);
+    formData.append('entry_id', entryId);
+    formData.append('field', field);
+    formData.append('value', value);
+
+    fetch(QUICK_SAVE_URL, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            updateSaveIndicator('saved');
+            if (data.sheet_flagged_count !== undefined) {
+                const headerCount = document.getElementById('headerInterventionCount');
+                if (headerCount) {
+                    headerCount.innerText = `${data.sheet_flagged_count} Flagged (N/P)`;
+                    if (data.sheet_flagged_count > 0) {
+                        headerCount.className = 'text-sm font-bold text-rose-600 block mt-0.5';
+                    } else {
+                        headerCount.className = 'text-sm font-bold text-emerald-600 block mt-0.5';
+                    }
+                }
+            }
+        } else {
+            updateSaveIndicator('error');
+        }
+    })
+    .catch(() => updateSaveIndicator('error'));
+}
+
+function updateSaveIndicator(state) {
+    const el = document.getElementById('saveStatusIndicator');
+    if (!el) return;
+    if (state === 'saving') {
+        el.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-indigo-500 mr-1"></i> Saving changes...';
+        el.className = 'text-xs text-indigo-600';
+    } else if (state === 'saved') {
+        el.innerHTML = '<i class="fa-solid fa-circle-check text-emerald-500 mr-1"></i> All ratings live synced.';
+        el.className = 'text-xs text-slate-500';
+    } else {
+        el.innerHTML = '<i class="fa-solid fa-circle-exclamation text-rose-500 mr-1"></i> Sync failed. Click Save All.';
+        el.className = 'text-xs text-rose-600';
+    }
+}
+
+function saveRemark(entryId, value) {
+    updateSaveIndicator('saving');
+    const formData = new FormData();
+    formData.append('csrfmiddlewaretoken', CSRF_TOKEN);
+    formData.append('entry_id', entryId);
+    formData.append('field', 'remarks');
+    formData.append('value', value);
+
+    fetch(QUICK_SAVE_URL, {
+        method: 'POST',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest'
+        },
+        body: formData
+    })
+    .then(r => r.json())
+    .then(data => {
+        if (data.success) {
+            updateSaveIndicator('saved');
+        } else {
+            updateSaveIndicator('error');
+        }
+    })
+    .catch(() => updateSaveIndicator('error'));
+}
+
+function fillAllSatisfactory() {
+    if (!confirm("Set all student ratings on this sheet to 'S' (Satisfactory)? You can still customize individual entries.")) {
+        return;
+    }
+    const fields = ['overall_performance', 'attendance_punctuality', 'teacher_question_response', 'student_question_response', 'homework_activities', 'learning_progress'];
+    {% for entry in entries %}
+    fields.forEach(f => {
+        setRating('{{ entry.id }}', f, 'S');
+    });
+    {% endfor %}
+}
+
+function confirmDeleteSheet() {
+    if (confirm("Are you sure you want to delete this entire monitoring sheet? All evaluations recorded here will be permanently removed.")) {
+        document.getElementById('deleteSheetForm').submit();
+    }
+}
+</script>
+{% endblock %}

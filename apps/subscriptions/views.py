@@ -1,5 +1,8 @@
+import os
+import sys
 import datetime
 from decimal import Decimal
+from django.conf import settings
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.contrib import messages
@@ -91,8 +94,14 @@ def initiate_subscription_payment_view(request):
     res = SubscriptionPaymentService.initialize_subscription_payment(school, request.user, amount=amount_to_pay)
     tx_ref = res['tx_ref']
 
-    # Handle instant simulation for manual testing
-    if request.POST.get('simulate') == '1' or request.POST.get('action') == 'renew_now':
+    # Handle instant simulation for development and testing environments only
+    is_simulation_allowed = bool(
+        getattr(settings, 'DEBUG', False)
+        or getattr(settings, 'TESTING', False)
+        or bool(os.environ.get('PYTEST_CURRENT_TEST'))
+        or 'test' in sys.argv
+    )
+    if is_simulation_allowed and (request.POST.get('simulate') == '1' or request.POST.get('action') == 'renew_now'):
         payment = SubscriptionPaymentService.process_subscription_webhook(tx_ref, 'SUCCESS')
         sub.status = SubscriptionStatus.ACTIVE
         sub.end_date = max(datetime.date.today(), sub.end_date or datetime.date.today()) + datetime.timedelta(days=365)
@@ -106,22 +115,93 @@ def initiate_subscription_payment_view(request):
     return redirect(checkout_url)
 
 
+from django.views.decorators.csrf import csrf_exempt
+from django.http import JsonResponse
+import json
+from apps.payments.services import ChapaService
+
+
 @login_required
 def subscription_payment_callback_view(request):
+    """
+    User-facing payment return callback.
+    SECURITY (BLK-01): Ignores user-controlled 'status' query parameter.
+    Never extends subscription without verified provider evidence from Chapa.
+    """
+    school = getattr(request, 'school', None) or getattr(request, 'active_school', None)
     tx_ref = request.GET.get('tx_ref') or request.GET.get('trx_ref')
-    status = request.GET.get('status', 'success')
 
-    if tx_ref:
-        try:
-            payment = SubscriptionPaymentService.process_subscription_webhook(tx_ref, status)
-            if payment.status == 'SUCCESS':
-                messages.success(request, f"Payment verified! Your school subscription has been extended by 365 days. (Receipt: {payment.receipt_no})")
-            else:
-                messages.error(request, "Subscription payment failed or was cancelled.")
-        except Exception as e:
-            messages.error(request, f"Error processing payment callback: {str(e)}")
+    if not tx_ref:
+        messages.error(request, "Missing transaction reference in callback.")
+        return redirect('subscriptions:billing')
+
+    try:
+        # Enforce school tenant isolation and authoritative Chapa API verification
+        payment = SubscriptionPaymentService.verify_and_process_subscription_payment(
+            tx_ref=tx_ref,
+            provider_evidence=None,
+            school_context=school
+        )
+        if payment.status == 'SUCCESS':
+            messages.success(request, f"Payment verified! Your school subscription has been extended by 365 days. (Receipt: {payment.receipt_no})")
+        else:
+            messages.error(request, "Subscription payment could not be verified by provider.")
+    except Exception as e:
+        messages.error(request, f"Payment verification failed: {str(e)}")
 
     return redirect('subscriptions:billing')
+
+
+@csrf_exempt
+@require_POST
+def subscription_webhook_view(request):
+    """
+    Server-to-server webhook endpoint for Chapa subscription payments.
+    Verifies HMAC-SHA256 signature and performs idempotent processing.
+    """
+    signature = request.headers.get('Chapa-Signature') or request.headers.get('x-chapa-signature', '')
+    try:
+        if not ChapaService.verify_webhook_signature(request.body, signature):
+            return JsonResponse({'error': 'Invalid webhook signature'}, status=400)
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
+
+    tx_ref = request.POST.get('trx_ref') or request.POST.get('tx_ref')
+    status = request.POST.get('status', '')
+    amount_raw = request.POST.get('amount')
+
+    if not tx_ref:
+        try:
+            data = json.loads(request.body.decode('utf-8'))
+            tx_ref = data.get('trx_ref') or data.get('tx_ref')
+            status = data.get('status', '')
+            amount_raw = data.get('amount')
+        except Exception:
+            pass
+
+    if not tx_ref:
+        return JsonResponse({'error': 'Missing transaction reference'}, status=400)
+
+    try:
+        evidence = None
+        if amount_raw is not None:
+            evidence = {
+                'status': status,
+                'tx_ref': tx_ref,
+                'amount': Decimal(str(amount_raw)),
+            }
+        payment = SubscriptionPaymentService.verify_and_process_subscription_payment(
+            tx_ref=tx_ref,
+            provider_evidence=evidence
+        )
+        return JsonResponse({
+            'status': 'success',
+            'payment_status': payment.status,
+            'tx_ref': payment.tx_ref,
+            'receipt_no': payment.receipt_no
+        })
+    except Exception as e:
+        return JsonResponse({'error': str(e)}, status=400)
 
 
 @super_admin_required

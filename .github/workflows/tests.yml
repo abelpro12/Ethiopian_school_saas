@@ -29,8 +29,11 @@ jobs:
         python -m pip install --upgrade pip
         pip install -r requirements/development.txt
 
+    - name: Install Playwright browser
+      run: python -m playwright install --with-deps chromium
+
     - name: Run Pytest Suite
       env:
-        DJANGO_SETTINGS_MODULE: config.settings.development
+        DJANGO_SETTINGS_MODULE: config.settings.testing
       run: |
         pytest --junitxml=test-results.xml

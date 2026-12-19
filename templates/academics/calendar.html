@@ -472,6 +472,7 @@ const ETHIOPIAN_MONTHS = [
 ];
 
 function gregorianToEthiopian(dateObj) {
+  if (!dateObj) return { year: 2019, month: 2, day: 22, monthName: 'Tikimt' };
   const gy = dateObj.getFullYear();
   const gm = dateObj.getMonth() + 1;
   const gd = dateObj.getDate();
@@ -481,11 +482,28 @@ function gregorianToEthiopian(dateObj) {
   const m = gm + 12 * a - 3;
   const jdn = gd + Math.floor((153 * m + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100) + Math.floor(y / 400) - 32045;
 
-  const r = (jdn - 1724221) % 1461;
-  const n = (r % 365) + 365 * Math.floor(r / 1460);
-  const ethYear = 4 * Math.floor((jdn - 1724221) / 1461) + Math.floor(r / 365) - Math.floor(r / 1460) + 1;
-  const ethMonth = Math.floor(n / 30) + 1;
-  const ethDay = (n % 30) + 1;
+  const daysElapsed = jdn - 1724221;
+  const cycles = Math.floor(daysElapsed / 1461);
+  const remDays = daysElapsed % 1461;
+
+  let remYears, dayInYear;
+  if (remDays < 365) {
+    remYears = 0;
+    dayInYear = remDays;
+  } else if (remDays < 730) {
+    remYears = 1;
+    dayInYear = remDays - 365;
+  } else if (remDays < 1096) {
+    remYears = 2;
+    dayInYear = remDays - 730;
+  } else {
+    remYears = 3;
+    dayInYear = remDays - 1096;
+  }
+
+  const ethYear = cycles * 4 + remYears + 1;
+  const ethMonth = Math.min(13, Math.floor(dayInYear / 30) + 1);
+  const ethDay = (dayInYear % 30) + 1;
 
   return { year: ethYear, month: ethMonth, day: ethDay, monthName: ETHIOPIAN_MONTHS[ethMonth] || '' };
 }

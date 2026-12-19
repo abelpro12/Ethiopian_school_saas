@@ -175,6 +175,9 @@ def parent_dashboard_view(request):
     if target_ay:
         invoices = invoices.filter(academic_year=target_ay)
     outstanding_balance = sum(inv.remaining_balance for inv in invoices)
+    overdue_invoices = [inv for inv in invoices if inv.is_overdue]
+    due_soon_invoices = [inv for inv in invoices if inv.is_due_soon and not inv.is_overdue]
+    most_urgent_invoice = overdue_invoices[0] if overdue_invoices else (due_soon_invoices[0] if due_soon_invoices else None)
 
     # Announcements
     announcements = Announcement.objects.filter(
@@ -242,6 +245,17 @@ def parent_dashboard_view(request):
         active_video_calls = []
         upcoming_video_calls = []
 
+    # Disciplinary & Hair Grooming Inspection Records for the selected child
+    hair_checks = []
+    try:
+        from apps.discipline.models import HairCheckRecord
+        hair_checks = HairCheckRecord.objects.filter(
+            school=school,
+            student=selected_child
+        ).order_by('-created_at')[:6]
+    except Exception:
+        hair_checks = []
+
     return render(request, 'parents/parent_portal.html', {
         'parent_profile': parent_profile,
         'all_parents': all_parents,
@@ -260,9 +274,13 @@ def parent_dashboard_view(request):
         'latest_conduct': latest_conduct,
         'invoices': invoices,
         'outstanding_balance': outstanding_balance,
+        'overdue_invoices': overdue_invoices,
+        'due_soon_invoices': due_soon_invoices,
+        'most_urgent_invoice': most_urgent_invoice,
         'announcements': announcements,
         'active_borrows': active_borrows,
         'active_video_calls': active_video_calls,
         'upcoming_video_calls': upcoming_video_calls,
+        'hair_checks': hair_checks,
     })
 

@@ -3,74 +3,198 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Application Status Check</title>
+  <title>Student Admission Status &amp; Campus Pass</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;800&display=swap" rel="stylesheet">
   <style>
     body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #0f172a, #1e3a5f); min-height: 100vh; }
-    .glass { background: rgba(255,255,255,0.95); border-radius: 20px; box-shadow: 0 25px 50px rgba(0,0,0,0.3); }
+    .glass { background: rgba(255,255,255,0.98); border-radius: 24px; box-shadow: 0 25px 60px rgba(0,0,0,0.35); }
+    .pass-card {
+      background: linear-gradient(145deg, #ffffff, #f0fdf4);
+      border: 2px dashed #22c55e;
+      border-radius: 20px;
+      position: relative;
+    }
+    .token-badge {
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      letter-spacing: 1px;
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 6px 14px;
+      border-radius: 12px;
+      display: inline-block;
+    }
+    @media print {
+      body { background: #fff !important; color: #000 !important; }
+      .no-print { display: none !important; }
+      .pass-card { border: 2px solid #000 !important; background: #fff !important; page-break-inside: avoid; }
+      .glass { box-shadow: none !important; border: none !important; padding: 0 !important; }
+    }
   </style>
 </head>
 <body class="py-5">
-  <div class="container" style="max-width:540px">
-    <div class="text-center text-white mb-4">
-      <div style="width:60px;height:60px;background:linear-gradient(135deg,#6366f1,#0ea5e9);border-radius:15px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px">
-        <i class="bi bi-search fs-3"></i>
+  <div class="container" style="max-width: 620px">
+    
+    <div class="text-center text-white mb-4 no-print">
+      <div style="width:64px;height:64px;background:linear-gradient(135deg,#3b82f6,#0ea5e9);border-radius:18px;display:flex;align-items:center;justify-content:center;margin:0 auto 12px" class="shadow-lg">
+        <i class="bi bi-person-badge fs-2 text-white"></i>
       </div>
-      <h1 class="fw-bold fs-3 mb-1">Application Status</h1>
-      <p class="opacity-75 small">Enter your application number to check status</p>
+      <h1 class="fw-bold fs-3 mb-1">Student Admission Status</h1>
+      <p class="opacity-75 small mb-0">Check status &amp; retrieve your official campus arrival pass</p>
     </div>
 
     {% if messages %}{% for message in messages %}
-      <div class="alert alert-{{ message.tags|default:'danger' }} alert-dismissible fade show mb-3">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+      <div class="alert alert-{{ message.tags|default:'danger' }} alert-dismissible fade show mb-3 shadow-sm no-print">{{ message }}<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
     {% endfor %}{% endif %}
 
-    <div class="glass p-4">
-      <form method="get">
-        <div class="input-group mb-3">
-          <input type="text" name="app_number" class="form-control" placeholder="APP-AIA-12345" value="{{ app_number }}" required>
-          <button type="submit" class="btn btn-primary px-4">Check</button>
+    <div class="glass p-4 p-md-5">
+      <!-- Search Form -->
+      <form method="get" class="no-print mb-4">
+        <label class="form-label small fw-bold text-muted text-uppercase mb-1">Application Reference Number</label>
+        <div class="input-group">
+          <input type="text" name="app_number" class="form-control form-control-lg fs-6 font-monospace" placeholder="e.g. APP-SEA-12345" value="{{ app_number }}" required>
+          <button type="submit" class="btn btn-primary px-4 fw-bold">Check Status</button>
         </div>
       </form>
 
       {% if application %}
-      <div class="mt-3 p-4 rounded-3" style="background:#f8fafc;border:1px solid #e2e8f0">
-        <div class="d-flex align-items-center mb-3">
-          {% if application.status == 'PENDING' %}
-            <div class="rounded-circle bg-warning text-white d-flex align-items-center justify-content-center me-3" style="width:44px;height:44px;font-size:1.2rem">⏳</div>
-          {% elif application.status == 'APPROVED' %}
-            <div class="rounded-circle bg-success text-white d-flex align-items-center justify-content-center me-3" style="width:44px;height:44px;font-size:1.2rem">✓</div>
-          {% elif application.status == 'REJECTED' %}
-            <div class="rounded-circle bg-danger text-white d-flex align-items-center justify-content-center me-3" style="width:44px;height:44px;font-size:1.2rem">✗</div>
-          {% else %}
-            <div class="rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center me-3" style="width:44px;height:44px;font-size:1.2rem">ℹ</div>
-          {% endif %}
+      <div class="mt-2">
+        <!-- Applicant Header Banner -->
+        <div class="p-3 rounded-3 bg-light border d-flex align-items-center justify-content-between mb-4">
+          <div class="d-flex align-items-center">
+            <div class="rounded-circle {% if application.status == 'APPROVED' or application.status == 'ACCEPTED' or application.status == 'REGISTERED' %}bg-success{% elif application.status == 'PENDING' %}bg-warning text-dark{% else %}bg-danger{% endif %} text-white d-flex align-items-center justify-content-center me-3" style="width:46px;height:46px;font-size:1.3rem">
+              {% if application.status == 'APPROVED' or application.status == 'ACCEPTED' or application.status == 'REGISTERED' %}✓{% elif application.status == 'PENDING' %}⏳{% else %}✗{% endif %}
+            </div>
+            <div>
+              <div class="fw-bold fs-5 text-dark">{{ application.first_name }} {{ application.middle_name }} {{ application.last_name }}</div>
+              <div class="small text-muted font-monospace">{{ application.application_number }} &bull; Grade {{ application.grade_level }}</div>
+            </div>
+          </div>
           <div>
-            <div class="fw-bold">{{ application.first_name }} {{ application.middle_name }} {{ application.last_name }}</div>
-            <div class="small text-muted">{{ application.application_number }}</div>
+            <span class="badge {% if application.status == 'PENDING' %}bg-warning text-dark{% elif application.status == 'ACCEPTED' or application.status == 'APPROVED' or application.status == 'REGISTERED' %}bg-success{% else %}bg-danger{% endif %} px-3 py-2 text-uppercase font-monospace">
+              {{ application.status }}
+            </span>
           </div>
         </div>
-        <div class="overflow-x-auto">
-        <table class="table table-sm mb-0">
-          <tr><td class="text-muted small">Status</td><td><span class="badge {% if application.status == 'PENDING' %}bg-warning text-dark{% elif application.status == 'APPROVED' %}bg-success{% else %}bg-danger{% endif %}">{{ application.status }}</span></td></tr>
-          <tr><td class="text-muted small">Grade Applied</td><td>Grade {{ application.grade_level }}</td></tr>
-          <tr><td class="text-muted small">Submitted</td><td>{{ application.created_at|date:"M d, Y" }}</td></tr>
-          {% if application.previous_school %}<tr><td class="text-muted small">Previous School</td><td>{{ application.previous_school }}</td></tr>{% endif %}
-        </table>
+
+        <!-- OFFICIAL STAGGERED ADMISSION PASS -->
+        {% if application.appointment_date %}
+        <div class="pass-card p-4 mb-4 shadow-sm">
+          <div class="d-flex justify-content-between align-items-start mb-3 border-bottom pb-3">
+            <div>
+              <span class="badge bg-success-subtle text-success border border-success fw-bold text-uppercase px-2 py-1 small">
+                <i class="bi bi-shield-check me-1"></i> Verified Arrival Pass
+              </span>
+              <h2 class="h5 fw-bold text-dark mt-2 mb-0">Campus Verification Pass</h2>
+              <div class="small text-muted">Present this token at the school security entrance</div>
+            </div>
+            <div class="text-end">
+              <span class="small text-muted d-block text-uppercase fw-bold" style="font-size:10px">Queue Token</span>
+              <div class="token-badge fs-6">{{ application.queue_token|default:"TK-SCH-001" }}</div>
+            </div>
+          </div>
+
+          <div class="row g-3 mb-3">
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-white border">
+                <div class="text-muted small fw-semibold text-uppercase mb-1"><i class="bi bi-calendar-event text-primary me-1"></i> Appointment Date</div>
+                <div class="fw-bold text-dark">{{ application.appointment_date|date:"l, F d, Y" }}</div>
+                {% if application.appointment_date_ethiopian %}
+                <div class="small text-success fw-bold mt-0.5">({{ application.appointment_date_ethiopian }})</div>
+                {% endif %}
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-white border">
+                <div class="text-muted small fw-semibold text-uppercase mb-1"><i class="bi bi-clock text-primary me-1"></i> Arrival Window</div>
+                <div class="fw-bold text-dark">{{ application.appointment_time_slot|default:"08:30 AM - 10:00 AM" }}</div>
+                <div class="small text-muted mt-0.5">Please arrive within this time</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-white border">
+                <div class="text-muted small fw-semibold text-uppercase mb-1"><i class="bi bi-geo-alt text-primary me-1"></i> Assigned Station</div>
+                <div class="fw-bold text-dark">{{ application.assigned_station|default:"Admissions Desk 1" }}</div>
+              </div>
+            </div>
+            <div class="col-sm-6">
+              <div class="p-3 rounded-3 bg-white border">
+                <div class="text-muted small fw-semibold text-uppercase mb-1"><i class="bi bi-person text-primary me-1"></i> Category</div>
+                <div class="fw-bold text-dark">
+                  {% if application.is_existing_student %}
+                  🔄 Returning Student
+                  <div class="small text-muted">ID: {{ application.existing_student_id|default:"On File" }}</div>
+                  {% else %}
+                  🌱 New Student Admission
+                  {% endif %}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Document Checklist -->
+          <div class="p-3 rounded-3 bg-white border mb-3">
+            <div class="fw-bold text-dark small text-uppercase mb-2"><i class="bi bi-check2-square text-success me-1"></i> Required Documents for Verification</div>
+            <ul class="list-unstyled mb-0 small text-muted">
+              <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-1"></i> Original previous semester report card &amp; transfer clearance slip</li>
+              <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-1"></i> Original birth certificate with 2 photocopies</li>
+              <li class="mb-1"><i class="bi bi-check-circle-fill text-success me-1"></i> Parent / Guardian Kebele ID or passport copy</li>
+              <li class="mb-0"><i class="bi bi-check-circle-fill text-success me-1"></i> Two (2) recent passport-sized photographs</li>
+            </ul>
+          </div>
+
+          <!-- Multi-Channel Delivery Pill -->
+          <div class="d-flex align-items-center justify-content-between p-2 px-3 rounded-2 bg-success-subtle border border-success-subtle small text-success">
+            <div>
+              <i class="bi bi-send-check me-1"></i>
+              Pass sent via SMS to <strong>{{ application.parent_phone }}</strong>
+              {% if application.parent_email %} &amp; <strong>{{ application.parent_email }}</strong>{% endif %}
+            </div>
+            <button type="button" onclick="window.print()" class="btn btn-sm btn-outline-success fw-bold no-print">
+              <i class="bi bi-printer me-1"></i> Print Pass
+            </button>
+          </div>
         </div>
-        {% if application.status == 'PENDING' %}
-          <div class="alert alert-warning py-2 px-3 small mt-3 mb-0"><i class="bi bi-clock me-1"></i>Your application is under review. The school will contact you soon.</div>
-        {% elif application.status == 'APPROVED' %}
-          <div class="alert alert-success py-2 px-3 small mt-3 mb-0"><i class="bi bi-check-circle me-1"></i>Congratulations! Your application has been approved. Please visit the school to complete enrollment.</div>
-        {% elif application.status == 'REJECTED' %}
-          <div class="alert alert-danger py-2 px-3 small mt-3 mb-0"><i class="bi bi-x-circle me-1"></i>Unfortunately, your application was not accepted this time. Please contact the school for more information.</div>
+        {% else %}
+        <!-- If no appointment scheduled yet -->
+        <div class="alert alert-info py-3 mb-4">
+          <i class="bi bi-info-circle me-1"></i> Your application is received and our admissions office is processing your staggered arrival date. You will receive an SMS pass shortly.
+        </div>
         {% endif %}
+
+        <!-- Status Details Table -->
+        <div class="overflow-x-auto mb-3">
+          <table class="table table-sm text-secondary small">
+            <tr>
+              <td class="text-muted">Parent / Guardian</td>
+              <td class="fw-semibold text-dark">{{ application.parent_name|default:"Not specified" }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Contact Phone</td>
+              <td class="fw-semibold text-dark">{{ application.parent_phone|default:"Not specified" }}</td>
+            </tr>
+            <tr>
+              <td class="text-muted">Application Date</td>
+              <td class="fw-semibold text-dark">{{ application.created_at|date:"M d, Y H:i" }}</td>
+            </tr>
+            {% if application.previous_school %}
+            <tr>
+              <td class="text-muted">Previous School</td>
+              <td class="fw-semibold text-dark">{{ application.previous_school }}</td>
+            </tr>
+            {% endif %}
+          </table>
+        </div>
+
       </div>
       {% endif %}
 
-      <div class="text-center mt-3 pt-3 border-top">
-        <a href="{% url 'public_admission' %}" class="text-decoration-none small text-muted">← Back to Application Form</a>
+      <div class="text-center mt-3 pt-3 border-top no-print">
+        <a href="{% url 'public_admission' %}" class="text-decoration-none small text-muted">
+          <i class="bi bi-arrow-left me-1"></i> Back to Application Form
+        </a>
       </div>
     </div>
   </div>

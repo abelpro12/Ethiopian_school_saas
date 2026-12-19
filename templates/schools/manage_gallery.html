@@ -13,13 +13,17 @@
             <h1 class="font-heading font-black text-2xl sm:text-3xl text-slate-900 mt-2">Manage School Photo Gallery</h1>
             <p class="text-slate-500 text-xs mt-1">Upload photos, drag to rearrange the display sequence, and choose which photos appear on the main school landing page.</p>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-2.5 flex-wrap">
             <a href="{% if school.code == 'SEA' or school.code == 'SEATTLE' %}{% url 'seattle_academy_home' %}#gallery{% else %}{% url 'index' %}{% endif %}" target="_blank" class="px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition flex items-center gap-2">
                 <i class="fa-solid fa-arrow-up-right-from-square"></i> View Live Gallery
             </a>
 
             <a href="{% url 'manage_news' %}" class="px-4 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
                 <i class="fa-solid fa-newspaper"></i> Manage News
+            </a>
+
+            <a href="{% url 'teachers:vacancies_list' %}" class="px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs rounded-xl shadow-md transition flex items-center gap-2">
+                <i class="fa-solid fa-briefcase"></i> Job Postings & Candidates
             </a>
         </div>
     </div>

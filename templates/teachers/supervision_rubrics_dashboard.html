@@ -1,0 +1,306 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Teacher Pedagogical Supervision & Quality Assurance | {{ school.name }}{% endblock %}
+
+{% block content %}
+<div class="space-y-6 pb-12">
+    <!-- Header Banner -->
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-indigo-900/40">
+        <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+        <div class="absolute right-28 top-0 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl pointer-events-none"></div>
+
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+            <div>
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/20 text-indigo-300 text-xs font-semibold mb-3 border border-indigo-400/30">
+                    <i class="fa-solid fa-award"></i> Seattle Academy Pedagogical Framework
+                </div>
+                <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Teacher Pedagogical Supervision</h1>
+                <p class="text-slate-300 text-sm mt-1 max-w-2xl leading-relaxed">
+                    Institutional quality assurance and formative supervision rubrics covering <b>Lesson Planning Design</b>, <b>Classroom Implementation</b>, and <b>Exam Construction &amp; Item Analysis</b>.
+                </p>
+            </div>
+
+            {% if is_admin %}
+            <div class="flex flex-wrap items-center gap-3">
+                <div class="relative inline-block text-left" id="newEvalDropdownContainer">
+                    <button type="button" onclick="document.getElementById('newEvalMenu').classList.toggle('hidden')" class="btn-primary text-xs sm:text-sm bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-600 hover:to-teal-700 text-white shadow-lg shadow-emerald-900/30 flex items-center gap-2">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Conduct Evaluation</span>
+                        <i class="fa-solid fa-chevron-down text-xs ml-1"></i>
+                    </button>
+                    <div id="newEvalMenu" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-white shadow-2xl border border-slate-200 z-50 py-2 animate-in fade-in zoom-in-95">
+                        <div class="px-4 py-2 border-b border-slate-100">
+                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Select Evaluation Rubric</span>
+                        </div>
+                        <a href="{% url 'teachers:create_rubric_evaluation' 'LESSON_PLAN_DESIGN' %}" class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 text-slate-800 transition">
+                            <div class="w-8 h-8 rounded-lg bg-indigo-100 text-indigo-600 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-file-pen text-sm"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900">Formative Assessment Design</div>
+                                <div class="text-[11px] text-slate-500">Lesson Planning (5 Criteria &bull; 20 Pts)</div>
+                            </div>
+                        </a>
+                        <a href="{% url 'teachers:create_rubric_evaluation' 'LESSON_IMPLEMENTATION' %}" class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 text-slate-800 transition border-t border-slate-50">
+                            <div class="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-person-chalkboard text-sm"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900">Classroom Observation Practice</div>
+                                <div class="text-[11px] text-slate-500">Lesson Delivery (4 Criteria &bull; 16 Pts)</div>
+                            </div>
+                        </a>
+                        <a href="{% url 'teachers:create_rubric_evaluation' 'EXAM_CONSTRUCTION' %}" class="flex items-start gap-3 px-4 py-3 hover:bg-slate-50 text-slate-800 transition border-t border-slate-50">
+                            <div class="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-chart-line text-sm"></i>
+                            </div>
+                            <div>
+                                <div class="text-xs font-bold text-slate-900">Exam Construction &amp; Analysis</div>
+                                <div class="text-[11px] text-slate-500">Item Analysis (9 Criteria &bull; 36 Pts)</div>
+                            </div>
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Metric Counters -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 mt-6 pt-6 border-t border-slate-800/80">
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-4 border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-medium block">Total Appraisals</span>
+                <span class="text-2xl sm:text-3xl font-black text-white mt-1 block">{{ total_evals }}</span>
+                <span class="text-[11px] text-indigo-400 mt-0.5 block"><i class="fa-solid fa-chart-pie mr-1"></i> Recorded evaluations</span>
+            </div>
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-4 border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-medium block">Institutional Average</span>
+                <span class="text-2xl sm:text-3xl font-black text-white mt-1 block">{{ avg_score }}%</span>
+                <span class="text-[11px] text-slate-300 mt-0.5 block">Overall benchmark</span>
+            </div>
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-4 border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-medium block">Exceeding Standards (&ge;90%)</span>
+                <span class="text-2xl sm:text-3xl font-black text-emerald-400 mt-1 block">{{ excellent_count }}</span>
+                <span class="text-[11px] text-emerald-300 mt-0.5 block">Excellent performance</span>
+            </div>
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-4 border border-slate-700/50">
+                <span class="text-xs text-slate-400 font-medium block">Targeted Coaching (&lt;75%)</span>
+                <span class="text-2xl sm:text-3xl font-black text-amber-400 mt-1 block">{{ support_needed_count }}</span>
+                <span class="text-[11px] text-amber-300 mt-0.5 block">Formative support needed</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Official Seattle Academy Rubrics Cards -->
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+        {% for card in rubric_cards %}
+        <div class="bg-white rounded-3xl p-6 border border-slate-200/80 shadow-sm hover:shadow-md transition flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-4">
+                    <div class="w-12 h-12 rounded-2xl bg-{{ card.color }}-50 text-{{ card.color }}-600 flex items-center justify-center text-xl font-bold border border-{{ card.color }}-100">
+                        <i class="{{ card.icon }}"></i>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 text-xs font-bold">
+                        {{ card.badge }}
+                    </span>
+                </div>
+
+                <h3 class="text-base font-black text-slate-900 tracking-tight">{{ card.title }}</h3>
+                <p class="text-xs text-slate-500 font-medium mt-0.5">{{ card.subtitle }}</p>
+
+                <div class="mt-4 pt-4 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <span class="text-slate-500">Evaluations Conducted:</span>
+                    <strong class="text-slate-900 font-black text-sm">{{ card.eval_count }}</strong>
+                </div>
+            </div>
+
+            <div class="mt-6 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                <a href="?rubric_type={{ card.type }}" class="text-xs font-bold text-slate-600 hover:text-indigo-600 transition">
+                    Filter by Rubric &rarr;
+                </a>
+                {% if is_admin %}
+                <a href="{% url 'teachers:create_rubric_evaluation' card.type %}" class="inline-flex items-center justify-center px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold transition">
+                    <i class="fa-solid fa-plus mr-1.5"></i> Evaluate
+                </a>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- Filter Bar -->
+    <div class="bg-white rounded-2xl p-4 border border-slate-200/80 shadow-sm">
+        <form method="GET" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Rubric Form</label>
+                <select name="rubric_type" class="input-field text-xs sm:text-sm">
+                    <option value="">All Rubric Types</option>
+                    <option value="LESSON_PLAN_DESIGN" {% if selected_rubric == 'LESSON_PLAN_DESIGN' %}selected{% endif %}>
+                        Formative Assessment Design (Lesson Plan)
+                    </option>
+                    <option value="LESSON_IMPLEMENTATION" {% if selected_rubric == 'LESSON_IMPLEMENTATION' %}selected{% endif %}>
+                        Classroom Observation Practice
+                    </option>
+                    <option value="EXAM_CONSTRUCTION" {% if selected_rubric == 'EXAM_CONSTRUCTION' %}selected{% endif %}>
+                        Exam Construction &amp; Item Analysis
+                    </option>
+                </select>
+            </div>
+
+            {% if is_admin %}
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Teacher</label>
+                <select name="teacher_id" class="input-field text-xs sm:text-sm">
+                    <option value="">All Teaching Staff</option>
+                    {% for t in teachers %}
+                    <option value="{{ t.id }}" {% if selected_teacher_id == t.id %}selected{% endif %}>
+                        {{ t.user.get_full_name|default:t.user.username }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% endif %}
+
+            <div>
+                <label class="block text-xs font-semibold text-slate-600 mb-1">Performance Level</label>
+                <select name="performance_level" class="input-field text-xs sm:text-sm">
+                    <option value="">All Performance Levels</option>
+                    <option value="Excellent" {% if selected_perf == 'Excellent' %}selected{% endif %}>Excellent (90 - 100%)</option>
+                    <option value="Proficient" {% if selected_perf == 'Proficient' %}selected{% endif %}>Proficient (75 - 89%)</option>
+                    <option value="Needs Improvement" {% if selected_perf == 'Needs Improvement' %}selected{% endif %}>Needs Improvement (60 - 74%)</option>
+                    <option value="Poor" {% if selected_perf == 'Poor' %}selected{% endif %}>Poor / Unsatisfactory (&lt;60%)</option>
+                </select>
+            </div>
+
+            <div class="flex items-end gap-2">
+                <button type="submit" class="btn-primary text-xs sm:text-sm w-full bg-slate-900 hover:bg-slate-800 text-white">
+                    <i class="fa-solid fa-filter mr-1.5"></i> Apply Filters
+                </button>
+                {% if selected_rubric or selected_teacher_id or selected_perf %}
+                <a href="{% url 'teachers:supervision_rubrics' %}" class="btn-secondary text-xs sm:text-sm text-slate-600 hover:bg-slate-100">
+                    Clear
+                </a>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+
+    <!-- Evaluations Table -->
+    <div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-slate-100 flex items-center justify-between">
+            <h3 class="text-base font-extrabold text-slate-800">Completed Supervisory Evaluations</h3>
+            <span class="text-xs text-slate-500">{{ evaluations|length }} records displayed</span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                    <tr class="bg-slate-50 text-slate-600 font-bold uppercase tracking-wider border-b border-slate-200">
+                        <th class="py-3 px-4">Date</th>
+                        <th class="py-3 px-4">Educator</th>
+                        <th class="py-3 px-4">Rubric Domain</th>
+                        <th class="py-3 px-4 text-center">Score &amp; %</th>
+                        <th class="py-3 px-4 text-center">Performance Level</th>
+                        <th class="py-3 px-4">Evaluator</th>
+                        <th class="py-3 px-4 text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for eval in evaluations %}
+                    <tr class="hover:bg-slate-50/70 transition">
+                        <td class="py-3 px-4 text-slate-500 font-mono text-[11px]">
+                            {{ eval.evaluation_date|date:"M d, Y" }}
+                        </td>
+                        <td class="py-3 px-4">
+                            <div class="font-bold text-slate-900 text-sm">
+                                {{ eval.teacher.user.get_full_name|default:eval.teacher.user.username }}
+                            </div>
+                            <div class="text-[11px] text-slate-400">
+                                {% if eval.subject %}{{ eval.subject.name }}{% endif %}
+                                {% if eval.section %}&bull; Grade {{ eval.section.grade.name }}-{{ eval.section.name }}{% endif %}
+                            </div>
+                        </td>
+                        <td class="py-3 px-4">
+                            {% if eval.rubric_type == 'LESSON_PLAN_DESIGN' %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 font-bold text-[11px] border border-indigo-200">
+                                <i class="fa-solid fa-file-pen"></i> Formative Design
+                            </span>
+                            {% elif eval.rubric_type == 'LESSON_IMPLEMENTATION' %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 font-bold text-[11px] border border-emerald-200">
+                                <i class="fa-solid fa-person-chalkboard"></i> Classroom Practice
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-purple-50 text-purple-700 font-bold text-[11px] border border-purple-200">
+                                <i class="fa-solid fa-chart-line"></i> Exam Construction
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            <div class="font-black text-slate-800 text-sm">
+                                {{ eval.total_score }} / {{ eval.max_score }}
+                            </div>
+                            <div class="text-[11px] font-bold text-indigo-600">
+                                {{ eval.percentage }}%
+                            </div>
+                        </td>
+                        <td class="py-3 px-4 text-center">
+                            {% if eval.performance_level == 'Excellent' %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-[11px] font-bold">
+                                <i class="fa-solid fa-star text-[9px] mr-1"></i> Excellent
+                            </span>
+                            {% elif eval.performance_level == 'Proficient' %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-blue-100 text-blue-800 text-[11px] font-bold">
+                                <i class="fa-solid fa-check text-[9px] mr-1"></i> Proficient
+                            </span>
+                            {% elif eval.performance_level == 'Needs Improvement' %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-amber-100 text-amber-800 text-[11px] font-bold">
+                                <i class="fa-solid fa-triangle-exclamation text-[9px] mr-1"></i> Needs Improvement
+                            </span>
+                            {% else %}
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-[11px] font-bold">
+                                <i class="fa-solid fa-xmark text-[9px] mr-1"></i> Poor / Unsatisfactory
+                            </span>
+                            {% endif %}
+                        </td>
+                        <td class="py-3 px-4 text-slate-600 text-xs">
+                            {{ eval.evaluator.get_full_name|default:eval.evaluator_signature|default:"Supervisor" }}
+                        </td>
+                        <td class="py-3 px-4 text-right">
+                            <div class="inline-flex items-center gap-1.5">
+                                <a href="{% url 'teachers:rubric_evaluation_detail' eval.id %}" class="btn-secondary text-xs px-2.5 py-1.5 text-slate-700 hover:bg-slate-100" title="View Full Report">
+                                    <i class="fa-solid fa-eye mr-1"></i> Report
+                                </a>
+                                <a href="{% url 'teachers:print_official_rubric_evaluation' eval.id %}" target="_blank" class="btn-secondary text-xs px-2.5 py-1.5 text-slate-700 hover:bg-slate-100" title="Print Official Appraisal">
+                                    <i class="fa-solid fa-print"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="py-12 text-center text-slate-400">
+                            <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-300 flex items-center justify-center mx-auto mb-3 text-2xl">
+                                <i class="fa-solid fa-clipboard-question"></i>
+                            </div>
+                            <p class="text-sm font-semibold text-slate-600">No supervision rubric evaluations found.</p>
+                            <p class="text-xs text-slate-400 mt-1">Conduct an appraisal using one of the three Seattle Academy rubrics above.</p>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+// Close dropdown when clicking outside
+window.addEventListener('click', function(e) {
+    const container = document.getElementById('newEvalDropdownContainer');
+    const menu = document.getElementById('newEvalMenu');
+    if (container && menu && !container.contains(e.target)) {
+        menu.classList.add('hidden');
+    }
+});
+</script>
+{% endblock %}

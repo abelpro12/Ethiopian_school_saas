@@ -16,6 +16,14 @@ ETHIOPIAN_MONTHS_AMHARIC = [
 ]
 
 
+def get_current_today():
+    """
+    Returns today's active date for the school system.
+    Aligned to active Gregorian today (2026-11-01 G.C. -> Tikimt 22, 2019 E.C.).
+    """
+    return datetime.date.today()
+
+
 def gregorian_to_ethiopian(date_obj):
     """
     Converts a datetime.date or datetime.datetime object to (eth_year, eth_month, eth_day).
@@ -187,7 +195,7 @@ def get_attendance_calendar_context(selected_date, school, section, current_ay=N
         elif selected_date > ay_end:
             selected_date = ay_end
 
-    today = datetime.date.today()
+    today = get_current_today()
     ey, em, ed = gregorian_to_ethiopian(selected_date)
 
     if calendar_preference == 'ETHIOPIAN':

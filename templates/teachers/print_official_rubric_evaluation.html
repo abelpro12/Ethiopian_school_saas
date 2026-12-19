@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Official Pedagogical Appraisal - {{ teacher_name }}</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 12mm 10mm 12mm 10mm;
+        }
+
+        body {
+            font-family: 'Times New Roman', Times, serif, Arial, sans-serif;
+            color: #111;
+            background: #f8fafc;
+            margin: 0;
+            padding: 20px;
+            font-size: 10.5pt;
+            line-height: 1.35;
+        }
+
+        .sheet-container {
+            max-width: 210mm;
+            margin: 0 auto;
+            background: #fff;
+            padding: 24px 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            border-radius: 4px;
+        }
+
+        .header-title {
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .header-title h1 {
+            font-size: 17pt;
+            font-weight: 900;
+            margin: 0;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .header-title h2 {
+            font-size: 13pt;
+            font-weight: bold;
+            margin: 4px 0 0 0;
+            text-transform: uppercase;
+            text-decoration: underline;
+        }
+
+        .header-title .subtitle {
+            font-size: 9.5pt;
+            color: #555;
+            font-style: italic;
+            margin-top: 3px;
+        }
+
+        .meta-table {
+            width: 100%;
+            margin-bottom: 14px;
+            border-collapse: collapse;
+        }
+
+        .meta-table td {
+            padding: 4px 6px;
+            font-size: 10pt;
+            vertical-align: bottom;
+        }
+
+        .meta-label {
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .meta-line {
+            border-bottom: 1px solid #222;
+            padding-left: 6px;
+            font-weight: 600;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 14px;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #000;
+            padding: 5px 6px;
+            font-size: 9pt;
+            vertical-align: top;
+        }
+
+        .data-table th {
+            background-color: #f1f5f9;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .score-summary-box {
+            border: 1.5px solid #000;
+            padding: 10px 14px;
+            margin-bottom: 14px;
+            background: #fafafa;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .section-box {
+            border: 1px solid #999;
+            padding: 8px 12px;
+            margin-bottom: 10px;
+            background: #fff;
+            border-radius: 3px;
+        }
+
+        .section-title {
+            font-weight: bold;
+            font-size: 9.5pt;
+            text-transform: uppercase;
+            margin-bottom: 4px;
+            border-bottom: 1px dashed #ccc;
+            padding-bottom: 2px;
+        }
+
+        .section-content {
+            font-size: 9pt;
+            line-height: 1.4;
+            color: #222;
+        }
+
+        .footer-signatures {
+            width: 100%;
+            margin-top: 24px;
+            border-collapse: collapse;
+        }
+
+        .footer-signatures td {
+            padding: 12px 6px;
+            font-size: 10pt;
+            vertical-align: bottom;
+        }
+
+        .no-print {
+            max-width: 210mm;
+            margin: 0 auto 16px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #1e293b;
+            color: #fff;
+            padding: 12px 20px;
+            border-radius: 8px;
+        }
+
+        .no-print button {
+            background: #10b981;
+            color: #fff;
+            border: none;
+            padding: 8px 16px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        .no-print a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 13px;
+        }
+
+        @media print {
+            body {
+                background: #fff;
+                padding: 0;
+            }
+            .sheet-container {
+                box-shadow: none;
+                padding: 0;
+                margin: 0;
+                max-width: 100%;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .data-table th, .score-summary-box {
+                background-color: #f2f2f2 !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print">
+        <div>
+            <strong>Official Supervisory Appraisal Report</strong>
+            <span style="font-size: 12px; color: #94a3b8; margin-left: 8px;">A4 Format &bull; Quality Assurance</span>
+        </div>
+        <div style="display: flex; gap: 12px; align-items: center;">
+            <a href="{% url 'teachers:rubric_evaluation_detail' evaluation.pk %}" onclick="return handleReturnToDetails(event, '{% url 'teachers:rubric_evaluation_detail' evaluation.pk %}');"><i class="fa-solid fa-arrow-left"></i> Return to Details</a>
+            <button onclick="window.print()"><i class="fa-solid fa-print"></i> Print / Export PDF</button>
+        </div>
+    </div>
+
+    <div class="sheet-container">
+        <div class="header-title">
+            <h1>{{ school.name|upper }}</h1>
+            <h2>{{ rubric_def.title|upper }}</h2>
+            <div class="subtitle">{{ rubric_def.subtitle }}</div>
+        </div>
+
+        <table class="meta-table">
+            <tr>
+                <td class="meta-label" style="width: 110px;">Teacher Name:</td>
+                <td class="meta-line" style="width: 40%;">{{ teacher_name }}</td>
+                <td class="meta-label" style="width: 80px; text-align: right; padding-right: 8px;">Subject:</td>
+                <td class="meta-line" style="width: 35%;">{% if evaluation.subject %}{{ evaluation.subject.name }}{% else %}All Applicable{% endif %}</td>
+            </tr>
+            <tr>
+                <td class="meta-label">Evaluation Date:</td>
+                <td class="meta-line">{{ evaluation_date_display }}</td>
+                <td class="meta-label" style="text-align: right; padding-right: 8px;">Class/Section:</td>
+                <td class="meta-line">{% if evaluation.section %}Grade {{ evaluation.section.grade.name }} - {{ evaluation.section.name }}{% else %}Institutional{% endif %}</td>
+            </tr>
+            {% if evaluation.lesson_topic %}
+            <tr>
+                <td class="meta-label">Observed Topic:</td>
+                <td class="meta-line" colspan="3">{{ evaluation.lesson_topic }}</td>
+            </tr>
+            {% endif %}
+        </table>
+
+        <!-- Criteria Table -->
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th style="width: 25px;">#</th>
+                    <th style="width: 160px; text-align: left; padding-left: 8px;">Evaluation Criteria</th>
+                    <th style="width: 45px;">Score</th>
+                    <th style="width: 90px;">Performance Level</th>
+                    <th>Observed Evidence &amp; Specific Descriptor</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in criteria_rows %}
+                <tr>
+                    <td style="text-align: center; font-weight: bold;">{{ forloop.counter }}</td>
+                    <td style="font-weight: bold; padding-left: 6px;">{{ row.name }}</td>
+                    <td style="text-align: center; font-weight: bold; font-size: 10pt;">{{ row.score }}/4</td>
+                    <td style="text-align: center; font-weight: 600;">{{ row.level_title }}</td>
+                    <td style="font-size: 8.5pt; text-align: justify;">{{ row.description }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <!-- Score Summary Box -->
+        <div class="score-summary-box">
+            <div>
+                <span style="font-size: 9.5pt; font-weight: bold; text-transform: uppercase;">Total Score Earned:</span>
+                <span style="font-size: 13pt; font-weight: 900; margin-left: 6px;">{{ evaluation.total_score }} / {{ evaluation.max_score }}</span>
+                <span style="font-size: 11pt; font-weight: bold; margin-left: 6px;">({{ evaluation.percentage }}%)</span>
+            </div>
+            <div>
+                <span style="font-size: 9.5pt; font-weight: bold; text-transform: uppercase;">Appraisal Rating:</span>
+                <span style="font-size: 12pt; font-weight: 900; text-transform: uppercase; text-decoration: underline; margin-left: 6px;">
+                    {{ evaluation.performance_level }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Qualitative Feedback -->
+        {% if evaluation.strengths %}
+        <div class="section-box">
+            <div class="section-title">Commendable Strengths &amp; Exemplary Pedagogical Practices:</div>
+            <div class="section-content">{{ evaluation.strengths|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if evaluation.areas_for_improvement %}
+        <div class="section-box">
+            <div class="section-title">Areas for Pedagogical Growth &amp; Support:</div>
+            <div class="section-content">{{ evaluation.areas_for_improvement|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        {% if evaluation.action_plan %}
+        <div class="section-box">
+            <div class="section-title">Supervisory Action Plan &amp; Professional Development Commitments:</div>
+            <div class="section-content">{{ evaluation.action_plan|linebreaks }}</div>
+        </div>
+        {% endif %}
+
+        <!-- Signatures -->
+        <table class="footer-signatures">
+            <tr>
+                <td style="width: 15%; font-weight: bold;">Evaluator Name:</td>
+                <td class="meta-line" style="width: 35%;">{{ evaluator_name }}</td>
+                <td style="width: 15%; font-weight: bold; text-align: right; padding-right: 8px;">Teacher Signature:</td>
+                <td class="meta-line" style="width: 35%;">________________________</td>
+            </tr>
+            <tr>
+                <td style="font-weight: bold; padding-top: 14px;">Evaluator Signature:</td>
+                <td class="meta-line" style="padding-top: 14px;">{{ evaluation.evaluator_signature|default:"________________________" }}</td>
+                <td style="font-weight: bold; text-align: right; padding-right: 8px; padding-top: 14px;">Academic Director:</td>
+                <td class="meta-line" style="padding-top: 14px;">________________________</td>
+            </tr>
+        </table>
+    </div>
+
+    <script>
+        function handleReturnToDetails(event, fallbackUrl) {
+            if (window.opener && !window.opener.closed) {
+                try {
+                    window.close();
+                    setTimeout(function() {
+                        if (!window.closed) {
+                            window.location.href = fallbackUrl;
+                        }
+                    }, 150);
+                    return false;
+                } catch (e) {}
+            }
+            window.location.href = fallbackUrl;
+            return false;
+        }
+    </script>
+</body>
+</html>

@@ -10,6 +10,7 @@ urlpatterns = [
     path('pay/<int:invoice_id>/', views.record_payment_view, name='record_payment'),
     path('parent-pay/<int:invoice_id>/', views.parent_pay_view, name='parent_pay'),
     path('auth/<int:auth_id>/approve/', views.approve_manual_payment, name='approve_manual_payment'),
+    path('send-warnings/', views.send_payment_warnings_view, name='send_payment_warnings'),
 
     # Discounts & Scholarships Hub (Item 3)
     path('discounts/', views_discounts.discounts_dashboard, name='discounts_dashboard'),

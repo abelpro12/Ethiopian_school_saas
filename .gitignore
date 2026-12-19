@@ -62,3 +62,13 @@ node_modules/
 dist/
 build/
 *.egg-info/
+
+# Audit / QA reports and their generated output (kept locally, not in git)
+docs/audits/
+FAT0*/
+FINAL_FUNCTIONAL_QA/
+FUNCTIONAL_APPLICATION_FINAL_AUDIT_*/
+INDEPENDENT_FAT01_VERIFICATION/
+audit/
+audit_*_results.json
+scripts/*_results*.json

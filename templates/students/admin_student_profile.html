@@ -175,14 +175,10 @@
                             <code class="bg-indigo-50 text-indigo-900 border border-indigo-200/80 px-2 py-0.5 rounded font-mono font-bold">{{ guardian_rel.parent.user.username }}</code>
                         </div>
                         <div class="flex justify-between items-center">
-                            <span class="text-slate-500">Current Password:</span>
-                            {% if guardian_rel.parent.user.current_password %}
-                            <span class="inline-flex items-center px-2 py-0.5 bg-amber-50 text-amber-900 border border-amber-200 rounded font-mono font-bold text-xs">
-                                🔑 {{ guardian_rel.parent.user.current_password }}
+                            <span class="text-slate-500">Password:</span>
+                            <span class="inline-flex items-center px-2 py-0.5 bg-slate-50 text-slate-700 border border-slate-200 rounded font-mono font-medium text-xs">
+                                🔒 Protected
                             </span>
-                            {% else %}
-                            <span class="text-xs text-slate-500 italic">Protected</span>
-                            {% endif %}
                         </div>
                     </div>
 
@@ -194,7 +190,17 @@
                             <i class="fa-solid fa-pen-to-square"></i> Edit Profile
                         </button>
                         
-                        <div class="flex items-center gap-1.5">
+                        <div class="flex items-center gap-1.5 flex-wrap">
+                            {% if guardian_rel.parent.user.email %}
+                            <form method="POST" action="{% url 'students:admin_profile' student.id %}" class="inline">
+                                {% csrf_token %}
+                                <input type="hidden" name="action" value="send_welcome_email">
+                                <input type="hidden" name="parent_id" value="{{ guardian_rel.parent.id }}">
+                                <button type="submit" class="text-xs text-indigo-700 hover:text-indigo-900 bg-indigo-50 hover:bg-indigo-100 font-bold px-2 py-1 rounded transition flex items-center gap-1 border border-indigo-200" title="Send Welcome & Verification Email with login credentials and Telegram Bot link">
+                                    <i class="fa-solid fa-paper-plane text-[10px]"></i> Send Welcome Email
+                                </button>
+                            </form>
+                            {% endif %}
                             <button type="button" onclick="openResetPasswordModal('PARENT')" class="text-xs text-amber-600 hover:text-amber-800 font-bold px-2 py-1 hover:bg-amber-50 rounded transition">
                                 Reset Password
                             </button>
@@ -344,10 +350,10 @@
                         </div>
                     </div>
                     <a href="{% url 'official_transcript_html_view' student.id %}" target="_blank" class="px-3 py-1.5 bg-brand-600 text-white rounded-lg text-sm font-semibold hover:bg-brand-700 transition-colors flex items-center gap-1.5 shadow-sm">
-                        <i class="fa-solid fa-graduation-cap"></i> Official Transcript (Print)
+                        <i class="fa-solid fa-graduation-cap"></i> 4-Year Transcript Studio
                     </a>
-                    <a href="{% url 'download_transcript_pdf' student.id %}" class="px-2.5 py-1.5 bg-slate-100 text-slate-700 rounded-lg text-sm font-semibold hover:bg-slate-200 transition-colors flex items-center gap-1" title="Download Direct PDF">
-                        <i class="fa-solid fa-file-pdf text-red-500"></i> PDF
+                    <a href="{% url 'download_transcript_pdf' student.id %}" class="px-3 py-1.5 bg-red-50 text-red-700 border border-red-200 rounded-lg text-sm font-semibold hover:bg-red-100 transition-colors flex items-center gap-1.5" title="Download Official 4-Year Transcript PDF">
+                        <i class="fa-solid fa-file-pdf text-red-600"></i> Transcript PDF
                     </a>
                 </div>
             </div>

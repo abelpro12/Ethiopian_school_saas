@@ -279,6 +279,19 @@ class Section(TenantAwareModel):
     class Meta:
         unique_together = ('school', 'grade', 'stream', 'name')
 
+    def clean(self):
+        super().clean()
+        from django.core.exceptions import ValidationError
+        if self.school_id:
+            if self.grade_id and hasattr(self, 'grade') and self.grade and self.grade.school_id != self.school_id:
+                raise ValidationError("Grade does not belong to the section's school tenant.")
+            if self.stream_id and hasattr(self, 'stream') and self.stream and self.stream.school_id != self.school_id:
+                raise ValidationError("Stream does not belong to the section's school tenant.")
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.grade.name}-{self.name} ({self.stream.name})"
 
@@ -313,6 +326,32 @@ class Subject(TenantAwareModel):
             ('COMPUTER_LAB', 'Computer Laboratory'),
             ('SPORTS_FIELD', 'Sports Field / Gymnasium')
         ]
+    )
+    # Professional Scope & Academic Load (Requirement 5)
+    credit_hours = models.DecimalField(
+        max_digits=4,
+        decimal_places=1,
+        default=3.0,
+        help_text="Academic credit units"
+    )
+    contact_hours = models.PositiveIntegerField(
+        default=4,
+        help_text="Total weekly contact hours"
+    )
+    theory_hours = models.PositiveIntegerField(
+        default=3,
+        help_text="Weekly lecture / theory periods"
+    )
+    practical_hours = models.PositiveIntegerField(
+        default=1,
+        help_text="Weekly laboratory / practical periods"
+    )
+    prerequisites = models.ManyToManyField(
+        'self',
+        symmetrical=False,
+        blank=True,
+        related_name='dependent_subjects',
+        help_text="Prerequisite subjects required before taking this course"
     )
 
     class Meta:
@@ -376,7 +415,10 @@ class TimetableSlot(TenantAwareModel):
                 teacher=self.teacher,
                 day_of_week=self.day_of_week,
                 period_slot=self.period_slot
-            ).exclude(pk=self.pk).exists()
+            )
+            if self.academic_year_id:
+                teacher_conflict = teacher_conflict.filter(academic_year_id=self.academic_year_id)
+            teacher_conflict = teacher_conflict.exclude(pk=self.pk).exists()
             
             if teacher_conflict:
                 raise ValidationError(f"Teacher {self.teacher} is already scheduled during {self.day_of_week} - {self.period_slot.name}.")
@@ -388,7 +430,10 @@ class TimetableSlot(TenantAwareModel):
                 room=self.room,
                 day_of_week=self.day_of_week,
                 period_slot=self.period_slot
-            ).exclude(pk=self.pk).exists()
+            )
+            if self.academic_year_id:
+                room_conflict = room_conflict.filter(academic_year_id=self.academic_year_id)
+            room_conflict = room_conflict.exclude(pk=self.pk).exists()
             
             if room_conflict:
                 raise ValidationError(f"Room {self.room} is already booked during {self.day_of_week} - {self.period_slot.name}.")

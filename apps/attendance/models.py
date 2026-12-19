@@ -30,6 +30,19 @@ class AttendanceRecord(TenantAwareModel):
             models.Index(fields=['school', 'student', 'status']),
         ]
 
+    def clean(self):
+        super().clean()
+        from django.core.exceptions import ValidationError
+        if self.school_id:
+            if self.student_id and hasattr(self, 'student') and self.student and self.student.school_id != self.school_id:
+                raise ValidationError("Student does not belong to the attendance record's school tenant.")
+            if self.section_id and hasattr(self, 'section') and self.section and self.section.school_id != self.school_id:
+                raise ValidationError("Section does not belong to the attendance record's school tenant.")
+
+    def save(self, *args, **kwargs):
+        self.clean()
+        super().save(*args, **kwargs)
+
     def __str__(self):
         return f"{self.student.full_name} - {self.date}: {self.status}"
 
@@ -108,8 +121,11 @@ class StaffAttendanceStatus(models.TextChoices):
     PRESENT = 'PRESENT', 'Present'
     ABSENT = 'ABSENT', 'Absent'
     LATE = 'LATE', 'Late'
+    EARLY_DEPARTURE = 'EARLY_DEPARTURE', 'Early Departure'
+    EXCUSED = 'EXCUSED', 'Excused Absence'
     LEAVE = 'LEAVE', 'On Leave'
-    EXCUSED = 'EXCUSED', 'Excused'
+    HALF_DAY = 'HALF_DAY', 'Half Day'
+    OTHER = 'OTHER', 'Other'
 
 
 class StaffAttendanceRecord(TenantAwareModel):

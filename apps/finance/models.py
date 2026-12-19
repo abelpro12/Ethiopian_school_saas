@@ -130,6 +130,44 @@ class StudentInvoice(TenantAwareModel):
         from datetime import date
         return self.remaining_balance > 0 and self.due_date < date.today()
 
+    @property
+    def is_due_soon(self):
+        from datetime import date
+        if self.remaining_balance <= 0 or not self.due_date:
+            return False
+        delta = (self.due_date - date.today()).days
+        return 0 <= delta <= 5
+
+    @property
+    def days_overdue(self):
+        from datetime import date
+        if self.is_overdue and self.due_date:
+            return (date.today() - self.due_date).days
+        return 0
+
+    @property
+    def days_until_due(self):
+        from datetime import date
+        if self.due_date and self.due_date >= date.today():
+            return (self.due_date - date.today()).days
+        return 0
+
+    @property
+    def warning_level(self):
+        if self.is_overdue:
+            return 'OVERDUE'
+        if self.is_due_soon:
+            return 'DUE_SOON'
+        return 'NORMAL'
+
+    @property
+    def due_date_ethiopian(self):
+        try:
+            from apps.academics.ethiopian_date import format_ethiopian_date
+            return format_ethiopian_date(self.due_date)
+        except Exception:
+            return str(self.due_date)
+
     def __str__(self):
         return f"Invoice {self.invoice_number} ({self.student.full_name}): {self.remaining_balance} ETB left"
 

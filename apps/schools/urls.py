@@ -9,6 +9,11 @@ from .views import (
 )
 from apps.parents.views import parent_dashboard_view
 from apps.students.views import student_dashboard_view
+from .views_careers import (
+    seattle_academy_careers_view,
+    seattle_academy_teacher_apply_view,
+    seattle_academy_apply_redirect
+)
 
 urlpatterns = [
     path('', index_view, name='index'),
@@ -17,6 +22,11 @@ urlpatterns = [
     path('seattle-academy/login/', seattle_academy_login_view, name='seattle_academy_login'),
     path('seattle-academy/news-events/', seattle_academy_news_gallery_view, name='seattle_academy_news_gallery'),
     path('seattle-academy/contact-api/', seattle_academy_contact_api, name='seattle_academy_contact_api'),
+    path('seattle-academy/apply/', seattle_academy_apply_redirect, name='seattle_academy_apply'),
+    path('seattle-academy/admission/', seattle_academy_apply_redirect, name='seattle_academy_admission'),
+    path('seattle-academy/careers/', seattle_academy_careers_view, name='seattle_academy_careers'),
+    path('seattle-academy/careers/apply/', seattle_academy_teacher_apply_view, name='seattle_academy_teacher_general_apply'),
+    path('seattle-academy/careers/apply/<int:vacancy_id>/', seattle_academy_teacher_apply_view, name='seattle_academy_teacher_apply'),
 
     path('login/', login_view, name='login'),
 

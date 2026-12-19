@@ -1,4 +1,5 @@
 import datetime
+from decimal import Decimal, ROUND_HALF_UP
 from django.shortcuts import render, redirect, get_object_or_404
 from django.views.generic import View, TemplateView, ListView, DetailView
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -8,9 +9,10 @@ from django.utils import timezone
 
 from apps.accounts.models import User, UserRole
 from apps.teachers.models import StaffProfile, TeacherProfile, StaffLeaveRequest
+from apps.attendance.models import StaffAttendanceRecord, StaffAttendanceStatus
 from .models import (
     StaffContract, SalaryStructure, AllowanceDeduction, ItemType,
-    PayrollPeriod, Payslip, PayslipItem, PayslipStatus,
+    PayrollPeriod, Payslip, PayslipItem, PayslipStatus, LateDeductionPolicy,
     StaffPerformanceReview, StaffLeaveBalance
 )
 from .forms import (
@@ -131,16 +133,28 @@ class ProcessPayrollView(LoginRequiredMixin, View):
             role__in=[UserRole.TEACHER, UserRole.SCHOOL_ADMIN, UserRole.REGISTRAR, UserRole.ACCOUNTANT, UserRole.HR_MANAGER]
         )
 
+        working_days = Decimal(str(period.working_days or 22))
+
         for staff in staff_users:
             salary_struct, _ = SalaryStructure.objects.get_or_create(
                 school=school,
                 staff_user=staff,
-                defaults={'basic_salary': 10000.00}
+                defaults={'basic_salary': Decimal('10000.00')}
             )
             
-            basic = salary_struct.basic_salary
-            allowances_sum = 0
-            deductions_sum = 0
+            basic = Decimal(str(salary_struct.basic_salary))
+            daily_rate = (basic / working_days).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+            allowances_sum = Decimal('0.00')
+            deductions_sum = Decimal('0.00')
+
+            # 1. Attendance aggregation for period
+            present_count = 0
+            unexcused_absent_count = 0
+            half_day_count = 0
+            late_count = 0
+            excused_count = 0
+            total_att_deduction = Decimal('0.00')
+            equivalent_absent_days = Decimal('0.0')
 
             payslip, _ = Payslip.objects.get_or_create(
                 school=school,
@@ -148,8 +162,8 @@ class ProcessPayrollView(LoginRequiredMixin, View):
                 staff_user=staff,
                 defaults={
                     'basic_salary': basic,
-                    'total_allowances': 0,
-                    'total_deductions': 0,
+                    'total_allowances': Decimal('0.00'),
+                    'total_deductions': Decimal('0.00'),
                     'net_salary': basic,
                     'status': PayslipStatus.GENERATED
                 }
@@ -157,23 +171,78 @@ class ProcessPayrollView(LoginRequiredMixin, View):
 
             payslip.items.all().delete()
 
+            # 2. Automated Attendance Salary Deductions
+            if period.deduct_absences:
+                att_records = StaffAttendanceRecord.objects.filter(
+                    school=school,
+                    staff_user=staff,
+                    date__range=(period.start_date, period.end_date)
+                )
+                present_count = att_records.filter(status=StaffAttendanceStatus.PRESENT).count()
+                unexcused_absent_count = att_records.filter(status=StaffAttendanceStatus.ABSENT).count()
+                half_day_count = att_records.filter(status=StaffAttendanceStatus.HALF_DAY).count()
+                late_count = att_records.filter(status=StaffAttendanceStatus.LATE).count()
+                excused_count = att_records.filter(status__in=[StaffAttendanceStatus.EXCUSED, StaffAttendanceStatus.LEAVE]).count()
+
+                equivalent_absent_days = Decimal(str(unexcused_absent_count)) + (Decimal(str(half_day_count)) * Decimal('0.5'))
+                absence_deduction = (equivalent_absent_days * daily_rate).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+
+                # Late arrival penalty rules
+                late_penalty_days = Decimal('0.0')
+                if period.late_deduction_policy == LateDeductionPolicy.GRACE_3:
+                    penalty_units = late_count // 3
+                    late_penalty_days = Decimal(str(penalty_units)) * Decimal('0.5')
+                elif period.late_deduction_policy == LateDeductionPolicy.PER_LATE_QUARTER:
+                    late_penalty_days = Decimal(str(late_count)) * Decimal('0.25')
+                elif period.late_deduction_policy == LateDeductionPolicy.PER_LATE_HALF:
+                    late_penalty_days = Decimal(str(late_count)) * Decimal('0.5')
+
+                late_deduction = (late_penalty_days * daily_rate).quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
+                total_att_deduction = absence_deduction + late_deduction
+
+                if absence_deduction > 0:
+                    PayslipItem.objects.create(
+                        payslip=payslip,
+                        title=f"Attendance Absence Deduction: {equivalent_absent_days} unexcused days (@ {daily_rate} ETB/day)",
+                        item_type=ItemType.DEDUCTION,
+                        amount=absence_deduction
+                    )
+                    deductions_sum += absence_deduction
+
+                if late_deduction > 0:
+                    PayslipItem.objects.create(
+                        payslip=payslip,
+                        title=f"Tardiness Penalty: {late_count} late arrivals ({late_penalty_days} days cut @ {daily_rate} ETB/day)",
+                        item_type=ItemType.DEDUCTION,
+                        amount=late_deduction
+                    )
+                    deductions_sum += late_deduction
+
+            # 3. Standard Salary Structure Items (allowances, pension, tax)
             for component in salary_struct.components.all():
-                amt = (basic * (component.amount / 100)) if component.is_percentage else component.amount
+                comp_amt = (basic * (Decimal(str(component.amount)) / Decimal('100.0'))) if component.is_percentage else Decimal(str(component.amount))
+                comp_amt = comp_amt.quantize(Decimal('0.01'), rounding=ROUND_HALF_UP)
                 PayslipItem.objects.create(
                     payslip=payslip,
                     title=component.title,
                     item_type=component.type,
-                    amount=amt
+                    amount=comp_amt
                 )
                 if component.type == ItemType.ALLOWANCE:
-                    allowances_sum += amt
+                    allowances_sum += comp_amt
                 else:
-                    deductions_sum += amt
+                    deductions_sum += comp_amt
 
             payslip.basic_salary = basic
+            payslip.present_days = present_count
+            payslip.absent_days = equivalent_absent_days
+            payslip.late_days = late_count
+            payslip.excused_days = excused_count
+            payslip.daily_rate = daily_rate
+            payslip.attendance_deduction_total = total_att_deduction
             payslip.total_allowances = allowances_sum
             payslip.total_deductions = deductions_sum
-            payslip.net_salary = (basic + allowances_sum) - deductions_sum
+            payslip.net_salary = max(Decimal('0.00'), (basic + allowances_sum) - deductions_sum)
             payslip.status = PayslipStatus.GENERATED
             payslip.save()
 
@@ -182,8 +251,36 @@ class ProcessPayrollView(LoginRequiredMixin, View):
         period.processed_at = timezone.now()
         period.save()
 
-        messages.success(request, f'Payroll period "{period.name}" successfully processed for {staff_users.count()} staff members.')
-        return redirect('hr:payroll_list')
+        messages.success(request, f'Payroll period "{period.name}" successfully calculated with attendance deductions for {staff_users.count()} staff members.')
+        return redirect('hr:period_payslips', period_id=period.id)
+
+
+@method_decorator(school_context_required, name='dispatch')
+class PeriodPayslipsView(LoginRequiredMixin, View):
+    template_name = 'hr/period_payslips.html'
+
+    def get(self, request, period_id):
+        school = get_school(request)
+        period = get_object_or_404(PayrollPeriod, id=period_id, school=school)
+        payslips = period.payslips.filter(school=school).select_related('staff_user').prefetch_related('items').order_by('staff_user__first_name', 'staff_user__last_name')
+
+        total_gross = payslips.aggregate(total=Sum('basic_salary'))['total'] or Decimal('0.00')
+        total_allowances = payslips.aggregate(total=Sum('total_allowances'))['total'] or Decimal('0.00')
+        total_deductions = payslips.aggregate(total=Sum('total_deductions'))['total'] or Decimal('0.00')
+        total_att_deductions = payslips.aggregate(total=Sum('attendance_deduction_total'))['total'] or Decimal('0.00')
+        total_net = payslips.aggregate(total=Sum('net_salary'))['total'] or Decimal('0.00')
+
+        context = {
+            'period': period,
+            'payslips': payslips,
+            'total_gross': total_gross,
+            'total_allowances': total_allowances,
+            'total_deductions': total_deductions,
+            'total_att_deductions': total_att_deductions,
+            'total_net': total_net,
+            'staff_count': payslips.count(),
+        }
+        return render(request, self.template_name, context)
 
 
 class PayslipDetailView(LoginRequiredMixin, DetailView):

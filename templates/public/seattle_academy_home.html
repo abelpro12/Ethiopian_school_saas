@@ -68,6 +68,11 @@
             font-weight: 700;
             color: #1e293b;
             transition: all 0.25s ease;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            line-height: 1.25;
         }
         .nav-link.active, .nav-link:hover {
             color: #2563eb !important;
@@ -210,14 +215,24 @@
     <div class="bg-slate-950 text-white text-xs py-2.5 px-4 border-b border-slate-800">
         <div class="max-w-7xl mx-auto flex flex-col sm:flex-row justify-between items-center gap-1.5">
             <div class="flex items-center gap-2 flex-wrap justify-center sm:justify-start">
-                <span class="bg-emerald-500/20 text-emerald-400 border border-emerald-500/40 px-3 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
-                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> 2018 E.C. Admissions Open
-                </span>
+                {% if is_admission_open %}
+                <a href="{% url 'seattle_academy_apply' %}" class="group inline-flex items-center gap-2 bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-400 border border-emerald-500/40 px-3.5 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wider shadow-sm transition">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Admissions Open &mdash; Apply Online <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition"></i>
+                </a>
+                {% else %}
+                <a href="{% url 'seattle_academy_apply' %}" class="group inline-flex items-center gap-2 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 px-3.5 py-0.5 rounded-full font-bold text-[10px] uppercase tracking-wider shadow-sm transition">
+                    <i class="fa-solid fa-lock text-[9px]"></i> Admissions Locked &bull; Join Waitlist <i class="fa-solid fa-arrow-right text-[9px] group-hover:translate-x-0.5 transition"></i>
+                </a>
+                {% endif %}
                 <span class="text-slate-300 text-[11px] font-medium hidden md:inline">
                     🎓 Seattle Academy — Empowering 3,000+ students from Kindergarten to High School (Grade 12).
                 </span>
             </div>
             <div class="flex items-center gap-3 text-[11px] text-slate-300 font-medium">
+                <a href="{% url 'seattle_academy_careers' %}" class="hover:text-saOrange-400 font-bold transition flex items-center gap-1.5 text-saOrange-400">
+                    <i class="fa-solid fa-briefcase"></i> Teacher Careers
+                </a>
+                <span class="text-slate-700 hidden sm:inline">|</span>
                 <a href="tel:+251937381801" class="hover:text-saOrange-500 transition flex items-center gap-1.5">
                     <i class="fa-solid fa-phone text-saOrange-500"></i> +251 937 381 801
                 </a>
@@ -232,45 +247,51 @@
     <!-- MAIN HEADER & NAVIGATION -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md header-shadow transition-all duration-300" id="main-header">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
+            <div class="flex items-center justify-between h-20 gap-2 xl:gap-4">
                 
                 <!-- Logo Badge -->
-                <a href="#home" class="flex items-center gap-3.5 group">
-                    <div class="w-12 h-12 rounded-2xl bg-white p-1 shadow-md border border-slate-100 group-hover:scale-105 transition transform flex items-center justify-center overflow-hidden">
+                <a href="#home" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white p-1 shadow-md border border-slate-100 group-hover:scale-105 transition transform flex items-center justify-center shrink-0 overflow-hidden">
                         <img src="{% static 'images/seattle_academy_logo.png' %}" alt="Seattle Academy Emblem" class="w-full h-full object-contain">
                     </div>
-                    <div>
-                        <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-saBlue-600 group-hover:text-saBlue-700 transition">Seattle Academy</span>
-                        <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase hidden sm:block">Kindergarten to High School • 3,000+ Students</p>
+                    <div class="shrink-0">
+                        <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-saBlue-600 group-hover:text-saBlue-700 transition block leading-tight">Seattle Academy</span>
+                        <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase hidden 2xl:block">Kindergarten to High School • 3,000+ Students</p>
                     </div>
                 </a>
 
                 <!-- Desktop Nav Items -->
-                <nav class="hidden md:flex items-center gap-8 lg:gap-10 text-[15px] font-bold text-slate-800">
-                    <a href="#home" id="nav-home" class="nav-link active">Home</a>
-                    <a href="{% url 'seattle_academy_about' %}" id="nav-about" class="nav-link">About Us</a>
-                    <a href="#academics" id="nav-academics" class="nav-link">Academics</a>
-                    <a href="{% url 'seattle_academy_news_gallery' %}" id="nav-news" class="nav-link">News &amp; Events</a>
-                    <a href="{% url 'seattle_academy_news_gallery' %}#gallery" id="nav-gallery" class="nav-link">Gallery</a>
-                    <a href="#contact" id="nav-contact" class="nav-link">Contact</a>
+                <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-7 text-[13px] xl:text-[14px] 2xl:text-[15px] font-bold text-slate-800 shrink-0">
+                    <a href="#home" id="nav-home" class="nav-link active whitespace-nowrap">Home</a>
+                    <a href="{% url 'seattle_academy_about' %}" id="nav-about" class="nav-link whitespace-nowrap">About Us</a>
+                    <a href="#academics" id="nav-academics" class="nav-link whitespace-nowrap">Academics</a>
+                    <a href="#admissions" id="nav-admissions" class="nav-link whitespace-nowrap">Admissions</a>
+                    <a href="{% url 'seattle_academy_careers' %}" id="nav-careers" class="nav-link whitespace-nowrap">Careers</a>
+                    <a href="{% url 'seattle_academy_news_gallery' %}" id="nav-news" class="nav-link whitespace-nowrap">News &amp; Events</a>
+                    <a href="{% url 'seattle_academy_news_gallery' %}#gallery" id="nav-gallery" class="nav-link whitespace-nowrap">Gallery</a>
+                    <a href="#contact" id="nav-contact" class="nav-link whitespace-nowrap">Contact</a>
                 </nav>
 
                 <!-- Desktop Action Button + Mobile Menu Toggle -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 xl:gap-3 shrink-0">
+                    <!-- Apply Online CTA Button -->
+                    <a href="{% url 'seattle_academy_apply' %}" 
+                       class="hidden lg:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl {% if is_admission_open %}bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 shadow-saOrange-500/25{% else %}bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-800 hover:to-slate-900 shadow-slate-700/25{% endif %} text-white font-bold text-xs shadow-md transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid {% if is_admission_open %}fa-graduation-cap{% else %}fa-lock{% endif %}"></i> {% if is_admission_open %}Apply Now{% else %}Admissions (Waitlist){% endif %}
+                    </a>
                     <!-- Desktop Portal Button -->
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="hidden md:inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition hover:scale-105 active:scale-95">
-                        <i class="fa-solid fa-lock text-saOrange-400"></i>
-                        Portal Sign In
+                       class="hidden lg:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid fa-lock text-saOrange-400"></i> Portal
                     </a>
                     <!-- Mobile: compact sign in icon -->
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="md:hidden inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition active:scale-95">
+                       class="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition active:scale-95 whitespace-nowrap">
                         <i class="fa-solid fa-lock text-saOrange-400"></i> Sign In
                     </a>
                     <!-- Hamburger Button -->
                     <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu"
-                        class="md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition gap-1.5">
+                        class="lg:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition gap-1.5 shrink-0">
                         <span id="burger-line-1" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300 origin-center"></span>
                         <span id="burger-line-2" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300"></span>
                         <span id="burger-line-3" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300 origin-center"></span>
@@ -281,7 +302,7 @@
         <div class="eth-stripe"></div>
 
         <!-- Mobile Nav Drawer -->
-        <div id="mobile-nav" class="md:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-white border-t border-slate-100">
+        <div id="mobile-nav" class="lg:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-white border-t border-slate-100">
             <nav class="px-4 py-4 space-y-1">
                 <a href="#home" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-bold text-sm hover:bg-saBlue-50 hover:text-saBlue-600 transition">
                     <i class="fa-solid fa-house text-saBlue-400 w-4 text-center"></i> Home
@@ -291,6 +312,12 @@
                 </a>
                 <a href="#academics" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-bold text-sm hover:bg-saBlue-50 hover:text-saBlue-600 transition">
                     <i class="fa-solid fa-graduation-cap text-saBlue-400 w-4 text-center"></i> Academics
+                </a>
+                <a href="#admissions" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-bold text-sm hover:bg-saBlue-50 hover:text-saBlue-600 transition">
+                    <i class="fa-solid fa-file-signature text-saOrange-500 w-4 text-center"></i> Student Admissions
+                </a>
+                <a href="{% url 'seattle_academy_careers' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-bold text-sm hover:bg-saBlue-50 hover:text-saBlue-600 transition">
+                    <i class="fa-solid fa-briefcase text-saBlue-400 w-4 text-center"></i> Teacher Careers
                 </a>
                 <a href="{% url 'seattle_academy_news_gallery' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-bold text-sm hover:bg-saBlue-50 hover:text-saBlue-600 transition">
                     <i class="fa-solid fa-newspaper text-saBlue-400 w-4 text-center"></i> News &amp; Events
@@ -302,9 +329,17 @@
                     <i class="fa-solid fa-phone text-saBlue-400 w-4 text-center"></i> Contact
                 </a>
 
-                <div class="pt-3 pb-1">
+                <div class="pt-3 pb-1 space-y-2">
+                    <a href="{% url 'seattle_academy_apply' %}" 
+                       class="flex items-center justify-center gap-2.5 w-full py-3.5 rounded-2xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 text-white font-extrabold text-sm shadow-md transition active:scale-95">
+                        <i class="fa-solid fa-user-plus"></i> Apply for Student Admission
+                    </a>
+                    <a href="{% url 'seattle_academy_careers' %}" 
+                       class="flex items-center justify-center gap-2.5 w-full py-3 rounded-2xl bg-blue-50 text-saBlue-700 font-extrabold text-xs border border-blue-200 transition active:scale-95">
+                        <i class="fa-solid fa-chalkboard-user"></i> Teacher Job Vacancies
+                    </a>
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="flex items-center justify-center gap-2.5 w-full py-4 rounded-2xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 text-white font-extrabold text-sm shadow-lg shadow-saBlue-600/25 transition active:scale-95">
+                       class="flex items-center justify-center gap-2.5 w-full py-3 rounded-2xl bg-slate-900 text-white font-extrabold text-xs shadow transition active:scale-95">
                         <i class="fa-solid fa-right-to-bracket text-saOrange-400"></i> Student &amp; Parent Portal
                     </a>
                 </div>
@@ -373,12 +408,18 @@
             </p>
 
             <!-- Action Buttons -->
-            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-5">
-                <a href="#academics" class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-extrabold text-sm shadow-xl shadow-saOrange-500/35 transition transform hover:-translate-y-1 flex items-center justify-center gap-3">
-                    <i class="fa-solid fa-graduation-cap text-lg"></i> Explore Academics & Programs
+            <div class="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4 flex-wrap">
+                <a href="{% url 'seattle_academy_apply' %}" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-extrabold text-sm shadow-xl shadow-saOrange-500/35 transition transform hover:-translate-y-1 flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-user-plus text-base"></i> Apply for Student Admission
                 </a>
-                <a href="{% url 'seattle_academy_login' %}" class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-slate-950 hover:bg-slate-900 text-white font-extrabold text-sm shadow-xl shadow-slate-950/25 transition transform hover:-translate-y-1 flex items-center justify-center gap-3 border border-slate-800">
-                    <i class="fa-solid fa-right-to-bracket text-saOrange-400 text-lg"></i> Student & Parent Portal
+                <a href="{% url 'seattle_academy_careers' %}" class="w-full sm:w-auto px-8 py-4 rounded-2xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-extrabold text-sm shadow-xl shadow-saBlue-600/30 transition transform hover:-translate-y-1 flex items-center justify-center gap-2.5">
+                    <i class="fa-solid fa-briefcase text-saOrange-400 text-base"></i> Teacher Job Vacancies
+                </a>
+                <a href="#academics" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-white hover:bg-slate-50 text-slate-800 font-extrabold text-sm shadow-md border border-slate-200 transition transform hover:-translate-y-1 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-graduation-cap text-saBlue-600"></i> Explore Academics
+                </a>
+                <a href="{% url 'seattle_academy_login' %}" class="w-full sm:w-auto px-6 py-4 rounded-2xl bg-slate-950 hover:bg-slate-900 text-white font-extrabold text-sm shadow-xl shadow-slate-950/25 transition transform hover:-translate-y-1 flex items-center justify-center gap-2 border border-slate-800">
+                    <i class="fa-solid fa-lock text-saOrange-400"></i> Portal Sign In
                 </a>
             </div>
 
@@ -708,8 +749,164 @@
         </div>
     </section>
 
+    <!-- SECTION: ADMISSIONS & STUDENT ENROLLMENT (id="admissions") -->
+    <section id="admissions" class="py-24 bg-gradient-to-b from-white via-blue-50/30 to-slate-50 border-t border-slate-200 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="text-center max-w-3xl mx-auto mb-16 reveal-on-scroll">
+                <span class="text-xs font-bold uppercase tracking-widest text-saOrange-600 bg-orange-50 px-3.5 py-1 rounded-full border border-orange-200">
+                    <i class="fa-solid fa-graduation-cap me-1"></i> 2018/2019 E.C. Student Enrollment
+                </span>
+                <h2 class="font-heading font-black text-4xl sm:text-5xl lg:text-6xl text-slate-900 tracking-tight mt-3">
+                    Student Admissions at <span class="bg-gradient-to-r from-saBlue-600 to-saOrange-500 bg-clip-text text-transparent">Seattle Academy</span>
+                </h2>
+                <div class="w-20 h-1.5 bg-saOrange-500 rounded-full mx-auto mt-4"></div>
+                <p class="mt-6 text-base sm:text-lg text-slate-600 leading-relaxed font-normal">
+                    Join over 3,000 students thriving in Addis Ababa’s premier academic community. We accept applications for Kindergarten (KG 1–3), Primary School (Grades 1–8), and High School (Grades 9–12).
+                </p>
+            </div>
 
+            <!-- 4-STEP ADMISSION PROCESS CARDS -->
+            <div class="grid md:grid-cols-4 gap-6 mb-16 reveal-on-scroll">
+                <div class="wow-card p-6 text-left relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-saBlue-600 text-white font-extrabold flex items-center justify-center mb-4 text-base shadow">1</div>
+                    <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Online Application</h3>
+                    <p class="text-slate-500 text-xs leading-relaxed">Fill the quick online form. Receive an instant application tracking number (e.g. <code>APP-SEA-XXXXX</code>).</p>
+                </div>
+                <div class="wow-card p-6 text-left relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-saOrange-500 text-white font-extrabold flex items-center justify-center mb-4 text-base shadow">2</div>
+                    <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Document Verification</h3>
+                    <p class="text-slate-500 text-xs leading-relaxed">Submit previous academic transcripts / report cards, birth certificate, and parent/guardian contact details.</p>
+                </div>
+                <div class="wow-card p-6 text-left relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-purple-600 text-white font-extrabold flex items-center justify-center mb-4 text-base shadow">3</div>
+                    <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Readiness Assessment</h3>
+                    <p class="text-slate-500 text-xs leading-relaxed">Brief age-appropriate diagnostic assessment and an engaging campus tour for student and parents.</p>
+                </div>
+                <div class="wow-card p-6 text-left relative overflow-hidden">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-600 text-white font-extrabold flex items-center justify-center mb-4 text-base shadow">4</div>
+                    <h3 class="font-heading font-bold text-lg text-slate-900 mb-2">Welcome &amp; Enrollment</h3>
+                    <p class="text-slate-500 text-xs leading-relaxed">Receive formal acceptance letter, uniform package, class allocation, and portal login credentials.</p>
+                </div>
+            </div>
 
+            <!-- ADMISSION ACTION BANNER -->
+            <div class="p-8 sm:p-12 rounded-3xl bg-gradient-to-r from-saBlue-900 via-saBlue-800 to-slate-900 text-white shadow-2xl flex flex-col lg:flex-row items-center justify-between gap-8 reveal-on-scroll">
+                <div class="space-y-3 max-w-2xl text-center lg:text-left">
+                    <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-saOrange-500/20 text-saOrange-400 border border-saOrange-500/40 uppercase tracking-wider">
+                        Enrollment Open for All Grades
+                    </span>
+                    <h3 class="font-heading font-black text-2xl sm:text-3xl text-white">Ready to Secure Your Child's Future?</h3>
+                    <p class="text-slate-300 text-sm leading-relaxed">
+                        Apply directly through our streamlined online portal. Admissions are evaluated on a rolling basis. School Code: <strong class="text-white font-mono bg-white/10 px-2 py-0.5 rounded">SEA</strong>.
+                    </p>
+                </div>
+                <div class="flex flex-col sm:flex-row items-center gap-4 shrink-0">
+                    <a href="{% url 'seattle_academy_apply' %}" 
+                       class="px-8 py-4 rounded-2xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-extrabold text-sm shadow-xl shadow-saOrange-500/35 transition transform hover:-translate-y-1 flex items-center gap-2">
+                        <i class="fa-solid fa-file-signature text-base"></i> Apply for Student Admission
+                    </a>
+                    <a href="/admission/apply/status/" 
+                       class="px-6 py-4 rounded-2xl bg-white/10 hover:bg-white/20 text-white font-bold text-xs border border-white/20 transition flex items-center gap-2">
+                        <i class="fa-solid fa-magnifying-glass"></i> Track Status
+                    </a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- SECTION: FACULTY CAREERS & TEACHING VACANCIES (id="careers") -->
+    <section id="careers" class="py-24 bg-white border-t border-slate-200 relative">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-16 reveal-on-scroll">
+                <div>
+                    <span class="text-xs font-bold uppercase tracking-widest text-saBlue-600 bg-blue-50 px-3.5 py-1 rounded-full border border-blue-200">
+                        <i class="fa-solid fa-briefcase me-1"></i> We Are Hiring Faculty
+                    </span>
+                    <h2 class="font-heading font-black text-4xl sm:text-5xl text-slate-900 tracking-tight mt-3">
+                        Teaching Careers &amp; Vacancies
+                    </h2>
+                    <p class="text-slate-500 text-base mt-2 max-w-xl">
+                        Inspire young minds and collaborate with over 150+ dedicated educators. Review current job openings and apply online.
+                    </p>
+                </div>
+                <div class="shrink-0 flex items-center gap-3">
+                    <a href="{% url 'seattle_academy_careers' %}" class="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-xs transition flex items-center gap-2 shadow-sm">
+                        <i class="fa-solid fa-list-check"></i> View Full Careers Portal ({{ vacancies|length }})
+                    </a>
+                </div>
+            </div>
+
+            <!-- VACANCIES GRID -->
+            <div class="grid md:grid-cols-2 gap-6 reveal-on-scroll mb-10">
+                {% for vac in vacancies %}
+                <div class="wow-card p-6 sm:p-7 flex flex-col justify-between">
+                    <div>
+                        <div class="flex items-start justify-between gap-3 mb-3">
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-saBlue-700 border border-blue-200">
+                                {% if vac.subject %}{{ vac.subject.name }}{% elif vac.department %}{{ vac.department.name }}{% else %}Academics{% endif %}
+                            </span>
+                            <span class="px-3 py-1 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                {{ vac.get_employment_type_display|default:"Full-Time" }}
+                            </span>
+                        </div>
+                        <h3 class="font-heading font-extrabold text-xl text-slate-900 mb-2">
+                            {{ vac.title }}
+                        </h3>
+                        <p class="text-slate-600 text-xs sm:text-sm leading-relaxed mb-4">
+                            {{ vac.description|truncatewords:24 }}
+                        </p>
+                        <div class="space-y-1.5 py-2.5 border-y border-slate-100 text-xs text-slate-600 mb-5">
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-graduation-cap text-saBlue-600 w-4 text-center"></i>
+                                <span class="font-semibold text-slate-700">Qualification:</span>
+                                <span>{{ vac.required_qualification|truncatewords:8 }}</span>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <i class="fa-solid fa-clock-rotate-left text-saOrange-500 w-4 text-center"></i>
+                                <span class="font-semibold text-slate-700">Experience:</span>
+                                <span>{{ vac.min_years_experience }}+ years</span>
+                            </div>
+                            {% if vac.application_deadline %}
+                            <div class="flex items-center gap-2 text-amber-700">
+                                <i class="fa-solid fa-calendar-day text-amber-600 w-4 text-center"></i>
+                                <span class="font-semibold">Deadline:</span>
+                                <span>{{ vac.application_deadline|date:"M d, Y" }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2">
+                        <span class="text-[11px] text-slate-400">Positions: {{ vac.open_positions }}</span>
+                        <a href="{% url 'seattle_academy_teacher_apply' vac.id %}" 
+                           class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-md shadow-saBlue-600/25 transition transform hover:-translate-y-0.5">
+                            <i class="fa-solid fa-paper-plane text-saOrange-400"></i> Apply for this Role
+                        </a>
+                    </div>
+                </div>
+                {% empty %}
+                <div class="p-8 text-center bg-slate-50 rounded-2xl col-span-2 text-slate-500 text-sm">
+                    No active job vacancies at this moment. General applications are always welcome.
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- GENERAL TEACHER APPLICATION CALLOUT -->
+            <div class="p-6 rounded-2xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-saOrange-500/10 text-saOrange-500 flex items-center justify-center text-lg shrink-0">
+                        <i class="fa-solid fa-chalkboard-user"></i>
+                    </div>
+                    <div>
+                        <h4 class="font-heading font-bold text-sm text-slate-900">Passionate about teaching another subject?</h4>
+                        <p class="text-xs text-slate-500">We continuously review applications for Kindergarten, Primary, and High School educators.</p>
+                    </div>
+                </div>
+                <a href="{% url 'seattle_academy_teacher_general_apply' %}" class="px-6 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-800 font-bold text-xs border border-slate-300 shadow-sm transition shrink-0">
+                    Submit General Application <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </section>
 
     <!-- SECTION 5: NEWS & ACHIEVEMENTS SHOWCASE -->
     <section id="news" class="py-24 bg-slate-50 border-t border-slate-200">
@@ -1073,9 +1270,10 @@
                         <li><a href="{% url 'seattle_academy_home' %}" class="hover:text-white transition">Home</a></li>
                         <li><a href="{% url 'seattle_academy_about' %}" class="hover:text-white transition">About Us</a></li>
                         <li><a href="#academics" class="hover:text-white transition">Academics</a></li>
-                        <li><a href="{% url 'seattle_academy_news_gallery' %}" class="hover:text-white transition">News & Events</a></li>
+                        <li><a href="{% url 'seattle_academy_apply' %}" class="text-saOrange-400 font-bold hover:text-saOrange-300 transition">Online Student Admission</a></li>
+                        <li><a href="{% url 'seattle_academy_careers' %}" class="text-saBlue-400 font-bold hover:text-saBlue-300 transition">Teacher Careers &amp; Vacancies</a></li>
+                        <li><a href="{% url 'seattle_academy_news_gallery' %}" class="hover:text-white transition">News &amp; Events</a></li>
                         <li><a href="{% url 'seattle_academy_news_gallery' %}#gallery" class="hover:text-white transition">Gallery</a></li>
-
                     </ul>
                 </div>
                 <div>
@@ -1364,7 +1562,7 @@
         document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
 
         window.addEventListener('scroll', () => {
-            const sections = ['home', 'about', 'academics', 'admission', 'news', 'gallery', 'contact'];
+            const sections = ['home', 'about', 'academics', 'admissions', 'careers', 'news', 'gallery', 'contact'];
             const scrollPos = window.scrollY + 120;
             
             sections.forEach(id => {

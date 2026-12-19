@@ -98,6 +98,12 @@
         .nav-link {
             position: relative;
             transition: color 0.2s ease;
+            white-space: nowrap !important;
+            flex-shrink: 0;
+            display: inline-flex;
+            align-items: center;
+            line-height: 1.25;
+            padding-bottom: 4px;
         }
         .nav-link::after {
             content: '';
@@ -106,7 +112,7 @@
             left: 0;
             width: 0;
             height: 2.5px;
-            background: #FF7900;
+            background: linear-gradient(90deg, #2563eb, #f97316);
             border-radius: 9999px;
             transition: width 0.25s ease;
         }
@@ -221,38 +227,47 @@
     <!-- MAIN HEADER -->
     <header class="sticky top-0 z-50 bg-white/95 backdrop-blur-md header-shadow transition-all duration-300">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20">
+            <div class="flex items-center justify-between h-20 gap-2 xl:gap-4">
                 
                 <!-- Logo Badge -->
-                <a href="{% url 'seattle_academy_home' %}" class="flex items-center gap-3.5 group">
-                    <div class="w-12 h-12 rounded-2xl bg-white p-1 shadow-md border border-slate-100 group-hover:scale-105 transition transform flex items-center justify-center overflow-hidden">
+                <a href="{% url 'seattle_academy_home' %}" class="flex items-center gap-3 group shrink-0">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-white p-1 shadow-md border border-slate-100 group-hover:scale-105 transition transform flex items-center justify-center shrink-0 overflow-hidden">
                         <img src="{% static 'images/seattle_academy_logo.png' %}" alt="Seattle Academy Emblem" class="w-full h-full object-contain">
                     </div>
-                    <div>
-                        <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-saBlue-600 group-hover:text-saBlue-700 transition">Seattle Academy</span>
-                        <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase hidden sm:block">Kindergarten to High School • 3,000+ Students</p>
+                    <div class="shrink-0">
+                        <span class="font-heading font-extrabold text-xl sm:text-2xl tracking-tight text-saBlue-600 group-hover:text-saBlue-700 transition block leading-tight">Seattle Academy</span>
+                        <p class="text-[10px] text-slate-500 font-semibold tracking-wider uppercase hidden 2xl:block">Kindergarten to High School • 3,000+ Students</p>
                     </div>
                 </a>
 
                 <!-- Desktop Nav Items -->
-                <nav class="hidden md:flex items-center gap-8 lg:gap-10 text-[15px] font-bold text-slate-800">
-                    <a href="{% url 'seattle_academy_home' %}" id="nav-home" class="nav-link hover:text-saBlue-600">Home</a>
-                    <a href="{% url 'seattle_academy_about' %}" id="nav-about" class="nav-link active text-saBlue-600 font-extrabold">About Us</a>
-                    <a href="{% url 'seattle_academy_home' %}#academics" id="nav-academics" class="nav-link hover:text-saBlue-600">Academics</a>
-                    <a href="{% url 'seattle_academy_news_gallery' %}" id="nav-news" class="nav-link hover:text-saBlue-600">News &amp; Events</a>
-                    <a href="{% url 'seattle_academy_news_gallery' %}#gallery" id="nav-gallery" class="nav-link hover:text-saBlue-600">Gallery</a>
-                    <a href="{% url 'seattle_academy_home' %}#contact" id="nav-contact" class="nav-link hover:text-saBlue-600">Contact</a>
+                <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-7 text-[13px] xl:text-[14px] 2xl:text-[15px] font-bold text-slate-800 shrink-0">
+                    <a href="{% url 'seattle_academy_home' %}" id="nav-home" class="nav-link hover:text-saBlue-600 whitespace-nowrap">Home</a>
+                    <a href="{% url 'seattle_academy_about' %}" id="nav-about" class="nav-link active text-saBlue-600 font-extrabold whitespace-nowrap">About Us</a>
+                    <a href="{% url 'seattle_academy_home' %}#academics" id="nav-academics" class="nav-link hover:text-saBlue-600 whitespace-nowrap">Academics</a>
+                    <a href="{% url 'seattle_academy_apply' %}" id="nav-admissions" class="nav-link hover:text-saBlue-600 whitespace-nowrap">Admissions</a>
+                    <a href="{% url 'seattle_academy_careers' %}" id="nav-careers" class="nav-link hover:text-saBlue-600 whitespace-nowrap">Careers</a>
+                    <a href="{% url 'seattle_academy_news_gallery' %}" id="nav-news" class="nav-link hover:text-saBlue-600 whitespace-nowrap">News &amp; Events</a>
+                    <a href="{% url 'seattle_academy_news_gallery' %}#gallery" id="nav-gallery" class="nav-link hover:text-saBlue-600 whitespace-nowrap">Gallery</a>
+                    <a href="{% url 'seattle_academy_home' %}#contact" id="nav-contact" class="nav-link hover:text-saBlue-600 whitespace-nowrap">Contact</a>
                 </nav>
 
                 <!-- Desktop Action Button + Mobile Menu Toggle -->
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-2 xl:gap-3 shrink-0">
+                    <a href="{% url 'seattle_academy_apply' %}" 
+                       class="hidden lg:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-bold text-xs shadow-md shadow-saOrange-500/25 transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid fa-graduation-cap"></i> Apply Now
+                    </a>
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="hidden md:inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition hover:scale-105 active:scale-95">
-                        <i class="fa-solid fa-lock text-saOrange-400"></i>
-                        Portal Sign In
+                       class="hidden lg:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid fa-lock text-saOrange-400"></i> Portal
+                    </a>
+                    <a href="{% url 'seattle_academy_login' %}" 
+                       class="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid fa-lock text-saOrange-400"></i> Sign In
                     </a>
                     <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu"
-                        class="md:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition gap-1.5">
+                        class="lg:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition gap-1.5 shrink-0">
                         <span id="burger-line-1" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300 origin-center"></span>
                         <span id="burger-line-2" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300"></span>
                         <span id="burger-line-3" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300 origin-center"></span>
@@ -263,7 +278,7 @@
         <div class="eth-stripe"></div>
 
         <!-- Mobile Nav Drawer -->
-        <div id="mobile-nav" class="md:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-white border-t border-slate-100">
+        <div id="mobile-nav" class="lg:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-white border-t border-slate-100">
             <nav class="px-4 py-4 space-y-1">
                 <a href="{% url 'seattle_academy_home' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-bold text-sm hover:bg-saBlue-50 hover:text-saBlue-600 transition">
                     <i class="fa-solid fa-house text-saBlue-400 w-4 text-center"></i> Home

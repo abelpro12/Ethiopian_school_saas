@@ -90,6 +90,104 @@ class TenantQuerySet(models.QuerySet):
             return self.none()
         return self.filter(school=school)
 
+    def _validate_batch_tenant_consistency(self, objs, is_update=False, update_fields=None):
+        if not objs:
+            return
+        from django.core.exceptions import ValidationError
+
+        first_school_id = getattr(objs[0], 'school_id', None)
+        if not first_school_id:
+            raise ValidationError(f"Every object in {self.model.__name__} bulk operation must have an explicit school assigned.")
+
+        for idx, obj in enumerate(objs):
+            sid = getattr(obj, 'school_id', None)
+            if not sid:
+                raise ValidationError(f"Object at index {idx} in {self.model.__name__} bulk operation is missing a school reference.")
+            if sid != first_school_id:
+                raise ValidationError(f"Mixed-tenant batch rejected: Object at index {idx} belongs to school '{sid}', but batch started with school '{first_school_id}'.")
+
+        # Discover FK fields to inspect
+        tenant_fk_fields = []
+        for f in self.model._meta.concrete_model._meta.get_fields():
+            if f.is_relation and f.many_to_one and f.name != 'school':
+                if is_update and update_fields and f.name not in update_fields and f.attname not in update_fields:
+                    continue
+                rel_m = f.related_model
+                if hasattr(rel_m, '_meta') and any(field.name == 'school' for field in rel_m._meta.get_fields()):
+                    tenant_fk_fields.append(f)
+
+        for field in tenant_fk_fields:
+            rel_ids = set()
+            for obj in objs:
+                cached = getattr(obj, field.name, None) if hasattr(obj, field.name) else None
+                if cached and hasattr(cached, 'school_id'):
+                    if cached.school_id is not None and cached.school_id != first_school_id:
+                        raise ValidationError(
+                            f"Cross-tenant foreign key violation on '{self.model.__name__}.{field.name}': "
+                            f"assigned {field.related_model.__name__} belongs to school '{cached.school_id}', expected '{first_school_id}'."
+                        )
+                val = getattr(obj, field.attname)
+                if val is not None:
+                    rel_ids.add(val)
+
+            if rel_ids:
+                invalid_ids = list(
+                    field.related_model.objects.filter(pk__in=rel_ids)
+                    .exclude(school_id=first_school_id)
+                    .exclude(school_id__isnull=True)
+                    .values_list('pk', flat=True)
+                )
+                if invalid_ids:
+                    raise ValidationError(
+                        f"Cross-tenant foreign key violation on '{self.model.__name__}.{field.name}': "
+                        f"related {field.related_model.__name__} IDs {invalid_ids} do not belong to school '{first_school_id}'."
+                    )
+
+    def bulk_create(self, objs, *args, **kwargs):
+        self._validate_batch_tenant_consistency(objs, is_update=False)
+        return super().bulk_create(objs, *args, **kwargs)
+
+    def bulk_update(self, objs, fields, *args, **kwargs):
+        from django.core.exceptions import ValidationError
+        if fields and ('school' in fields or 'school_id' in fields):
+            raise ValidationError("Modifying tenant 'school' association via bulk_update is prohibited.")
+        self._validate_batch_tenant_consistency(objs, is_update=True, update_fields=fields)
+        return super().bulk_update(objs, fields, *args, **kwargs)
+
+    def update(self, **kwargs):
+        from django.core.exceptions import ValidationError
+        if 'school' in kwargs or 'school_id' in kwargs:
+            raise ValidationError("Modifying tenant 'school' association via update() is prohibited.")
+
+        for key, val in kwargs.items():
+            if val is None:
+                continue
+            field_name = key[:-3] if key.endswith('_id') else key
+            try:
+                f = self.model._meta.get_field(field_name)
+            except Exception:
+                continue
+
+            if f.is_relation and f.many_to_one and f.name != 'school':
+                rel_m = f.related_model
+                if hasattr(rel_m, '_meta') and any(field.name == 'school' for field in rel_m._meta.get_fields()):
+                    target_school_id = None
+                    if hasattr(val, 'school_id'):
+                        target_school_id = val.school_id
+                    elif hasattr(val, 'pk'):
+                        target_school_id = getattr(val, 'school_id', None)
+                    else:
+                        target_school_id = rel_m.objects.filter(pk=val).values_list('school_id', flat=True).first()
+
+                    if target_school_id is not None:
+                        if self.exclude(school_id=target_school_id).exists():
+                            raise ValidationError(
+                                f"Cross-tenant foreign key violation on '{self.model.__name__}.update({key}=...)': "
+                                f"target {rel_m.__name__} belongs to school '{target_school_id}', conflicting with queryset tenant scope."
+                            )
+
+        return super().update(**kwargs)
+
 
 class TenantManager(models.Manager):
     def get_queryset(self):
@@ -111,7 +209,33 @@ class TenantAwareModel(models.Model):
     class Meta:
         abstract = True
 
+    def clean(self):
+        super().clean()
+        from django.core.exceptions import ValidationError
+        if not self.school_id:
+            raise ValidationError("TenantAwareModel requires an explicit school reference.")
+
+        for field in self._meta.concrete_model._meta.get_fields():
+            if field.is_relation and field.many_to_one and field.name != 'school':
+                rel_model = field.related_model
+                if hasattr(rel_model, '_meta') and any(f.name == 'school' for f in rel_model._meta.get_fields()):
+                    rel_val = getattr(self, field.attname)
+                    if rel_val is not None:
+                        cached = getattr(self, field.name, None) if hasattr(self, field.name) else None
+                        if cached and hasattr(cached, 'school_id'):
+                            if cached.school_id is not None and cached.school_id != self.school_id:
+                                raise ValidationError({
+                                    field.name: f"{field.verbose_name or field.name} does not belong to the same school tenant."
+                                })
+                        else:
+                            rel_sid = rel_model.objects.filter(pk=rel_val).values_list('school_id', flat=True).first()
+                            if rel_sid is not None and rel_sid != self.school_id:
+                                raise ValidationError({
+                                    field.name: f"{field.verbose_name or field.name} does not belong to the same school tenant."
+                                })
+
     def save(self, *args, **kwargs):
         if not self.school_id:
             raise ValueError("TenantAwareModel requires an explicit school reference before saving.")
+        self.clean()
         super().save(*args, **kwargs)
