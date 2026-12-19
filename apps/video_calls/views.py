@@ -3,9 +3,9 @@ import json
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.utils import timezone
-from django.views.decorators.csrf import csrf_exempt
 from django.db.models import Q
 from django.conf import settings
 
@@ -519,7 +519,6 @@ def delete_meeting_view(request, room_id):
 
 
 
-@csrf_exempt
 def api_log_attendance_view(request, room_id):
     """
     AJAX endpoint called periodically or on page unload to log continuous presence and duration.
@@ -542,8 +541,14 @@ def api_log_attendance_view(request, room_id):
 
     attendance = None
     if attendance_id:
-        attendance = MeetingAttendance.objects.filter(id=attendance_id, meeting=meeting).first()
-    
+        try:
+            attendance = MeetingAttendance.objects.filter(id=attendance_id, meeting=meeting).first()
+        except (ValueError, ValidationError):
+            attendance = None
+        # A signed-in user may only update their own attendance record.
+        if attendance and attendance.user_id and attendance.user_id != getattr(request.user, 'pk', None):
+            return JsonResponse({'status': 'error', 'message': 'Not your attendance record'}, status=403)
+
     if not attendance and request.user.is_authenticated:
         attendance, _ = MeetingAttendance.objects.get_or_create(
             meeting=meeting,

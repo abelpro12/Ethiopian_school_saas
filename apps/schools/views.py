@@ -8,7 +8,6 @@ from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import JsonResponse
 from django.db.models import Sum, Q, Max
-from django.views.decorators.csrf import csrf_exempt
 
 from apps.tenants.models import School, SchoolStatus
 from apps.accounts.models import User, UserRole
@@ -34,6 +33,8 @@ from apps.platform_management.decorators import school_context_required
 
 
 from apps.schools.models import SchoolNews, SchoolGallery, SchoolContactMessage
+
+logger = logging.getLogger(__name__)
 
 
 
@@ -186,11 +187,27 @@ def seattle_academy_about_view(request):
     })
 
 
-@csrf_exempt
+CONTACT_LIMITS = {'sender_name': 255, 'phone_number': 50, 'email': 254, 'subject': 255, 'message': 5000}
+CONTACT_MAX_PER_HOUR = 5
+
 
 def seattle_academy_contact_api(request):
-    """API endpoint to receive and store public website contact form messages."""
+    """API endpoint to receive and store public website contact form messages.
+
+    CSRF-protected (the page's form carries the token) and rate limited per IP,
+    since it is open to anonymous visitors.
+    """
     if request.method == 'POST':
+        from django.core.cache import cache
+        from apps.accounts.views import atomic_rate_limit_increment
+        ip = AuditService.get_client_ip(request) or 'unknown'
+        try:
+            attempts = atomic_rate_limit_increment(cache, f"ratelimit:contact:{ip}", timeout=3600)
+        except Exception:
+            logger.warning('Contact form rate limiter unavailable', exc_info=True)
+            attempts = 0
+        if attempts > CONTACT_MAX_PER_HOUR:
+            return JsonResponse({'success': False, 'error': 'Too many messages. Please try again later.'}, status=429)
         try:
             if request.content_type == 'application/json':
                 data = json.loads(request.body)
@@ -205,8 +222,16 @@ def seattle_academy_contact_api(request):
 
             if not sender_name or not phone_number or not message_text:
                 return JsonResponse({'success': False, 'error': 'Name, phone number, and message text are required.'}, status=400)
+            values = {'sender_name': sender_name, 'phone_number': phone_number, 'email': email,
+                      'subject': subject, 'message': message_text}
+            too_long = [k for k, v in values.items() if len(str(v)) > CONTACT_LIMITS[k]]
+            if too_long:
+                return JsonResponse({'success': False, 'error': f"Too long: {', '.join(too_long)}."}, status=400)
 
-            school = School.objects.filter(code='SEA').first() or School.objects.filter(code='SEATTLE').first() or School.objects.first()
+            # Never fall back to an arbitrary school: that would deliver the message to a stranger's inbox.
+            school = School.objects.filter(code__in=['SEA', 'SEATTLE']).order_by('code').first()
+            if school is None:
+                return JsonResponse({'success': False, 'error': 'Messages are not being accepted right now.'}, status=503)
 
             msg = SchoolContactMessage.objects.create(
                 school=school,
@@ -222,8 +247,9 @@ def seattle_academy_contact_api(request):
                 'message': 'Thank you! Your message has been sent directly to the Seattle Academy administration inbox.',
                 'id': msg.id
             })
-        except Exception as e:
-            return JsonResponse({'success': False, 'error': str(e)}, status=500)
+        except Exception:
+            logger.exception('Contact form submission failed')
+            return JsonResponse({'success': False, 'error': 'Your message could not be sent. Please try again.'}, status=500)
     return JsonResponse({'success': False, 'error': 'Invalid request method.'}, status=405)
 
 
@@ -1299,7 +1325,6 @@ def student_portal(request):
 
 # Def super_admin_dashboard was moved to platform_management
 
-@csrf_exempt
 def login_view(request):
     """Universal Login Page View for all user roles with explicit role routing."""
     login_source = request.POST.get('login_source') or ''

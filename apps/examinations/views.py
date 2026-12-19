@@ -8,7 +8,6 @@ from django.contrib import messages
 from django.http import JsonResponse, HttpResponseForbidden
 from django.utils import timezone
 from django.views.decorators.http import require_POST
-from django.views.decorators.csrf import csrf_exempt
 from django.db import models
 
 from apps.accounts.models import UserRole
@@ -995,7 +994,7 @@ def student_exam_room_view(request, exam_id):
 
 
 @login_required
-@csrf_exempt
+@login_required
 @require_POST
 def student_save_answer_api(request):
     """
@@ -1047,7 +1046,7 @@ def student_save_answer_api(request):
 
 
 @login_required
-@csrf_exempt
+@login_required
 @require_POST
 def student_log_proctoring_event_api(request):
     """
