@@ -6,6 +6,7 @@ and check the request is accepted and the database changes.
 """
 import datetime
 import os
+import time
 import uuid
 from decimal import Decimal
 
@@ -176,12 +177,16 @@ def test_guest_video_room_logs_join_and_leave(page, live_server):
     attendance = MeetingAttendance.objects.get(meeting=meeting, is_guest=True, guest_name="Ato Guest")
     assert attendance.left_at is None
 
+    # Leave Room sends the leave ping and then reloads the page, so the browser may never hand
+    # the response back to the test. Wait for the request to go out, then check the database.
     page.once("dialog", lambda dialog: dialog.accept())
-    with page.expect_response(ping('leave')) as leave_info:
+    with page.expect_request(lambda r: attendance_url in r.url and '"action":"leave"' in (r.post_data or '')):
         page.get_by_role("button", name="Leave Room").click()
-    # Leave Room reloads the page right after the request, so check the status and the record,
-    # not the response body.
-    assert leave_info.value.status == 200
 
-    attendance.refresh_from_db()
-    assert attendance.left_at is not None
+    deadline = time.monotonic() + 10
+    while True:
+        attendance.refresh_from_db()
+        if attendance.left_at is not None or time.monotonic() > deadline:
+            break
+        time.sleep(0.2)
+    assert attendance.left_at is not None, "the leave ping never reached the server"
