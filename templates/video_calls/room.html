@@ -491,6 +491,9 @@
     function sendAttendancePing(action) {
         fetch(`/video-calls/room/${meetingId}/api/attendance/`, {
             method: 'POST',
+            // keepalive: leaving navigates away straight after this, and closing the tab fires it
+            // too; without it the browser cancels the request and the leave time is lost.
+            keepalive: true,
             headers: {
                 'Content-Type': 'application/json',
                 'X-CSRFToken': csrfToken

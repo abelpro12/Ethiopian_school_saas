@@ -371,6 +371,9 @@
         function sendGuestAttendancePing(action) {
             fetch(`/video-calls/room/${meetingId}/api/attendance/`, {
                 method: 'POST',
+                // keepalive: Leave Room reloads the page straight after this, and closing the tab
+                // fires it too; without it the browser cancels the request and the leave time is lost.
+                keepalive: true,
                 headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
                 body: JSON.stringify({
                     action: action,
