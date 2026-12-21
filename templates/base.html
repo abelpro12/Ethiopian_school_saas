@@ -1135,7 +1135,7 @@
 
             // Popover Dropdown Card
             const popover = document.createElement('div');
-            popover.className = "eth-datepicker-popover absolute z-[9999] w-[300px] sm:w-[320px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3.5 hidden";
+            popover.className = "eth-datepicker-popover fixed z-[9999] w-[300px] sm:w-[320px] bg-white rounded-2xl shadow-2xl border border-slate-200/90 p-3.5 hidden";
             
             popover.innerHTML = `
                 <!-- Navigation Header -->
@@ -1182,8 +1182,10 @@
             `;
 
             wrapper.appendChild(trigger);
-            wrapper.appendChild(popover);
             input.parentNode.insertBefore(wrapper, input.nextSibling);
+            // The popover lives on <body> with position:fixed so cards, modals and scroll boxes
+            // that clip their content (overflow-hidden / overflow-auto) cannot cut it off.
+            document.body.appendChild(popover);
 
             const displayLabel = trigger.querySelector('.eth-display-label');
             const gregHint = trigger.querySelector('.eth-greg-hint');
@@ -1292,33 +1294,40 @@
                 popover.classList.remove('hidden');
                 chevron.style.transform = 'rotate(180deg)';
 
-                // Smart auto-flip & boundary positioning
-                const rect = wrapper.getBoundingClientRect();
-                const popoverHeight = 340;
-                const popoverWidth = 320;
-                const spaceBelow = window.innerHeight - rect.bottom;
-                const spaceAbove = rect.top;
+                positionPopover();
+                window.addEventListener('scroll', positionPopover, true);
+                window.addEventListener('resize', positionPopover);
+            }
 
-                if (spaceBelow < popoverHeight && spaceAbove > spaceBelow) {
-                    popover.style.top = 'auto';
-                    popover.style.bottom = 'calc(100% + 6px)';
-                } else {
-                    popover.style.top = 'calc(100% + 6px)';
-                    popover.style.bottom = 'auto';
+            // Place the popover under the trigger, or above it when there is more room there,
+            // and keep it inside the window.
+            function positionPopover() {
+                if (popover.classList.contains('hidden')) return stopTracking();
+                const rect = trigger.getBoundingClientRect();
+                if (rect.bottom < 0 || rect.top > window.innerHeight || !trigger.offsetParent) {
+                    return closePopover();
                 }
+                const gap = 6, margin = 8;
+                const w = popover.offsetWidth, h = popover.offsetHeight;
+                const spaceBelow = window.innerHeight - rect.bottom - gap - margin;
+                const spaceAbove = rect.top - gap - margin;
+                let top = (spaceBelow < h && spaceAbove > spaceBelow) ? rect.top - gap - h : rect.bottom + gap;
+                top = Math.max(margin, Math.min(top, window.innerHeight - h - margin));
+                let left = rect.left;
+                left = Math.max(margin, Math.min(left, window.innerWidth - w - margin));
+                popover.style.top = `${top}px`;
+                popover.style.left = `${left}px`;
+            }
 
-                if (rect.left + popoverWidth > window.innerWidth - 16) {
-                    popover.style.left = 'auto';
-                    popover.style.right = '0';
-                } else {
-                    popover.style.left = '0';
-                    popover.style.right = 'auto';
-                }
+            function stopTracking() {
+                window.removeEventListener('scroll', positionPopover, true);
+                window.removeEventListener('resize', positionPopover);
             }
 
             function closePopover() {
                 popover.classList.add('hidden');
                 chevron.style.transform = 'rotate(0deg)';
+                stopTracking();
             }
 
             trigger.addEventListener('click', (e) => {
