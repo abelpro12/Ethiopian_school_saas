@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}Parent & Guardian Portal — EthioSchool SaaS{% endblock %}
+{% block title %}Parent & Guardian Portal — EthioSchool{% endblock %}
 
 {% block content %}
 <div class="space-y-6 pb-10">
@@ -172,8 +172,8 @@
                                 </span>
                             </div>
                             <div class="flex items-center gap-4 mt-1 text-xs text-slate-500">
-                                <span>Total: <strong class="text-slate-800 font-mono">{{ inv.total_amount }} ETB</strong></span>
-                                <span>Balance: <strong class="{% if inv.remaining_balance > 0 %}text-red-600{% else %}text-emerald-600{% endif %} font-mono">{{ inv.remaining_balance }} ETB</strong></span>
+                                <span>Total: <strong class="text-slate-800 font-mono">{{ inv.total_amount|money }} ETB</strong></span>
+                                <span>Balance: <strong class="{% if inv.remaining_balance > 0 %}text-red-600{% else %}text-emerald-600{% endif %} font-mono">{{ inv.remaining_balance|money }} ETB</strong></span>
                                 <span>Due: <strong class="text-slate-700">{{ inv.due_date }}</strong></span>
                             </div>
                         </div>

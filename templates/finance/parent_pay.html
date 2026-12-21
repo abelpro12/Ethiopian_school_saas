@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Pay Invoice {{ invoice.invoice_number }} | {{ school.name }}{% endblock %}
+{% block title %}Pay Invoice {{ invoice.invoice_number }} | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-8 animate-fade-in pb-12">
@@ -30,7 +30,7 @@
             </div>
             <div class="bg-white/10 backdrop-blur-md rounded-2xl p-4 border border-white/15 text-right sm:min-w-[180px]">
                 <p class="text-[11px] font-bold uppercase tracking-wider text-indigo-200">Amount Due</p>
-                <p class="text-2xl sm:text-3xl font-black font-mono text-white mt-0.5">ETB {{ remaining_balance|floatformat:2 }}</p>
+                <p class="text-2xl sm:text-3xl font-black font-mono text-white mt-0.5">ETB {{ remaining_balance|money }}</p>
                 <p class="text-[10px] text-indigo-300 mt-1">Due Date: {{ invoice.due_date|date:"M d, Y" }}</p>
             </div>
         </div>
@@ -39,12 +39,12 @@
         <div class="mt-6 pt-5 border-t border-white/10 grid grid-cols-2 sm:grid-cols-4 gap-4 text-xs">
             <div>
                 <p class="text-indigo-300 text-[11px]">Gross Amount</p>
-                <p class="font-bold font-mono text-white mt-0.5">ETB {{ invoice.total_amount|floatformat:2 }}</p>
+                <p class="font-bold font-mono text-white mt-0.5">ETB {{ invoice.total_amount|money }}</p>
             </div>
             <div>
                 <p class="text-indigo-300 text-[11px]">Discounts / Scholarships</p>
                 {% if invoice.discount_amount > 0 %}
-                <p class="font-bold font-mono text-emerald-400 mt-0.5">-ETB {{ invoice.discount_amount|floatformat:2 }}</p>
+                <p class="font-bold font-mono text-emerald-400 mt-0.5">-ETB {{ invoice.discount_amount|money }}</p>
                 <span class="text-[10px] text-emerald-300 block truncate" title="{{ invoice.discount_reason }}">
                     {{ invoice.discount_reason|default:"Discount" }}
                 </span>
@@ -54,7 +54,7 @@
             </div>
             <div>
                 <p class="text-indigo-300 text-[11px]">Paid to Date</p>
-                <p class="font-bold font-mono text-white mt-0.5">ETB {{ invoice.paid_amount|floatformat:2 }}</p>
+                <p class="font-bold font-mono text-white mt-0.5">ETB {{ invoice.paid_amount|money }}</p>
             </div>
             <div>
                 <p class="text-indigo-300 text-[11px]">Invoice Status</p>
@@ -128,7 +128,7 @@
                 <input type="hidden" name="payment_method" value="CHAPA">
                 <button type="submit" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition shadow-lg shadow-indigo-600/30 flex items-center justify-center gap-2">
                     <i class="fa-solid fa-lock"></i>
-                    <span>Proceed to Chapa Checkout (ETB {{ remaining_balance|floatformat:2 }})</span>
+                    <span>Proceed to Chapa Checkout (ETB {{ remaining_balance|money }})</span>
                 </button>
             </form>
         </div>

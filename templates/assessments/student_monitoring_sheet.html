@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Monitoring Sheet: {{ sheet.section.grade.name }}-{{ sheet.section.name }} ({{ sheet.subject.name }}) | {{ school.name }}{% endblock %}
+{% block title %}Monitoring Sheet: {{ sheet.section.grade.name }}-{{ sheet.section.name }} ({{ sheet.subject.name }}) | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-6 pb-12">
@@ -407,8 +407,8 @@
 
 <!-- Rubric Legend Modal -->
 <div id="rubricLegendModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 relative animate-in fade-in zoom-in-95 duration-200">
-        <button type="button" onclick="document.getElementById('rubricLegendModal').classList.add('hidden')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 relative animate-scale-in duration-200">
+        <button type="button" onclick="document.getElementById('rubricLegendModal').classList.add('hidden')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600" aria-label="Close">
             <i class="fa-solid fa-xmark text-lg"></i>
         </button>
 

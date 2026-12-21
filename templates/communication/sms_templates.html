@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Bilingual SMS Templates | {{ school.name }}{% endblock %}
+{% block title %}Bilingual SMS Templates | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-8 animate-fade-in pb-12">

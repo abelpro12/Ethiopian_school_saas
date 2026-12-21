@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Student Directory & Lifecycle | {{ school.name }}{% endblock %}
+{% block title %}Student Directory & Lifecycle | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -24,33 +24,33 @@
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <!-- Status Tabs -->
         <div class="flex flex-wrap items-center gap-1.5 border-b md:border-b-0 border-slate-200 pb-2 md:pb-0">
-            <a href="?status=ALL{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'ALL' %}bg-slate-900 text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+            <a href="?status=ALL{% if query %}&q={{ query|urlencode }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'ALL' %}bg-slate-900 text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
                 <span>All Students</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[10px] {% if selected_status == 'ALL' %}bg-slate-700 text-white{% else %}bg-slate-200 text-slate-700{% endif %}">{{ counts.ALL }}</span>
             </a>
             
-            <a href="?status=GRADUATED{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'GRADUATED' %}bg-amber-500 text-white shadow-sm{% else %}bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100{% endif %}">
+            <a href="?status=GRADUATED{% if query %}&q={{ query|urlencode }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'GRADUATED' %}bg-amber-500 text-white shadow-sm{% else %}bg-amber-50 text-amber-800 border border-amber-200/80 hover:bg-amber-100{% endif %}">
                 <i class="fa-solid fa-graduation-cap"></i>
                 <span>Graduated (Alumni)</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[10px] {% if selected_status == 'GRADUATED' %}bg-amber-700 text-white{% else %}bg-amber-200 text-amber-900{% endif %}">{{ counts.GRADUATED }}</span>
             </a>
 
-            <a href="?status=ACTIVE{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'ACTIVE' %}bg-emerald-600 text-white shadow-sm{% else %}bg-emerald-50 text-emerald-700 hover:bg-emerald-100{% endif %}">
+            <a href="?status=ACTIVE{% if query %}&q={{ query|urlencode }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'ACTIVE' %}bg-emerald-600 text-white shadow-sm{% else %}bg-emerald-50 text-emerald-700 hover:bg-emerald-100{% endif %}">
                 <span>Active</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[10px] {% if selected_status == 'ACTIVE' %}bg-emerald-800 text-white{% else %}bg-emerald-200 text-emerald-900{% endif %}">{{ counts.ACTIVE }}</span>
             </a>
 
-            <a href="?status=PROMOTED{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'PROMOTED' %}bg-indigo-600 text-white shadow-sm{% else %}bg-indigo-50 text-indigo-700 hover:bg-indigo-100{% endif %}">
+            <a href="?status=PROMOTED{% if query %}&q={{ query|urlencode }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'PROMOTED' %}bg-indigo-600 text-white shadow-sm{% else %}bg-indigo-50 text-indigo-700 hover:bg-indigo-100{% endif %}">
                 <span>Promoted</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[10px] {% if selected_status == 'PROMOTED' %}bg-indigo-800 text-white{% else %}bg-indigo-200 text-indigo-900{% endif %}">{{ counts.PROMOTED }}</span>
             </a>
 
-            <a href="?status=RETAINED{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'RETAINED' %}bg-red-600 text-white shadow-sm{% else %}bg-red-50 text-red-700 hover:bg-red-100{% endif %}">
+            <a href="?status=RETAINED{% if query %}&q={{ query|urlencode }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'RETAINED' %}bg-red-600 text-white shadow-sm{% else %}bg-red-50 text-red-700 hover:bg-red-100{% endif %}">
                 <span>Retained</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[10px] {% if selected_status == 'RETAINED' %}bg-red-800 text-white{% else %}bg-red-200 text-red-900{% endif %}">{{ counts.RETAINED }}</span>
             </a>
 
-            <a href="?status=WITHDRAWN{% if query %}&q={{ query }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'WITHDRAWN' %}bg-slate-600 text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
+            <a href="?status=WITHDRAWN{% if query %}&q={{ query|urlencode }}{% endif %}" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition-colors flex items-center gap-1.5 {% if selected_status == 'WITHDRAWN' %}bg-slate-600 text-white shadow-sm{% else %}bg-slate-100 text-slate-600 hover:bg-slate-200{% endif %}">
                 <span>Withdrawn</span>
                 <span class="px-1.5 py-0.5 rounded-full text-[10px] {% if selected_status == 'WITHDRAWN' %}bg-slate-700 text-white{% else %}bg-slate-300 text-slate-800{% endif %}">{{ counts.WITHDRAWN }}</span>
             </a>
@@ -170,7 +170,7 @@
                                 <span class="font-medium text-slate-800">{{ latest_enr.grade.name }} - {{ latest_enr.section.name }}</span>
                                 <span class="text-xs text-slate-400 block">{{ latest_enr.academic_year.name }}</span>
                             {% else %}
-                                <span class="text-xs text-slate-400 font-italic">No enrollment record</span>
+                                <span class="text-xs text-slate-400 italic">No enrollment record</span>
                             {% endif %}
                         {% endwith %}
                     </td>
@@ -238,5 +238,25 @@
         </table>
     </div>
 </div>
+
+{% if page_obj.paginator.num_pages > 1 %}
+<nav class="mt-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm" aria-label="Student list pages">
+    <p class="text-slate-500">
+        Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }} students
+    </p>
+    <div class="flex items-center gap-1">
+        {% if page_obj.has_previous %}
+        <a href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page_obj.previous_page_number }}" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold">
+            <i class="fa-solid fa-chevron-left text-xs" aria-hidden="true"></i> Previous
+        </a>
+        {% endif %}
+        <span class="px-3 py-1.5 text-slate-600">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+        {% if page_obj.has_next %}
+        <a href="?{% if page_query %}{{ page_query }}&amp;{% endif %}page={{ page_obj.next_page_number }}" class="px-3 py-1.5 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 font-semibold">
+            Next <i class="fa-solid fa-chevron-right text-xs" aria-hidden="true"></i>
+        </a>
+        {% endif %}
+    </div>
+</nav>
+{% endif %}
 {% endblock %}
-%}

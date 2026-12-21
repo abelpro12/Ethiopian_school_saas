@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Student Performance Monitoring (E/S/N/P) | {{ school.name }}{% endblock %}
+{% block title %}Student Performance Monitoring (E/S/N/P) | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
@@ -229,7 +229,7 @@
                     <p class="text-xs text-slate-500">Initialize Seattle Academy Student Performance Sheet</p>
                 </div>
             </div>
-            <button type="button" onclick="document.getElementById('createSheetModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+            <button type="button" onclick="document.getElementById('createSheetModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
@@ -305,7 +305,7 @@
                     <p class="text-xs text-slate-500">Official definitions for Attendance, Punctuality, Participation, Homework & Progress</p>
                 </div>
             </div>
-            <button type="button" onclick="document.getElementById('rubricModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600">
+            <button type="button" onclick="document.getElementById('rubricModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-600" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>

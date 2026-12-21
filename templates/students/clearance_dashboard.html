@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Student Clearance & Withdrawal | {{ school.name }}{% endblock %}
+{% block title %}Student Clearance & Withdrawal | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -147,7 +147,7 @@
                                 <i class="fa-solid {% if c.library_cleared %}fa-check text-emerald-600{% else %}fa-book text-slate-400{% endif %}"></i> Lib
                             </span>
                             <!-- Finance -->
-                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold {% if c.finance_cleared %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif c.outstanding_balance > 0 %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-slate-100 text-slate-500{% endif %}" title="Finance: {% if c.finance_cleared %}Cleared{% else %}Pending (Bal: {{ c.outstanding_balance }} ETB){% endif %}">
+                            <span class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold {% if c.finance_cleared %}bg-emerald-50 text-emerald-700 border border-emerald-200{% elif c.outstanding_balance > 0 %}bg-rose-50 text-rose-700 border border-rose-200{% else %}bg-slate-100 text-slate-500{% endif %}" title="Finance: {% if c.finance_cleared %}Cleared{% else %}Pending (Bal: {{ c.outstanding_balance|money }} ETB){% endif %}">
                                 <i class="fa-solid {% if c.finance_cleared %}fa-check text-emerald-600{% else %}fa-money-bill-wave text-amber-500{% endif %}"></i> Fin
                             </span>
                             <!-- Academic -->

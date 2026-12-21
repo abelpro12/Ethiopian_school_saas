@@ -5,8 +5,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Sign in to Ethiopian School Management SaaS">
-    <title>{% translate "Sign In — EthioSchool SaaS" %}</title>
+    <meta name="description" content="Sign in to EthioSchool">
+    <title>{% translate "Sign In — EthioSchool" %}</title>
     <!-- Local Fonts -->
     <link rel="stylesheet" href="{% static 'vendor/fonts/fonts.css' %}">
     <!-- FontAwesome 6 (Local) -->
@@ -47,8 +47,8 @@
             <div class="w-16 h-16 rounded-2xl bg-gradient-to-tr from-brand-600 to-purple-600 flex items-center justify-center mx-auto shadow-xl shadow-brand-600/30 mb-4">
                 <i class="fa-solid fa-graduation-cap text-white text-2xl"></i>
             </div>
-            <h1 class="text-3xl font-extrabold text-white tracking-tight font-heading">EthioSchool <span class="text-brand-400">SaaS</span></h1>
-            <p class="text-slate-400 text-sm mt-1">{% translate "Multi-Tenant School Management Platform" %}</p>
+            <h1 class="text-3xl font-extrabold text-white tracking-tight font-heading">Ethio<span class="text-brand-400">School</span></h1>
+            <p class="text-slate-400 text-sm mt-1">{% translate "School Management Platform" %}</p>
             <div class="eth-stripe w-24 mx-auto mt-4 rounded-full"></div>
         </div>
 
@@ -119,17 +119,13 @@
             </div>
 
             <!-- Platform Info Banner -->
-            <div class="bg-slate-950/60 px-8 py-4 border-t border-slate-800/60 flex items-center justify-between text-[10px] text-slate-600">
-                <span><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i> {% translate "Secure Multi-Tenant Architecture" %}</span>
-                <span class="flex items-center gap-1.5">
-                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-                    {% translate "All systems operational" %}
-                </span>
+            <div class="bg-slate-950/60 px-8 py-4 border-t border-slate-800/60 flex items-center justify-center text-[10px] text-slate-500">
+                <span><i class="fa-solid fa-shield-halved text-emerald-600 mr-1" aria-hidden="true"></i> {% translate "Secure sign-in" %}</span>
             </div>
         </div>
 
         <div class="text-center text-xs text-slate-500 mt-6 space-y-1.5">
-            <p>{% translate "Ethiopian School Management SaaS — Enterprise v2.0" %}</p>
+            <p>{% translate "School management for Ethiopia" %}</p>
             <p>
                 <a href="/seattle-academy/login/" class="text-purple-400 hover:text-purple-300 font-medium hover:underline inline-flex items-center gap-1.5 transition">
                     <i class="fa-solid fa-school text-xs"></i> {% translate "Switch to Seattle Academy School Portal Sign-In" %}

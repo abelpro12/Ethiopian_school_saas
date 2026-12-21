@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Virtual Classrooms & Video Calls — {{ active_school.name|default:"EthioSchool" }}{% endblock %}
+{% block title %}Virtual Classrooms & Video Calls — {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-6 max-w-7xl mx-auto pb-12">
@@ -265,7 +265,7 @@
 <!-- ═══════════════ MODAL: START INSTANT MEETING ═══════════════ -->
 <div id="instantModal" class="modal-overlay">
     <div class="modal-content max-w-lg bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-100 relative">
-        <button type="button" onclick="closeModal('instantModal')" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+        <button type="button" onclick="closeModal('instantModal')" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition" aria-label="Close">
             <i class="fa-solid fa-xmark text-sm"></i>
         </button>
 
@@ -337,7 +337,7 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                         <input type="text" id="instantParentSearch" oninput="filterSelectOptions(this, 'instantParentSelect')" placeholder="🔍 Type to search parent or child name..." class="w-full bg-white border border-indigo-200 rounded-xl pl-8 pr-8 py-2 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
-                        <button type="button" onclick="clearSelectFilter('instantParentSearch', 'instantParentSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <button type="button" onclick="clearSelectFilter('instantParentSearch', 'instantParentSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs" aria-label="Close">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -360,7 +360,7 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                         <input type="text" id="instantStudentSearch" oninput="filterSelectOptions(this, 'instantStudentSelect')" placeholder="🔍 Type to search student name, ID, or grade..." class="w-full bg-white border border-indigo-200 rounded-xl pl-8 pr-8 py-2 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
-                        <button type="button" onclick="clearSelectFilter('instantStudentSearch', 'instantStudentSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <button type="button" onclick="clearSelectFilter('instantStudentSearch', 'instantStudentSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs" aria-label="Close">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -383,7 +383,7 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                         <input type="text" id="instantTeacherSearch" oninput="filterSelectOptions(this, 'instantTeacherSelect')" placeholder="🔍 Type to search teacher name..." class="w-full bg-white border border-indigo-200 rounded-xl pl-8 pr-8 py-2 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
-                        <button type="button" onclick="clearSelectFilter('instantTeacherSearch', 'instantTeacherSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <button type="button" onclick="clearSelectFilter('instantTeacherSearch', 'instantTeacherSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs" aria-label="Close">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -432,7 +432,7 @@
 <!-- ═══════════════ MODAL: SCHEDULE FUTURE MEETING ═══════════════ -->
 <div id="scheduleModal" class="modal-overlay">
     <div class="modal-content max-w-xl bg-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-slate-100 relative">
-        <button type="button" onclick="closeModal('scheduleModal')" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+        <button type="button" onclick="closeModal('scheduleModal')" class="absolute top-5 right-5 w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition" aria-label="Close">
             <i class="fa-solid fa-xmark text-sm"></i>
         </button>
 
@@ -513,7 +513,7 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                         <input type="text" id="schedParentSearch" oninput="filterSelectOptions(this, 'schedParentSelect')" placeholder="🔍 Type to search parent or child name..." class="w-full bg-white border border-indigo-200 rounded-xl pl-8 pr-8 py-2 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
-                        <button type="button" onclick="clearSelectFilter('schedParentSearch', 'schedParentSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <button type="button" onclick="clearSelectFilter('schedParentSearch', 'schedParentSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs" aria-label="Close">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -536,7 +536,7 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                         <input type="text" id="schedStudentSearch" oninput="filterSelectOptions(this, 'schedStudentSelect')" placeholder="🔍 Type to search student name, ID, or grade..." class="w-full bg-white border border-indigo-200 rounded-xl pl-8 pr-8 py-2 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
-                        <button type="button" onclick="clearSelectFilter('schedStudentSearch', 'schedStudentSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <button type="button" onclick="clearSelectFilter('schedStudentSearch', 'schedStudentSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs" aria-label="Close">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>
@@ -559,7 +559,7 @@
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
                         <input type="text" id="schedTeacherSearch" oninput="filterSelectOptions(this, 'schedTeacherSelect')" placeholder="🔍 Type to search teacher name..." class="w-full bg-white border border-indigo-200 rounded-xl pl-8 pr-8 py-2 text-xs text-slate-800 placeholder-slate-400 focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
-                        <button type="button" onclick="clearSelectFilter('schedTeacherSearch', 'schedTeacherSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs">
+                        <button type="button" onclick="clearSelectFilter('schedTeacherSearch', 'schedTeacherSelect')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 text-xs" aria-label="Close">
                             <i class="fa-solid fa-xmark"></i>
                         </button>
                     </div>

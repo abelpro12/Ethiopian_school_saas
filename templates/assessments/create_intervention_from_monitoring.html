@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Prescribe Academic Intervention: {{ student.full_name }} | {{ school.name }}{% endblock %}
+{% block title %}Prescribe Academic Intervention: {{ student.full_name }} | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-6 pb-12">

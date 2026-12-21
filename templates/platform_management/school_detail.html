@@ -2,7 +2,7 @@
 {% load static %}
 {% load calendar_tags %}
 
-{% block title %}Tenant: {{ school.name }} — Platform Hub{% endblock %}
+{% block title %}Tenant: {% firstof school.name active_school.name "EthioSchool" %} — Platform Hub{% endblock %}
 
 {% block content %}
 <div class="space-y-4 sm:space-y-6 pb-10">

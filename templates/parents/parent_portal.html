@@ -2,7 +2,7 @@
 {% load i18n %}
 {% load calendar_tags %}
 
-{% block title %}{% blocktranslate with name=school.name trimmed %}Parent Portal | {{ name }}{% endblocktranslate %}{% endblock %}
+{% block title %}{% firstof school.name active_school.name "EthioSchool" as name %}{% blocktranslate with name=name trimmed %}Parent Portal | {{ name }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
 <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -14,8 +14,8 @@
     {% if children %}
         <!-- Child Selector (Mobile responsive form) -->
         <form method="GET" class="flex flex-wrap items-center gap-2 w-full sm:w-auto mt-2 sm:mt-0 bg-white p-2 rounded-2xl border border-slate-200 shadow-sm">
-            <label class="text-xs font-semibold text-slate-500 uppercase tracking-wider pl-2">{% translate "Select Child:" %}</label>
-            <select onchange="window.location.href='?child_id=' + this.value" class="rounded-xl border-slate-300 text-sm font-bold text-slate-800 focus:ring-brand-500 focus:border-brand-500 bg-slate-50 py-1.5 px-3">
+            <label for="parentChildSelect" class="text-xs font-semibold text-slate-500 uppercase tracking-wider pl-2">{% translate "Select Child:" %}</label>
+            <select id="parentChildSelect" onchange="window.location.href='?child_id=' + this.value" class="rounded-xl border-slate-300 text-sm font-bold text-slate-800 focus:ring-brand-500 focus:border-brand-500 bg-slate-50 py-1.5 px-3">
                 {% for child in children %}
                 <option value="{{ child.id }}" {% if child.id == selected_child.id %}selected{% endif %}>
                     {{ child.full_name }} ({{ child.student_id }})
@@ -143,7 +143,7 @@
                 <p class="text-xs font-medium text-slate-800">
                     <strong>{{ selected_child.full_name }}</strong> {% translate "has an outstanding invoice" %} 
                     <span class="font-mono font-bold text-rose-700">#{{ most_urgent_invoice.invoice_number }}</span> {% translate "of" %} 
-                    <strong class="font-mono text-rose-900 text-sm">{% blocktranslate with remaining_balance=most_urgent_invoice.remaining_balance|floatformat:2 trimmed %}ETB {{ remaining_balance }}{% endblocktranslate %}</strong> 
+                    <strong class="font-mono text-rose-900 text-sm">{% blocktranslate with remaining_balance=most_urgent_invoice.remaining_balance|money trimmed %}ETB {{ remaining_balance }}{% endblocktranslate %}</strong>
                     {% blocktranslate with due_date=most_urgent_invoice.due_date|school_date:active_school due_date_ethiopian=most_urgent_invoice.due_date_ethiopian trimmed %}(Due Date: {{ due_date }} &bull; {{ due_date_ethiopian }}).{% endblocktranslate %}
                 </p>
                 <p class="text-[11px] text-rose-700 flex items-center gap-1 font-semibold">
@@ -155,7 +155,7 @@
         <div class="flex items-center gap-2 w-full sm:w-auto flex-shrink-0">
             <a href="{% url 'finance:parent_pay' most_urgent_invoice.id %}" 
                class="flex-1 sm:flex-none text-center bg-rose-600 hover:bg-rose-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center justify-center gap-1.5">
-                <i class="fa-solid fa-credit-card"></i> {% blocktranslate with remaining_balance=most_urgent_invoice.remaining_balance|floatformat:2 trimmed %}Pay Now (ETB {{ remaining_balance }}){% endblocktranslate %}
+                <i class="fa-solid fa-credit-card"></i> {% blocktranslate with remaining_balance=most_urgent_invoice.remaining_balance|money trimmed %}Pay Now (ETB {{ remaining_balance }}){% endblocktranslate %}
             </a>
             <a href="{% url 'finance:parent_pay' most_urgent_invoice.id %}" 
                class="bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold px-3 py-2.5 rounded-xl text-xs transition flex items-center justify-center gap-1"
@@ -182,7 +182,7 @@
                     </span>
                 </div>
                 <p class="text-xs font-medium text-slate-800">
-                    {% translate "Tuition fee of" %} <strong class="font-mono text-slate-900 text-sm">{% blocktranslate with remaining_balance=most_urgent_invoice.remaining_balance|floatformat:2 trimmed %}ETB {{ remaining_balance }}{% endblocktranslate %}</strong> 
+                    {% translate "Tuition fee of" %} <strong class="font-mono text-slate-900 text-sm">{% blocktranslate with remaining_balance=most_urgent_invoice.remaining_balance|money trimmed %}ETB {{ remaining_balance }}{% endblocktranslate %}</strong>
                     {% translate "is due on" %} <strong>{{ most_urgent_invoice.due_date|school_date:active_school }}</strong> ({{ most_urgent_invoice.due_date_ethiopian }}).
                 </p>
                 <p class="text-[11px] text-slate-500">
@@ -208,7 +208,7 @@
         </div>
         <div>
             <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">{% translate "Attendance Rate" %}</p>
-            <h3 class="text-2xl font-extrabold text-slate-800">{{ attendance_percentage }}%</h3>
+            <h3 class="text-2xl font-extrabold text-slate-800">{% if attendance_percentage is None %}<span class="text-base font-semibold text-slate-400">{% translate "No records yet" %}</span>{% else %}{{ attendance_percentage }}%{% endif %}</h3>
         </div>
     </div>
 
@@ -239,7 +239,7 @@
         <div>
             <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">{% translate "Outstanding Fees" %}</p>
             <h3 class="text-2xl font-extrabold {% if outstanding_balance > 0 %}text-red-600{% else %}text-emerald-600{% endif %}">
-                ETB {{ outstanding_balance|floatformat:2 }}
+                ETB {{ outstanding_balance|money }}
             </h3>
         </div>
     </div>
@@ -407,7 +407,7 @@
                         <button @click="statusFilter = 'SAVED'" :class="statusFilter === 'SAVED' ? 'bg-amber-600 text-white font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-2.5 py-1 rounded-lg transition">{% translate "Saved" %}</button>
                     </div>
 
-                    <select id="parentSubjectSelect" x-model="selectedSubject" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-sm focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
+                    <select id="parentSubjectSelect" x-model="selectedSubject" aria-label="{% translate 'Subject' %}" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-sm focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
                         <option value="ALL">{% translate "All Subjects" %}</option>
                         {% for sub in subject_list %}
                         <option value="{{ sub.name }}">{{ sub.name }}</option>
@@ -553,8 +553,8 @@
                         <tr class="hover:bg-slate-50 transition">
                             <td class="py-3.5 px-4 font-mono font-semibold text-slate-800">{{ inv.invoice_number }}</td>
                             <td class="py-3.5 px-4 text-slate-600 text-xs">{{ inv.due_date|school_date:active_school }}</td>
-                            <td class="py-3.5 px-4 font-mono text-slate-800">{% blocktranslate with total_amount=inv.total_amount trimmed %}ETB {{ total_amount }}{% endblocktranslate %}</td>
-                            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">{% blocktranslate with remaining_balance=inv.remaining_balance trimmed %}ETB {{ remaining_balance }}{% endblocktranslate %}</td>
+                            <td class="py-3.5 px-4 font-mono text-slate-800">{% blocktranslate with total_amount=inv.total_amount|money trimmed %}ETB {{ total_amount }}{% endblocktranslate %}</td>
+                            <td class="py-3.5 px-4 font-mono font-bold text-slate-900">{% blocktranslate with remaining_balance=inv.remaining_balance|money trimmed %}ETB {{ remaining_balance }}{% endblocktranslate %}</td>
                             <td class="py-3.5 px-4 text-right flex justify-end items-center gap-2">
                                 {% if inv.status == 'PAID' %}
                                     <span class="px-2.5 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800 uppercase">{% translate "Paid" %}</span>

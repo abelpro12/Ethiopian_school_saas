@@ -87,7 +87,7 @@ def parent_dashboard_view(request):
     present_count = attendance_qs.filter(status='PRESENT').count()
     late_count = attendance_qs.filter(status='LATE').count()
     recent_attendance = attendance_qs.order_by('-date')[:10]
-    attendance_percentage = round(((present_count + late_count) / total_days * 100), 1) if total_days > 0 else 100.0
+    attendance_percentage = round(((present_count + late_count) / total_days * 100), 1) if total_days > 0 else None
 
     # All student marks assigned by teachers for ACTIVE academic year ONLY
     published_marks = StudentMark.objects.filter(

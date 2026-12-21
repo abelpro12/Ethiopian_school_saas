@@ -27,7 +27,7 @@
             <div class="space-y-1">
                 <p class="text-[10px] text-slate-400 uppercase font-bold">Period Working Days &amp; Rate</p>
                 <p class="font-mono text-slate-800 font-bold">
-                    {{ payslip.payroll_period.working_days|default:22 }} Days Divisor &bull; Daily Rate: <span class="text-indigo-600">{{ payslip.daily_rate }} ETB/day</span>
+                    {{ payslip.payroll_period.working_days|default:22 }} Days Divisor &bull; Daily Rate: <span class="text-indigo-600">{{ payslip.daily_rate|money }} ETB/day</span>
                 </p>
             </div>
         </div>
@@ -40,7 +40,7 @@
                 </span>
                 {% if payslip.attendance_deduction_total > 0 %}
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-rose-100 text-rose-800">
-                    -{{ payslip.attendance_deduction_total }} ETB Cut Applied
+                    -{{ payslip.attendance_deduction_total|money }} ETB Cut Applied
                 </span>
                 {% else %}
                 <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800">
@@ -105,15 +105,15 @@
                 <tfoot class="bg-slate-50 font-bold border-t border-slate-200">
                     <tr>
                         <td colspan="2" class="px-4 py-3 text-right uppercase text-[10px] text-slate-500">Total Allowances:</td>
-                        <td class="px-4 py-3 text-right font-mono text-emerald-700">+ {{ payslip.total_allowances }} ETB</td>
+                        <td class="px-4 py-3 text-right font-mono text-emerald-700">+ {{ payslip.total_allowances|money }} ETB</td>
                     </tr>
                     <tr>
                         <td colspan="2" class="px-4 py-3 text-right uppercase text-[10px] text-slate-500">Total Deductions:</td>
-                        <td class="px-4 py-3 text-right font-mono text-rose-700">- {{ payslip.total_deductions }} ETB</td>
+                        <td class="px-4 py-3 text-right font-mono text-rose-700">- {{ payslip.total_deductions|money }} ETB</td>
                     </tr>
                     <tr class="bg-indigo-50 border-t border-indigo-200 text-sm">
                         <td colspan="2" class="px-4 py-3 text-right font-extrabold text-indigo-900 uppercase">Net Payable Salary:</td>
-                        <td class="px-4 py-3 text-right font-mono font-extrabold text-indigo-900 text-base">{{ payslip.net_salary }} ETB</td>
+                        <td class="px-4 py-3 text-right font-mono font-extrabold text-indigo-900 text-base">{{ payslip.net_salary|money }} ETB</td>
                     </tr>
                 </tfoot>
             </table>

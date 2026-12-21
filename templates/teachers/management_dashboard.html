@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Teacher Management | {{ school.name }}{% endblock %}
+{% block title %}Teacher Management | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <!-- Page Header & Key Metrics -->
@@ -103,7 +103,7 @@
                             </div>
                             <div>
                                 <span class="font-bold text-slate-900 block leading-tight teacher-name">{{ teacher.user.get_full_name }}</span>
-                                <span class="text-[11px] font-mono text-purple-700 bg-purple-50 px-1.5 py-0.2 rounded font-semibold border border-purple-200/60 teacher-id">{{ teacher.employee_id }}</span>
+                                <span class="text-[11px] font-mono text-purple-700 bg-purple-50 px-1.5 py-0.5 rounded font-semibold border border-purple-200/60 teacher-id">{{ teacher.employee_id }}</span>
                             </div>
                         </div>
                     </td>

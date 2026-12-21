@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Hair Grooming Inspection History & Audit | Seattle Academy{% endblock %}
+{% block title %}Hair Grooming Inspection History & Audit | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-6xl mx-auto space-y-6 pb-12">

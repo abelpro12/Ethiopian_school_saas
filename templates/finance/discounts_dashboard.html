@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Family Discounts & Scholarships | {{ school.name }}{% endblock %}
+{% block title %}Family Discounts & Scholarships | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-8 animate-fade-in pb-12">
@@ -48,7 +48,7 @@
             <div class="flex items-center justify-between">
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Total Discounts Awarded</p>
-                    <p class="text-2xl font-black text-slate-900 mt-1 font-mono">ETB {{ total_discounts_awarded|floatformat:2 }}</p>
+                    <p class="text-2xl font-black text-slate-900 mt-1 font-mono">ETB {{ total_discounts_awarded|money }}</p>
                 </div>
                 <div class="w-12 h-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
                     <i class="fa-solid fa-hand-holding-dollar"></i>
@@ -164,7 +164,7 @@
                             {% if p.discount_type == 'PERCENTAGE' %}
                             <span class="text-purple-600 font-extrabold">{{ p.value }}%</span>
                             {% else %}
-                            <span class="text-slate-800">ETB {{ p.value }}</span>
+                            <span class="text-slate-800">ETB {{ p.value|money }}</span>
                             {% endif %}
                         </td>
                         <td class="py-3 px-4 text-slate-700">
@@ -336,7 +336,7 @@
                 <h3 class="font-heading font-extrabold text-lg text-slate-900">New Discount Policy</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Create a automated rule or scholarship tariff</p>
             </div>
-            <button type="button" onclick="document.getElementById('createPolicyModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+            <button type="button" onclick="document.getElementById('createPolicyModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center" aria-label="Close">
                 <i class="fa-solid fa-times"></i>
             </button>
         </div>
@@ -416,7 +416,7 @@
                 <h3 class="font-heading font-extrabold text-lg text-slate-900">Award Scholarship / Discount</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Assign an individual discount or waiver to a student</p>
             </div>
-            <button type="button" onclick="document.getElementById('assignDiscountModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+            <button type="button" onclick="document.getElementById('assignDiscountModal').classList.add('hidden')" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center" aria-label="Close">
                 <i class="fa-solid fa-times"></i>
             </button>
         </div>

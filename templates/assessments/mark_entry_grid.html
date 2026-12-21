@@ -281,7 +281,7 @@
                                 <div class="flex items-center justify-center gap-1 flex-wrap">
                                     <span>{{ comp.name }}</span>
                                     {% if comp.assessment_type %}
-                                    <span class="text-[9px] font-semibold px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 normal-case">{{ comp.get_assessment_type_display }}</span>
+                                    <span class="text-[9px] font-semibold px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 normal-case">{{ comp.get_assessment_type_display }}</span>
                                     {% endif %}
                                 </div>
                                 <div class="text-[10px] text-gray-400 font-normal mt-0.5">
@@ -354,7 +354,7 @@
                                         <!-- Performance / Letter Badges -->
                                         <div class="flex items-center justify-center gap-1 flex-wrap">
                                             {% if mark and mark.letter_grade and scale.scale_type != 'LETTER_GRADE' %}
-                                                <span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-slate-100 text-slate-700" title="Letter Grade">{{ mark.letter_grade }}</span>
+                                                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700" title="Letter Grade">{{ mark.letter_grade }}</span>
                                             {% endif %}
 
                                             {% if mark and mark.performance_tier == 'BELOW_AVERAGE' %}
@@ -1117,7 +1117,7 @@
                     <p id="modalSubTitle" class="text-xs text-slate-500 font-medium"></p>
                 </div>
             </div>
-            <button type="button" onclick="closeExamResultsSMSModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition">
+            <button type="button" onclick="closeExamResultsSMSModal()" class="text-slate-400 hover:text-slate-600 p-1.5 rounded-lg hover:bg-slate-100 transition" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
@@ -1211,7 +1211,7 @@
                         <div class="text-[11px] leading-tight flex-1">
                             <div class="font-bold text-white flex items-center gap-1 flex-wrap">
                                 <i class="fa-brands fa-telegram text-cyan-400"></i> Telegram Bot
-                                <span class="text-[9px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">FREE</span>
+                                <span class="text-[9px] px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">FREE</span>
                             </div>
                             <div class="text-[10px] text-slate-400 mt-0.5">Push notification</div>
                             <div class="mt-1">
@@ -1228,7 +1228,7 @@
                         <div class="text-[11px] leading-tight">
                             <div class="font-bold text-white flex items-center gap-1 flex-wrap">
                                 <i class="fa-solid fa-envelope text-indigo-400"></i> Email Alert
-                                <span class="text-[9px] px-1 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">FREE</span>
+                                <span class="text-[9px] px-1 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">FREE</span>
                             </div>
                             <div class="text-[10px] text-slate-400 mt-0.5">Parent email inbox</div>
                         </div>

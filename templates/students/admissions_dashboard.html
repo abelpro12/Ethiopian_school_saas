@@ -1,72 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Admissions Dashboard | {{ school.name }}<!-- Modal: Notify All Waitlist Inquiries (1-Click Broadcast) -->
-<div id="notifyAllInquiriesModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 backdrop-blur-xs p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-slate-200">
-        <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-emerald-50/70">
-            <div class="flex items-center gap-2.5">
-                <div class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-sm shadow-xs">
-                    <i class="fa-solid fa-paper-plane"></i>
-                </div>
-                <div>
-                    <h3 class="font-extrabold text-base text-slate-900">Broadcast to Waitlist</h3>
-                    <p class="text-[11px] text-slate-500">Notify all waiting parents via SMS &amp; Email with 1 click</p>
-                </div>
-            </div>
-            <button onclick="document.getElementById('notifyAllInquiriesModal').classList.add('hidden'); document.getElementById('notifyAllInquiriesModal').classList.remove('flex');"
-                    class="text-slate-400 hover:text-slate-600 p-1">
-                <i class="fa-solid fa-xmark text-lg"></i>
-            </button>
-        </div>
-
-        <form method="post" class="p-6 space-y-4">
-            {% csrf_token %}
-            <input type="hidden" name="action" value="notify_all_inquiries">
-
-            <div class="p-4 rounded-2xl bg-emerald-50/60 border border-emerald-200 text-xs text-slate-700 space-y-2">
-                <div class="flex items-center justify-between">
-                    <span class="font-extrabold text-emerald-900 text-sm">Recipient Summary</span>
-                    <span class="px-2.5 py-0.5 rounded-full bg-emerald-200 text-emerald-900 font-extrabold text-xs">
-                        {{ inquiries_pending_count }} Parent{{ inquiries_pending_count|pluralize }}
-                    </span>
-                </div>
-                <p class="text-slate-600 text-[11px] leading-relaxed">
-                    This will simultaneously dispatch personalized SMS text messages and Emails to all <strong>{{ inquiries_pending_count }}</strong> unnotified parents on the waitlist.
-                </p>
-            </div>
-
-            <!-- Channels Active -->
-            <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-[11px] text-slate-600 space-y-1.5">
-                <div class="font-bold text-slate-800 flex items-center gap-1.5">
-                    <i class="fa-solid fa-signal text-emerald-600"></i> Dispatch Channels Active:
-                </div>
-                <div class="flex items-center gap-2 pt-0.5">
-                    <span class="px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-800 font-bold text-[10px]">
-                        <i class="fa-solid fa-message mr-1"></i>Hahu.io / SMS Gateway
-                    </span>
-                    <span class="px-2 py-0.5 rounded-md bg-blue-100 text-blue-800 font-bold text-[10px]">
-                        <i class="fa-solid fa-envelope mr-1"></i>Email Service
-                    </span>
-                </div>
-                <p class="text-[10px] text-slate-500 pt-1">
-                    Each notification includes the student's name, target grade level, admissions office phone, and a direct 1-click link to the online admission application form.
-                </p>
-            </div>
-
-            <div class="flex justify-end space-x-2 pt-3 border-t border-slate-100">
-                <button type="button" onclick="document.getElementById('notifyAllInquiriesModal').classList.add('hidden'); document.getElementById('notifyAllInquiriesModal').classList.remove('flex');"
-                        class="px-4 py-2.5 text-slate-600 hover:bg-slate-100 font-bold rounded-xl text-xs transition">
-                    Cancel
-                </button>
-                <button type="submit"
-                        class="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-extrabold px-5 py-2.5 rounded-xl text-xs shadow-md transition flex items-center gap-2">
-                    <i class="fa-solid fa-paper-plane"></i> Broadcast to All {{ inquiries_pending_count }} Parents Now
-                </button>
-            </div>
-        </form>
-    </div>
-</div>
-{% endblock %}
+{% block title %}Admissions Dashboard | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-6 pb-8">
@@ -462,7 +396,7 @@
                 </div>
             </div>
             <button onclick="document.getElementById('admissionGateModal').classList.add('hidden'); document.getElementById('admissionGateModal').classList.remove('flex');"
-                    class="text-slate-400 hover:text-slate-600 p-1">
+                    class="text-slate-400 hover:text-slate-600 p-1" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
@@ -483,7 +417,7 @@
                 </div>
                 <label class="relative inline-flex items-center cursor-pointer">
                     <input type="checkbox" id="is_open_toggle" name="is_open" value="true" {% if admission_setting.is_open %}checked{% endif %} class="sr-only peer">
-                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-hidden rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
+                    <div class="w-11 h-6 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-emerald-600"></div>
                 </label>
             </div>
 
@@ -594,7 +528,7 @@
                 </div>
             </div>
             <button onclick="document.getElementById('notifyAllInquiriesModal').classList.add('hidden'); document.getElementById('notifyAllInquiriesModal').classList.remove('flex');"
-                    class="text-slate-400 hover:text-slate-600 p-1">
+                    class="text-slate-400 hover:text-slate-600 p-1" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>

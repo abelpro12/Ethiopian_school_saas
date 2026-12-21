@@ -232,7 +232,7 @@
                     <h3 class="text-base font-bold text-slate-900 font-heading">Candidate Control</h3>
                     <p class="text-xs text-slate-500 font-bold" x-text="selectedCandidate ? selectedCandidate.student_name : ''"></p>
                 </div>
-                <button type="button" @click="selectedCandidate = null" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center">
+                <button type="button" @click="selectedCandidate = null" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 flex items-center justify-center" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>

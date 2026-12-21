@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Bank Deposit Slip Verification Hub | {{ school.name }}{% endblock %}
+{% block title %}Bank Deposit Slip Verification Hub | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-8 animate-fade-in pb-12">
@@ -37,7 +37,7 @@
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Pending Review</p>
                     <p class="text-2xl font-black text-amber-600 mt-1 font-mono">{{ pending_count }} Slips</p>
-                    <p class="text-xs font-bold text-slate-600 font-mono mt-0.5">ETB {{ pending_amount|floatformat:2 }}</p>
+                    <p class="text-xs font-bold text-slate-600 font-mono mt-0.5">ETB {{ pending_amount|money }}</p>
                 </div>
                 <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
                     <i class="fa-solid fa-clock-rotate-left"></i>
@@ -54,7 +54,7 @@
                 <div>
                     <p class="text-xs font-bold uppercase tracking-wider text-slate-400">Approved & Credited</p>
                     <p class="text-2xl font-black text-emerald-600 mt-1 font-mono">{{ approved_count }} Slips</p>
-                    <p class="text-xs font-bold text-slate-600 font-mono mt-0.5">ETB {{ approved_amount|floatformat:2 }}</p>
+                    <p class="text-xs font-bold text-slate-600 font-mono mt-0.5">ETB {{ approved_amount|money }}</p>
                 </div>
                 <div class="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-xl group-hover:scale-110 transition">
                     <i class="fa-solid fa-circle-check"></i>
@@ -168,8 +168,8 @@
 
                         <!-- Amount -->
                         <td class="py-3.5 px-4 font-mono">
-                            <span class="font-bold text-slate-900 text-sm block">ETB {{ payment.amount_paid|floatformat:2 }}</span>
-                            <span class="text-[10px] text-slate-400">Balance: ETB {{ inv.remaining_balance|floatformat:2 }}</span>
+                            <span class="font-bold text-slate-900 text-sm block">ETB {{ payment.amount_paid|money }}</span>
+                            <span class="text-[10px] text-slate-400">Balance: ETB {{ inv.remaining_balance|money }}</span>
                         </td>
 
                         <!-- Dates -->
@@ -260,7 +260,7 @@
                 <h3 class="font-heading font-extrabold text-lg text-slate-900">Approve & Credit Deposit</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Verify funds in school account and issue receipt</p>
             </div>
-            <button type="button" onclick="closeApproveModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+            <button type="button" onclick="closeApproveModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center" aria-label="Close">
                 <i class="fa-solid fa-times"></i>
             </button>
         </div>
@@ -305,7 +305,7 @@
                 <h3 class="font-heading font-extrabold text-lg text-slate-900">Reject Deposit Slip</h3>
                 <p class="text-xs text-slate-500 mt-0.5">Specify reason for transaction rejection</p>
             </div>
-            <button type="button" onclick="closeRejectModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center">
+            <button type="button" onclick="closeRejectModal()" class="w-8 h-8 rounded-full bg-slate-100 text-slate-500 hover:bg-slate-200 flex items-center justify-center" aria-label="Close">
                 <i class="fa-solid fa-times"></i>
             </button>
         </div>

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Assessment Components & Marking Schemes | {{ school.name }}{% endblock %}
+{% block title %}Assessment Components & Marking Schemes | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto py-6 px-4 sm:px-6 space-y-6">
@@ -274,7 +274,7 @@
                         <i class="fa-solid fa-book text-[10px]"></i>
                         <span>Subject Schemes ({{ group.subject_schemes|length }})</span>
                         {% if group.custom_subjects_count > 0 %}
-                        <span class="px-1.5 py-0.2 rounded-full text-[10px] font-extrabold bg-purple-500 text-white">
+                        <span class="px-1.5 py-0.5 rounded-full text-[10px] font-extrabold bg-purple-500 text-white">
                             {{ group.custom_subjects_count }} custom
                         </span>
                         {% endif %}

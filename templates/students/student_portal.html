@@ -2,7 +2,7 @@
 {% load i18n %}
 {% load calendar_tags %}
 
-{% block title %}{% blocktranslate with name=school.name trimmed %}Student Portal | {{ name }}{% endblocktranslate %}{% endblock %}
+{% block title %}{% firstof school.name active_school.name "EthioSchool" as name %}{% blocktranslate with name=name trimmed %}Student Portal | {{ name }}{% endblocktranslate %}{% endblock %}
 
 {% block content %}
 <div class="mb-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
@@ -87,7 +87,7 @@
         </div>
         <div>
             <p class="text-xs font-medium text-slate-500 uppercase tracking-wider">{% translate "Attendance Rate" %}</p>
-            <h3 class="text-2xl font-extrabold text-slate-800">{{ attendance_percentage }}%</h3>
+            <h3 class="text-2xl font-extrabold text-slate-800">{% if attendance_percentage is None %}<span class="text-base font-semibold text-slate-400">{% translate "No records yet" %}</span>{% else %}{{ attendance_percentage }}%{% endif %}</h3>
         </div>
     </div>
 

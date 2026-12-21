@@ -974,6 +974,7 @@ def admin_dashboard(request):
     week_present = week_att.filter(status=AttendanceStatus.PRESENT).count()
     week_total = week_att.count()
     attendance_pct = round((week_present / max(1, week_total)) * 100, 1)
+    attendance_has_records = week_total > 0
 
     # Enrollment trends (last 6 months)
     enrollment_months = []
@@ -1009,6 +1010,7 @@ def admin_dashboard(request):
         'pending_invoices': pending_invoices,
         'paid_invoices': paid_invoices,
         'attendance_pct': attendance_pct,
+        'attendance_has_records': attendance_has_records,
         'pending_marks': pending_marks,
         'pending_leave_count': pending_leave_count,
         'students': students,

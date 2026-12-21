@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Live Call: {{ meeting.title }} — {{ active_school.name|default:"EthioSchool" }}{% endblock %}
+{% block title %}Live Call: {{ meeting.title }} — {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block extra_head %}
 <!-- Jitsi Meet WebRTC External API -->

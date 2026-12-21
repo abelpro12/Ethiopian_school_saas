@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Teacher Recruitment, Job Postings & Candidates | {{ school.name }}{% endblock %}
+{% block title %}Teacher Recruitment, Job Postings & Candidates | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
@@ -531,7 +531,7 @@
             <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-bullhorn text-emerald-600"></i> Publish New Teaching Vacancy
             </h3>
-            <button type="button" onclick="closeCreateVacancyModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+            <button type="button" onclick="closeCreateVacancyModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer" aria-label="Close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -641,7 +641,7 @@
                 </h3>
                 <p id="editModalSubTitle" class="text-xs text-slate-500 font-semibold mt-0.5">Modify role specifications and main page visibility</p>
             </div>
-            <button type="button" onclick="closeEditVacancyModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+            <button type="button" onclick="closeEditVacancyModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer" aria-label="Close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
@@ -761,7 +761,7 @@
                 </h3>
                 <p id="evalModalCandidateName" class="text-xs text-slate-500 font-semibold mt-0.5"></p>
             </div>
-            <button type="button" onclick="closeCandidateModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer">
+            <button type="button" onclick="closeCandidateModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition cursor-pointer" aria-label="Close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>

@@ -216,14 +216,6 @@ msgstr "ሁሉም ሴሚስተሮች / ወቅቶች"
 msgid "All Subjects"
 msgstr "ሁሉም የትምህርት ዓይነቶች"
 
-#: templates\base.html
-msgid "All Systems Operational"
-msgstr "ሁሉም ሲስተሞች በትክክል እየሠሩ ነው"
-
-#: templates\auth\login.html
-msgid "All systems operational"
-msgstr "ሁሉም ሲስተሞች በትክክል እየሠሩ ነው"
-
 #: templates\students\student_portal.html
 msgid "Announcements"
 msgstr "ማስታወቂያዎች"
@@ -506,13 +498,9 @@ msgstr "EthioSchool ፍለጋ"
 msgid "Ethiopian"
 msgstr "ኢትዮጵያ"
 
-#: templates\base.html
-msgid "Ethiopian School Management SaaS &copy; 2026"
-msgstr "የኢትዮጵያ ትምህርት ቤት አስተዳደር SaaS &copy; 2026"
-
 #: templates\auth\login.html
-msgid "Ethiopian School Management SaaS — Enterprise v2.0"
-msgstr "የኢትዮጵያ ትምህርት ቤት አስተዳደር SaaS — Enterprise v2.0"
+msgid "School management for Ethiopia"
+msgstr "ለኢትዮጵያ የትምህርት ቤት አስተዳደር"
 
 #: templates\base.html
 msgid "Exam Results SMS"
@@ -740,8 +728,8 @@ msgid "MoE Statistics"
 msgstr "የትምህርት ሚኒስቴር ስታቲስቲክስ"
 
 #: templates\auth\login.html
-msgid "Multi-Tenant School Management Platform"
-msgstr "የብዙ ትምህርት ቤቶች የአስተዳደር መድረክ"
+msgid "School Management Platform"
+msgstr "የትምህርት ቤት አስተዳደር መድረክ"
 
 #: templates\base.html
 msgid "My Academic Portal"
@@ -1141,8 +1129,8 @@ msgid "Section Rank"
 msgstr "በሴክሽን ደረጃ"
 
 #: templates\auth\login.html
-msgid "Secure Multi-Tenant Architecture"
-msgstr "ደህንነቱ የተጠበቀ የብዙ ትምህርት ቤቶች መዋቅር"
+msgid "Secure sign-in"
+msgstr "ደህንነቱ የተጠበቀ መግቢያ"
 
 #: templates\parents\parent_portal.html
 msgid "Select Child:"
@@ -1186,8 +1174,8 @@ msgid "Sign In to Dashboard"
 msgstr "ወደ ዳሽቦርድ ይግቡ"
 
 #: templates\auth\login.html
-msgid "Sign In — EthioSchool SaaS"
-msgstr "መግቢያ — EthioSchool SaaS"
+msgid "Sign In — EthioSchool"
+msgstr "መግቢያ — EthioSchool"
 
 #: templates\base.html
 msgid "Sign Out"
@@ -1553,3 +1541,19 @@ msgstr "• ቢያንስ 8 ቁምፊዎች"
 #: templates\parents\parent_portal.html templates\students\student_portal.html
 msgid "🏆 Rank #%(section_rank)s"
 msgstr "🏆 ደረጃ #%(section_rank)s"
+
+#: templates\portals\teacher_portal.html
+msgid "Enter Marks"
+msgstr "ውጤቶችን ያስገቡ"
+
+#: templates\portals\teacher_portal.html
+msgid "Take Attendance"
+msgstr "መገኘትን ይመዝግቡ"
+
+#: templates\portals\admin_dashboard.html
+msgid "No records yet"
+msgstr "እስካሁን መዝገብ የለም"
+
+#: templates\base.html
+msgid "Calendar"
+msgstr "ቀን መቁጠሪያ"

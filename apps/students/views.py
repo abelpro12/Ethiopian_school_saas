@@ -3,6 +3,7 @@ from django.http import HttpResponse
 from django.shortcuts import render, get_object_or_404, redirect
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
+from django.core.paginator import Paginator
 from django.db.models import Count, Q, Avg
 from apps.students.models import StudentProfile, StudentApplication, ApplicationStatus, StudentStatus
 from apps.attendance.models import AttendanceRecord
@@ -10,6 +11,8 @@ from apps.assessments.models import StudentMark, MarkStatus, AcademicPeriodResul
 from apps.academics.models import Section, AcademicYear
 from apps.rankings.models import StudentRanking
 from apps.communication.models import Announcement
+
+STUDENT_DIRECTORY_PAGE_SIZE = 50
 
 
 @login_required
@@ -216,7 +219,7 @@ def student_dashboard_view(request):
     late_count = attendance_qs.filter(status='LATE').count()
     attendance_records = attendance_qs.order_by('-date')[:10]
 
-    attendance_percentage = round(((present_count + late_count) / total_days * 100), 1) if total_days > 0 else 100.0
+    attendance_percentage = round(((present_count + late_count) / total_days * 100), 1) if total_days > 0 else None
 
     # Timetable
     timetable_slots = []
@@ -626,8 +629,8 @@ def lifecycle_dashboard(request):
         messages.error(request, "Unauthorized access.")
         return redirect('index')
 
-    sections = Section.objects.filter(school=school)
-    
+    sections = Section.objects.filter(school=school).select_related('grade').order_by('grade__level', 'name')
+
     selected_status = request.GET.get('status', 'ALL').upper()
     query = request.GET.get('q', '').strip()
 
@@ -716,9 +719,17 @@ def lifecycle_dashboard(request):
             
         return redirect('students:lifecycle')
 
+    # 50 a page: each row carries its own forms, so an unpaginated list grows by megabytes per
+    # thousand students.
+    page_obj = Paginator(students_qs, STUDENT_DIRECTORY_PAGE_SIZE).get_page(request.GET.get('page'))
+    page_query = request.GET.copy()
+    page_query.pop('page', None)
+
     return render(request, 'students/lifecycle_dashboard.html', {
-        'students': students_qs,
-        'sections': sections,
+        'students': page_obj.object_list,
+        'page_obj': page_obj,
+        'page_query': page_query.urlencode(),
+        'sections': list(sections),
         'selected_status': selected_status,
         'query': query,
         'counts': counts,

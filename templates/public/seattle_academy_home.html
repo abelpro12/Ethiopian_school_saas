@@ -261,7 +261,7 @@
                 </a>
 
                 <!-- Desktop Nav Items -->
-                <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-7 text-[13px] xl:text-[14px] 2xl:text-[15px] font-bold text-slate-800 shrink-0">
+                <nav class="hidden xl:flex items-center gap-4 2xl:gap-7 text-[13px] 2xl:text-[15px] font-bold text-slate-800 shrink-0">
                     <a href="#home" id="nav-home" class="nav-link active whitespace-nowrap">Home</a>
                     <a href="{% url 'seattle_academy_about' %}" id="nav-about" class="nav-link whitespace-nowrap">About Us</a>
                     <a href="#academics" id="nav-academics" class="nav-link whitespace-nowrap">Academics</a>
@@ -276,22 +276,22 @@
                 <div class="flex items-center gap-2 xl:gap-3 shrink-0">
                     <!-- Apply Online CTA Button -->
                     <a href="{% url 'seattle_academy_apply' %}" 
-                       class="hidden lg:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl {% if is_admission_open %}bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 shadow-saOrange-500/25{% else %}bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-800 hover:to-slate-900 shadow-slate-700/25{% endif %} text-white font-bold text-xs shadow-md transition hover:scale-105 active:scale-95 whitespace-nowrap">
-                        <i class="fa-solid {% if is_admission_open %}fa-graduation-cap{% else %}fa-lock{% endif %}"></i> {% if is_admission_open %}Apply Now{% else %}Admissions (Waitlist){% endif %}
+                       class="hidden xl:inline-flex items-center gap-2 px-3.5 2xl:px-5 py-2 2xl:py-2.5 rounded-xl {% if is_admission_open %}bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 shadow-saOrange-500/25{% else %}bg-gradient-to-r from-slate-700 to-slate-800 hover:from-slate-800 hover:to-slate-900 shadow-slate-700/25{% endif %} text-white font-bold text-xs shadow-md transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                        <i class="fa-solid {% if is_admission_open %}fa-graduation-cap{% else %}fa-lock{% endif %}"></i> {% if is_admission_open %}Apply Now{% else %}Join Waitlist{% endif %}
                     </a>
                     <!-- Desktop Portal Button -->
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="hidden lg:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                       class="hidden xl:inline-flex items-center gap-2 px-3.5 2xl:px-5 py-2 2xl:py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition hover:scale-105 active:scale-95 whitespace-nowrap">
                         <i class="fa-solid fa-lock text-saOrange-400"></i> Portal
                     </a>
                     <!-- Mobile: compact sign in icon -->
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition active:scale-95 whitespace-nowrap">
+                       class="xl:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition active:scale-95 whitespace-nowrap">
                         <i class="fa-solid fa-lock text-saOrange-400"></i> Sign In
                     </a>
                     <!-- Hamburger Button -->
                     <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu"
-                        class="lg:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition gap-1.5 shrink-0">
+                        class="xl:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition gap-1.5 shrink-0">
                         <span id="burger-line-1" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300 origin-center"></span>
                         <span id="burger-line-2" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300"></span>
                         <span id="burger-line-3" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300 origin-center"></span>
@@ -302,7 +302,7 @@
         <div class="eth-stripe"></div>
 
         <!-- Mobile Nav Drawer -->
-        <div id="mobile-nav" class="lg:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-white border-t border-slate-100">
+        <div id="mobile-nav" class="xl:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-white border-t border-slate-100">
             <nav class="px-4 py-4 space-y-1">
                 <a href="#home" onclick="toggleMobileMenu()" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-bold text-sm hover:bg-saBlue-50 hover:text-saBlue-600 transition">
                     <i class="fa-solid fa-house text-saBlue-400 w-4 text-center"></i> Home
@@ -532,7 +532,7 @@
                     <div class="icon-badge">
                         <i class="fa-solid fa-mobile-screen-button"></i>
                     </div>
-                    <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900 pt-2">Digital SaaS Portal</h3>
+                    <h3 class="font-heading font-extrabold text-xl sm:text-2xl text-slate-900 pt-2">Digital Portal</h3>
                     <p class="text-slate-500 text-sm leading-relaxed font-normal">Instant digital access to student grade reports, attendance records, school announcements, and direct teacher communication.</p>
                 </div>
 
@@ -1048,7 +1048,7 @@
                         <i id="faq-icon-2" class="fa-solid fa-chevron-down text-saBlue-600 transition"></i>
                     </div>
                     <p id="faq-ans-2" class="hidden text-xs text-slate-500 mt-3 leading-relaxed">
-                        Parents are provided credentials to log into our dedicated Seattle Academy SaaS Portal. From the portal, parents can view real-time attendance, grade mark sheets, conduct reports, fee invoices, and communicate directly with teachers.
+                        Parents are provided credentials to log into our dedicated Seattle Academy Portal. From the portal, parents can view real-time attendance, grade mark sheets, conduct reports, fee invoices, and communicate directly with teachers.
                     </p>
                 </div>
 
@@ -1285,7 +1285,7 @@
                     </ul>
                 </div>
                 <div>
-                    <h4 class="font-bold text-white text-xs uppercase tracking-wider mb-4">SaaS System Status</h4>
+                    <h4 class="font-bold text-white text-xs uppercase tracking-wider mb-4">System Status</h4>
                     <div class="p-3.5 bg-slate-900 rounded-xl text-[11px] text-slate-300 space-y-1.5 border border-slate-800">
                         <p class="flex justify-between"><span>Status:</span> <span class="text-emerald-400 font-bold">Active</span></p>
                         <p class="flex justify-between"><span>Capacity:</span> <span class="text-white font-bold">3,000+ Students</span></p>
@@ -1295,7 +1295,7 @@
             </div>
 
             <div class="mt-8 flex flex-col sm:flex-row justify-between items-center text-xs text-slate-500 gap-4">
-                <p>© 2026 Seattle Academy. All Rights Reserved. Powered by Ethiopian School SaaS.</p>
+                <p>© 2026 Seattle Academy. All Rights Reserved. Powered by EthioSchool.</p>
                 <div class="flex items-center gap-4">
                     <a href="{% url 'seattle_academy_login' %}" class="hover:text-slate-300">Portal Sign In</a>
                 </div>

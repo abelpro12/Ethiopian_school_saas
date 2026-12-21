@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Financial Management | {{ school.name }}{% endblock %}
+{% block title %}Financial Management | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
@@ -41,20 +41,20 @@
     <div class="bg-gradient-to-br from-slate-900 to-slate-800 text-white p-6 rounded-3xl border border-slate-700 shadow-xl relative overflow-hidden group">
         <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-brand-500/20 rounded-full blur-2xl group-hover:bg-brand-500/30 transition"></div>
         <span class="text-xs font-bold text-slate-400 uppercase tracking-wider block mb-1">Total Invoiced</span>
-        <h2 class="text-3xl font-extrabold font-mono mt-2">ETB {{ total_invoiced|floatformat:2 }}</h2>
+        <h2 class="text-3xl font-extrabold font-mono mt-2">ETB {{ total_invoiced|money }}</h2>
     </div>
 
     <div class="bg-gradient-to-br from-emerald-900 to-slate-800 text-white p-6 rounded-3xl border border-emerald-800 shadow-xl relative overflow-hidden group">
         <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-emerald-500/20 rounded-full blur-2xl group-hover:bg-emerald-500/30 transition"></div>
         <span class="text-xs font-bold text-emerald-400/80 uppercase tracking-wider block mb-1">Collected Revenue</span>
-        <h2 class="text-3xl font-extrabold text-emerald-400 font-mono mt-2">ETB {{ total_paid|floatformat:2 }}</h2>
+        <h2 class="text-3xl font-extrabold text-emerald-400 font-mono mt-2">ETB {{ total_paid|money }}</h2>
     </div>
 
     <div class="bg-gradient-to-br from-amber-900 to-slate-800 text-white p-6 rounded-3xl border border-amber-800 shadow-xl relative overflow-hidden group">
         <div class="absolute -right-6 -bottom-6 w-32 h-32 bg-amber-500/20 rounded-full blur-2xl group-hover:bg-amber-500/30 transition"></div>
         <span class="text-xs font-bold text-amber-400/80 uppercase tracking-wider block mb-1">Outstanding Balance</span>
         <h2 class="text-3xl font-extrabold {% if outstanding_balance > 0 %}text-red-400{% else %}text-amber-400{% endif %} font-mono mt-2">
-            ETB {{ outstanding_balance|floatformat:2 }}
+            ETB {{ outstanding_balance|money }}
         </h2>
     </div>
 </div>
@@ -97,8 +97,8 @@
                 {% endif %}
             </div>
             <p class="text-xs text-slate-500 mt-1">
-                Overdue: <strong class="text-rose-600 font-mono">{{ warning_metrics.overdue_count }}</strong> students (ETB {{ warning_metrics.overdue_amount|floatformat:2 }}) &bull;
-                Due in ≤5 Days: <strong class="text-amber-600 font-mono">{{ warning_metrics.due_soon_count }}</strong> students (ETB {{ warning_metrics.due_soon_amount|floatformat:2 }}) &bull;
+                Overdue: <strong class="text-rose-600 font-mono">{{ warning_metrics.overdue_count }}</strong> students (ETB {{ warning_metrics.overdue_amount|money }}) &bull;
+                Due in ≤5 Days: <strong class="text-amber-600 font-mono">{{ warning_metrics.due_soon_count }}</strong> students (ETB {{ warning_metrics.due_soon_amount|money }}) &bull;
                 Academic service gates restrict report cards &amp; certificates for unpaid students.
             </p>
         </div>
@@ -128,7 +128,7 @@
         <div class="flex items-center justify-between p-3 bg-white rounded-xl border border-amber-100 shadow-sm">
             <div>
                 <span class="font-bold text-slate-800 text-sm block">{{ auth.payment.invoice.student.full_name }}</span>
-                <span class="text-xs text-slate-500 font-mono">Ref: {{ auth.bank_reference }} ({{ auth.bank_name }}) — ETB {{ auth.payment.amount_paid }}</span>
+                <span class="text-xs text-slate-500 font-mono">Ref: {{ auth.bank_reference }} ({{ auth.bank_name }}) — ETB {{ auth.payment.amount_paid|money }}</span>
             </div>
             <form method="post" action="{% url 'finance:approve_manual_payment' auth.id %}" class="flex items-center space-x-2">
                 {% csrf_token %}
@@ -170,8 +170,8 @@
                         <span class="font-bold text-slate-800 block">{{ inv.student.full_name }}</span>
                         <span class="text-xs text-slate-400 font-mono mt-0.5">{{ inv.student.student_id }}</span>
                     </td>
-                    <td class="py-4 px-5 font-mono text-slate-700 font-bold">ETB {{ inv.total_amount }}</td>
-                    <td class="py-4 px-5 font-mono font-extrabold {% if inv.remaining_balance > 0 %}text-red-500{% else %}text-emerald-500{% endif %}">ETB {{ inv.remaining_balance }}</td>
+                    <td class="py-4 px-5 font-mono text-slate-700 font-bold">ETB {{ inv.total_amount|money }}</td>
+                    <td class="py-4 px-5 font-mono font-extrabold {% if inv.remaining_balance > 0 %}text-red-500{% else %}text-emerald-500{% endif %}">ETB {{ inv.remaining_balance|money }}</td>
                     <td class="py-4 px-5">
                         <span class="badge {% if inv.status == 'PAID' %}badge-green{% elif inv.status == 'PARTIALLY_PAID' %}badge-yellow{% else %}badge-red{% endif %}">
                             {{ inv.get_status_display }}
@@ -211,8 +211,8 @@
             </div>
             <div class="flex items-center justify-between">
                 <div class="text-xs space-y-0.5">
-                    <p class="text-slate-500">Total: <span class="font-bold text-slate-700 font-mono">ETB {{ inv.total_amount }}</span></p>
-                    <p class="{% if inv.remaining_balance > 0 %}text-red-500{% else %}text-emerald-500{% endif %} font-bold text-xs font-mono">Balance: ETB {{ inv.remaining_balance }}</p>
+                    <p class="text-slate-500">Total: <span class="font-bold text-slate-700 font-mono">ETB {{ inv.total_amount|money }}</span></p>
+                    <p class="{% if inv.remaining_balance > 0 %}text-red-500{% else %}text-emerald-500{% endif %} font-bold text-xs font-mono">Balance: ETB {{ inv.remaining_balance|money }}</p>
                 </div>
                 {% if inv.remaining_balance > 0 %}
                 <a href="{% url 'finance:record_payment' inv.id %}" class="bg-brand-50 text-brand-700 font-bold px-4 py-2 rounded-xl text-xs border border-brand-200/50 flex items-center gap-1.5">
@@ -275,7 +275,7 @@
                             {{ fs.fee_category.name }}
                         </span>
                     </td>
-                    <td class="py-4 px-5 font-mono text-brand-700 font-extrabold text-base">ETB {{ fs.amount|floatformat:2 }}</td>
+                    <td class="py-4 px-5 font-mono text-brand-700 font-extrabold text-base">ETB {{ fs.amount|money }}</td>
                     <td class="py-4 px-5 text-slate-500 font-mono text-xs">{{ fs.due_date|date:"M d, Y" }}</td>
                 </tr>
                 {% empty %}
@@ -299,7 +299,7 @@
                     <p class="font-bold text-slate-800 text-sm">{{ fs.grade.name }}</p>
                     <p class="text-xs text-slate-400 mt-0.5">{{ fs.fee_category.name }} · {{ fs.academic_year.display_name }}</p>
                 </div>
-                <span class="font-mono text-brand-700 font-extrabold text-sm">ETB {{ fs.amount|floatformat:2 }}</span>
+                <span class="font-mono text-brand-700 font-extrabold text-sm">ETB {{ fs.amount|money }}</span>
             </div>
             <p class="text-xs text-slate-500 font-mono">Due: {{ fs.due_date|date:"M d, Y" }}</p>
         </div>
@@ -317,7 +317,7 @@
     <div class="bg-white rounded-2xl shadow-xl w-full max-w-lg overflow-hidden max-h-[90vh] overflow-y-auto">
         <div class="px-6 py-4 border-b border-slate-100 flex justify-between items-center bg-slate-50">
             <h3 class="font-bold text-lg text-slate-800">Add Fee Structure</h3>
-            <button onclick="closeModal('feeStructureModal')" class="text-slate-400 hover:text-slate-600">
+            <button onclick="closeModal('feeStructureModal')" class="text-slate-400 hover:text-slate-600" aria-label="Close">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
         </div>
@@ -383,7 +383,7 @@
                     <p class="text-[11px] text-slate-500">Issue monthly or term invoices for enrolled students</p>
                 </div>
             </div>
-            <button onclick="closeModal('generateInvoicesModal')" class="text-slate-400 hover:text-slate-600 p-1">
+            <button onclick="closeModal('generateInvoicesModal')" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
@@ -467,7 +467,7 @@
                     <p class="text-[11px] text-slate-500">Automated SMS &amp; Email reminders to parents</p>
                 </div>
             </div>
-            <button onclick="closeModal('sendPaymentWarningsModal')" class="text-slate-400 hover:text-slate-600 p-1">
+            <button onclick="closeModal('sendPaymentWarningsModal')" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
@@ -481,7 +481,7 @@
                         <input type="radio" name="filter_type" value="OVERDUE" checked class="mt-0.5 text-rose-600 focus:ring-rose-500">
                         <div>
                             <span class="text-xs font-extrabold text-slate-900 block">
-                                🚨 All Overdue Invoices ({{ warning_metrics.overdue_count }} Students &bull; ETB {{ warning_metrics.overdue_amount|floatformat:2 }})
+                                🚨 All Overdue Invoices ({{ warning_metrics.overdue_count }} Students &bull; ETB {{ warning_metrics.overdue_amount|money }})
                             </span>
                             <span class="text-[11px] text-slate-500">
                                 Invoices that have exceeded their due date and have an unpaid balance.
@@ -493,7 +493,7 @@
                         <input type="radio" name="filter_type" value="DUE_SOON" class="mt-0.5 text-amber-600 focus:ring-amber-500">
                         <div>
                             <span class="text-xs font-extrabold text-slate-900 block">
-                                ⏰ Due Soon (Within ≤ 5 Days) ({{ warning_metrics.due_soon_count }} Students &bull; ETB {{ warning_metrics.due_soon_amount|floatformat:2 }})
+                                ⏰ Due Soon (Within ≤ 5 Days) ({{ warning_metrics.due_soon_count }} Students &bull; ETB {{ warning_metrics.due_soon_amount|money }})
                             </span>
                             <span class="text-[11px] text-slate-500">
                                 Friendly advance reminders before due dates arrive.
@@ -505,7 +505,7 @@
                         <input type="radio" name="filter_type" value="ALL_UNPAID" class="mt-0.5 text-indigo-600 focus:ring-indigo-500">
                         <div>
                             <span class="text-xs font-extrabold text-slate-900 block">
-                                📋 All Outstanding Invoices ({{ warning_metrics.total_unpaid_count }} Students &bull; ETB {{ warning_metrics.total_unpaid_amount|floatformat:2 }})
+                                📋 All Outstanding Invoices ({{ warning_metrics.total_unpaid_count }} Students &bull; ETB {{ warning_metrics.total_unpaid_amount|money }})
                             </span>
                             <span class="text-[11px] text-slate-500">
                                 All unpaid balances across the active academic year.

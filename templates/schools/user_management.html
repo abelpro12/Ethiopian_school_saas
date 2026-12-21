@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}User Management | {{ school.name }}{% endblock %}
+{% block title %}User Management | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-6 pb-8">
@@ -399,7 +399,7 @@
                                                 {{ g.parent.relationship }}
                                             </span>
                                             {% if g.is_primary %}
-                                            <span class="text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.2 rounded-full">Primary</span>
+                                            <span class="text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-full">Primary</span>
                                             {% endif %}
                                         </div>
                                         {% endfor %}
@@ -551,7 +551,7 @@
                     </div>
                     <h3 class="font-bold text-slate-800">Reset Password</h3>
                 </div>
-                <button type="button" onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center transition">
+                <button type="button" onclick="closePasswordModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center transition" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -593,7 +593,7 @@
                     </div>
                     <h3 class="font-bold text-slate-800">Change Username</h3>
                 </div>
-                <button type="button" onclick="closeUsernameModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center transition">
+                <button type="button" onclick="closeUsernameModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center transition" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -630,7 +630,7 @@
                 </div>
                 <h3 class="font-bold text-slate-800">User Profile</h3>
             </div>
-            <button type="button" onclick="closeUserProfileModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center transition">
+            <button type="button" onclick="closeUserProfileModal()" class="text-slate-400 hover:text-slate-600 w-8 h-8 rounded-lg hover:bg-slate-100 flex items-center justify-center transition" aria-label="Close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>
