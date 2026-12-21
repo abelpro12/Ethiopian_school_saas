@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Academic Intelligence & QA Command Center | {{ school.name }}{% endblock %}
+{% block title %}Academic Intelligence & QA Command Center | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-8 pb-12">

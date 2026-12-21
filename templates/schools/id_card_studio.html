@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}ID Card & QR Code Studio — EthioSchool SaaS{% endblock %}
+{% block title %}ID Card & QR Code Studio — EthioSchool{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-8 space-y-8" x-data="idCardStudio()">
@@ -226,7 +226,7 @@
 
             <!-- CARD FOOTER SECURITY BAR -->
             <div class="bg-slate-50 px-5 py-2 border-t border-slate-100 flex items-center justify-between text-[10px] text-slate-400">
-                <span>EthioSchool SaaS Security Identity</span>
+                <span>EthioSchool Security Identity</span>
                 <span class="font-mono text-slate-500 font-bold">AUTH • OFFICIAL</span>
             </div>
 
@@ -269,7 +269,7 @@
                         <p class="text-xs text-slate-500" x-text="'Assign picture to ' + modalTargetName"></p>
                     </div>
                 </div>
-                <button @click="showPhotoModal = false" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+                <button @click="showPhotoModal = false" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition" aria-label="Close">
                     <i class="fa-solid fa-xmark text-sm"></i>
                 </button>
             </div>

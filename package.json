@@ -1,0 +1,11 @@
+{
+  "name": "ethioschool-assets",
+  "private": true,
+  "description": "Builds static/css/tailwind.min.css from the templates.",
+  "scripts": {
+    "build:css": "tailwindcss -c tailwind.config.js -i static/src/tailwind.css -o static/css/tailwind.min.css --minify"
+  },
+  "devDependencies": {
+    "tailwindcss": "3.4.17"
+  }
+}

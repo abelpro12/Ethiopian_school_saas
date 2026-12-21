@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load calendar_tags %}
 
-{% block title %}Homeroom Portal | {{ school.name }}{% endblock %}
+{% block title %}Homeroom Portal | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto space-y-6">
@@ -94,7 +94,7 @@
 
                     <!-- Dark Ethiopian Calendar Popover -->
                     <div id="ethCalendarPopover" 
-                         class="hidden absolute right-0 mt-2 w-72 bg-slate-900 text-white rounded-2xl p-4 shadow-2xl border border-slate-700/90 z-50 animate-in fade-in duration-150">
+                         class="hidden absolute right-0 mt-2 w-72 bg-slate-900 text-white rounded-2xl p-4 shadow-2xl border border-slate-700/90 z-50 animate-fade-in duration-150">
                         
                         <!-- Month & Year Control Header -->
                         <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
@@ -355,12 +355,12 @@
 
 <!-- Conduct Modal -->
 <div id="conductModal" class="fixed inset-0 bg-slate-900/60 hidden items-center justify-center z-50 backdrop-blur-sm p-4">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100 animate-in fade-in zoom-in duration-150 max-h-[90vh] overflow-y-auto">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden border border-slate-100 animate-scale-in duration-150 max-h-[90vh] overflow-y-auto">
         <div class="px-6 py-5 bg-gradient-to-r from-slate-900 to-indigo-950 text-white flex justify-between items-center">
             <h3 class="font-bold text-lg flex items-center gap-2">
                 <i class="fa-solid fa-gavel text-indigo-400"></i> Record Conduct Grade
             </h3>
-            <button onclick="closeConductModal()" class="text-slate-400 hover:text-white transition cursor-pointer">
+            <button onclick="closeConductModal()" class="text-slate-400 hover:text-white transition cursor-pointer" aria-label="Close">
                 <i class="fa-solid fa-xmark text-xl"></i>
             </button>
         </div>

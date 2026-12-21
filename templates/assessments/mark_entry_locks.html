@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Mark Entry Access Control & Locks — {{ school.name|default:"EthioSchool" }}{% endblock %}
+{% block title %}Mark Entry Access Control & Locks — {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-6">
@@ -282,7 +282,7 @@
 
 <!-- ======================= CREATE LOCK MODAL ======================= -->
 <div id="createLockModal" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+    <div class="bg-white rounded-3xl shadow-2xl border border-slate-100 max-w-lg w-full flex flex-col overflow-hidden animate-scale-in duration-150">
         <!-- Modal Header -->
         <div class="px-6 py-4 border-b border-slate-100 bg-slate-50/60 flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -294,7 +294,7 @@
                     <p class="text-[11px] text-slate-500">Lock mark editing for a Grade, Subject, or Teacher</p>
                 </div>
             </div>
-            <button onclick="closeCreateLockModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition">
+            <button onclick="closeCreateLockModal()" class="w-8 h-8 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-500 hover:text-slate-800 flex items-center justify-center transition" aria-label="Close">
                 <i class="fa-solid fa-xmark text-sm"></i>
             </button>
         </div>

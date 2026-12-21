@@ -581,7 +581,7 @@
         <div style="display:flex; align-items:center; gap:12px; flex-wrap:wrap;">
             <div style="display:flex; align-items:center; gap:8px;">
                 <i class="fa-solid fa-stamp text-sky-400"></i>
-                <span><strong>{{ school.name|default:"School SaaS" }}</strong> — Official Transcript Studio</span>
+                <span><strong>{{ school.name|default:"School" }}</strong> — Official Transcript Studio</span>
             </div>
             {% if school_students %}
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
@@ -1147,7 +1147,7 @@
                     </h3>
                     <p style="margin:4px 0 0; font-size:11px; color:#94a3b8;">Search by student name (English or አማርኛ), ID, grade, or class section</p>
                 </div>
-                <button type="button" onclick="closeStudentSearchModal()" style="background:#334155; color:#cbd5e1; border:none; width:30px; height:30px; border-radius:6px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;">
+                <button type="button" onclick="closeStudentSearchModal()" style="background:#334155; color:#cbd5e1; border:none; width:30px; height:30px; border-radius:6px; cursor:pointer; font-size:14px; display:flex; align-items:center; justify-content:center;" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>

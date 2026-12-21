@@ -1,4 +1,5 @@
 {% extends 'base.html' %}
+{% load i18n %}
 {% block title %}Teacher Portal — {% if teacher %}{{ teacher.user.get_full_name }}{% else %}Teacher{% endif %}{% endblock %}
 
 {% block content %}
@@ -75,6 +76,21 @@
             <span class="text-[10px] font-bold text-brand-600 uppercase tracking-widest bg-brand-50 px-2 py-0.5 rounded-full border border-brand-200/60 hidden sm:inline">Quick Launch</span>
         </div>
         <div class="grid grid-cols-3 sm:grid-cols-4 lg:grid-cols-6 gap-2 sm:gap-3">
+            <!-- The two daily jobs come first -->
+            <a href="{% url 'assessments:mark_entry' %}" class="group p-3 bg-brand-50 hover:bg-brand-100 border border-brand-200 hover:border-brand-400 rounded-xl transition text-center flex flex-col items-center">
+                <div class="w-9 h-9 rounded-xl bg-brand-600 text-white flex items-center justify-center text-xs shadow-md shadow-brand-600/20 group-hover:scale-110 transition mb-1.5">
+                    <i class="fa-solid fa-table-cells" aria-hidden="true"></i>
+                </div>
+                <span class="text-xs font-bold text-slate-800 group-hover:text-brand-700">{% translate "Enter Marks" %}</span>
+            </a>
+            {% if homeroom_data.has_homeroom %}
+            <a href="{% url 'teachers:homeroom' %}" class="group p-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 hover:border-emerald-400 rounded-xl transition text-center flex flex-col items-center">
+                <div class="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center text-xs shadow-md shadow-emerald-600/20 group-hover:scale-110 transition mb-1.5">
+                    <i class="fa-solid fa-user-check" aria-hidden="true"></i>
+                </div>
+                <span class="text-xs font-bold text-slate-800 group-hover:text-emerald-700">{% translate "Take Attendance" %}</span>
+            </a>
+            {% endif %}
             <a href="/homework/create/" class="group p-3 bg-slate-50 hover:bg-amber-50/60 border border-slate-200/80 hover:border-amber-300 rounded-xl transition text-center flex flex-col items-center">
                 <div class="w-9 h-9 rounded-xl bg-amber-500 text-white flex items-center justify-center text-xs shadow-md shadow-amber-500/20 group-hover:scale-110 transition mb-1.5">
                     <i class="fa-solid fa-pen-to-square"></i>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}Academic Intervention Hub — EthioSchool SaaS{% endblock %}
+{% block title %}Academic Intervention Hub — EthioSchool{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto space-y-6">
@@ -348,7 +348,7 @@
           <p class="text-slate-400 text-xs" id="intModalStudentName"></p>
         </div>
       </div>
-      <button onclick="closeModal('createIntModal')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+      <button onclick="closeModal('createIntModal')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition" aria-label="Close">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>
@@ -431,7 +431,7 @@
           <p class="text-slate-400 text-xs" id="outcomeModalSubtitle"></p>
         </div>
       </div>
-      <button onclick="closeModal('outcomeModal')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition">
+      <button onclick="closeModal('outcomeModal')" class="w-8 h-8 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center transition" aria-label="Close">
         <i class="fa-solid fa-xmark"></i>
       </button>
     </div>

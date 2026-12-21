@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Ethiopian School Management SaaS — Multi-Tenant Enterprise Platform">
+    <meta name="description" content="EthioSchool — school management for Ethiopian schools">
     <meta name="calendar-preference" content="{{ calendar_preference|default:'ETHIOPIAN' }}">
     <meta name="today-iso" content="{{ current_today_iso|default:'2026-11-01' }}">
     <meta name="today-ey" content="{{ current_today_eth_year|default:2019 }}">
@@ -20,7 +20,7 @@
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <link rel="apple-touch-icon" href="/static/icons/icon-192.png">
-    <title>{% block title %}EthioSchool SaaS{% endblock %}</title>
+    <title>{% block title %}EthioSchool{% endblock %}</title>
 
     <!-- Local Fonts -->
     <link rel="stylesheet" href="{% static 'vendor/fonts/fonts.css' %}">
@@ -299,14 +299,14 @@
 
             <div class="overflow-hidden">
                 <p class="font-heading font-extrabold text-white text-sm leading-tight truncate">
-                    {% if active_school %}{{ active_school.name }}{% elif user.school %}{{ user.school.name }}{% else %}EthioSchool SaaS{% endif %}
+                    {% if active_school %}{{ active_school.name }}{% elif user.school %}{{ user.school.name }}{% else %}EthioSchool{% endif %}
                 </p>
                 <p class="text-[10px] text-amber-400 font-semibold uppercase tracking-wider">{% translate "Portal System" %}</p>
             </div>
         </div>
 
         <!-- Close button (mobile only) -->
-        <button onclick="closeSidebar()" class="lg:hidden w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition">
+        <button onclick="closeSidebar()" class="lg:hidden w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition" aria-label="Close">
             <i class="fa-solid fa-xmark text-sm"></i>
         </button>
     </div>
@@ -673,6 +673,7 @@
             <i class="fa-solid fa-calendar-days text-amber-400"></i><span>{% translate "School Calendar" %}</span>
         </a>
 
+        {% if user.role != 'STUDENT' and user.role != 'PARENT' %}
         <div class="nav-section mt-3">{% translate "Tools" %}</div>
         <button type="button" onclick="openSearchModal()" class="nav-link w-full text-left cursor-pointer flex items-center justify-between">
             <div class="flex items-center gap-3">
@@ -682,16 +683,31 @@
             <kbd class="text-[9px] bg-slate-800 border border-slate-700 text-slate-400 px-1.5 py-0.5 rounded font-mono hidden sm:inline">⌘K</kbd>
         </button>
         {% endif %}
+        {% endif %}
         <!-- End of school operational links -->
 
         {% if request.user.role == 'SUPER_ADMIN' and not active_school %}
         <div class="nav-section mt-3">{% translate "System Tools" %}</div>
         {% endif %}
         
+        {% if request.user.role == 'SUPER_ADMIN' %}
         <a href="{% url 'health_check' %}" class="nav-link" target="_blank" onclick="closeSidebarOnMobile()">
             <i class="fa-solid fa-heart-pulse text-emerald-400"></i><span>{% translate "System Health" %}</span>
         </a>
+        {% endif %}
     </nav>
+
+    {% if request.user.is_authenticated %}
+    <!-- Phone only: the top bar has no room for the calendar switch -->
+    <form action="{% url 'academics:switch_calendar' %}" method="POST" class="sm:hidden border-t border-slate-800/60 px-3.5 py-3">
+        {% csrf_token %}
+        <label for="drawerCalendarPref" class="block text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1.5">{% translate "Calendar" %}</label>
+        <select id="drawerCalendarPref" name="calendar_preference" onchange="this.form.submit()" class="w-full bg-slate-800 border border-slate-700 text-slate-100 text-xs font-bold rounded-lg p-2">
+            <option value="ETHIOPIAN" {% if calendar_preference == 'ETHIOPIAN' %}selected{% endif %}>{% translate "Ethiopian" %} (E.C.)</option>
+            <option value="GREGORIAN" {% if calendar_preference == 'GREGORIAN' %}selected{% endif %}>{% translate "Gregorian" %} (G.C.)</option>
+        </select>
+    </form>
+    {% endif %}
 
     <!-- User Card -->
     <div class="border-t border-slate-800/60 p-3.5 flex items-center gap-2.5 bg-slate-950/60">
@@ -707,7 +723,7 @@
                 <p class="text-[10px] text-slate-500 truncate">{{ user.get_role_display }}</p>
             </div>
         </button>
-        <a href="{% url 'logout' %}" title="{% translate 'Sign Out' %}" class="text-slate-500 hover:text-red-400 transition p-2 rounded-lg hover:bg-slate-800 flex-shrink-0">
+        <a href="{% url 'logout' %}" title="{% translate 'Sign Out' %}" aria-label="{% translate 'Sign Out' %}" class="text-slate-500 hover:text-red-400 transition p-2 rounded-lg hover:bg-slate-800 flex-shrink-0">
             <i class="fa-solid fa-right-from-bracket text-sm"></i>
         </a>
     </div>
@@ -733,21 +749,23 @@
                 <span class="font-heading font-extrabold text-slate-900 text-sm hidden sm:block">EthioSchool</span>
             </div>
             <!-- Global Search Button (Mobile & Desktop) -->
-            <button type="button" onclick="openSearchModal()"
-                class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-500 px-3 sm:px-4 py-1.5 sm:py-2 rounded-xl text-xs border border-slate-200 transition w-36 sm:w-72 cursor-pointer shadow-xs">
-                <i class="fa-solid fa-magnifying-glass text-xs"></i>
-                <span class="truncate">{% translate "Search students, staff…" %}</span>
+            {% if request.user.role != 'STUDENT' and request.user.role != 'PARENT' %}
+            <button type="button" onclick="openSearchModal()" aria-label="{% translate 'Search students, staff…' %}"
+                class="flex items-center justify-center sm:justify-start gap-2 bg-slate-100 hover:bg-slate-200 text-slate-500 w-9 h-9 sm:h-auto sm:px-4 sm:py-2 rounded-xl text-xs border border-slate-200 transition sm:w-72 cursor-pointer shadow-xs">
+                <i class="fa-solid fa-magnifying-glass text-xs" aria-hidden="true"></i>
+                <span class="truncate hidden sm:inline">{% translate "Search students, staff…" %}</span>
                 <kbd class="ml-auto text-[9px] bg-white border border-slate-300 text-slate-400 px-1.5 py-0.5 rounded font-mono hidden sm:inline">⌘K</kbd>
             </button>
+            {% endif %}
         </div>
         <div class="flex items-center gap-2 sm:gap-3">
             {% if active_school %}
-            <a href="{% if active_school.code == 'SEA' or active_school.code == 'SEATTLE' %}/seattle-academy/{% else %}/{% endif %}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition shadow-xs">
+            <a href="{% if active_school.code == 'SEA' or active_school.code == 'SEATTLE' %}/seattle-academy/{% else %}/{% endif %}" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition shadow-xs">
                 <i class="fa-solid fa-globe text-blue-600"></i>
                 <span class="hidden sm:inline">{{ active_school.name }} Website</span>
             </a>
             {% elif user.school %}
-            <a href="{% if user.school.code == 'SEA' or user.school.code == 'SEATTLE' %}/seattle-academy/{% else %}/{% endif %}" target="_blank" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition shadow-xs">
+            <a href="{% if user.school.code == 'SEA' or user.school.code == 'SEATTLE' %}/seattle-academy/{% else %}/{% endif %}" target="_blank" class="hidden md:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 transition shadow-xs">
                 <i class="fa-solid fa-globe text-blue-600"></i>
                 <span class="hidden sm:inline">{{ user.school.name }} Website</span>
             </a>
@@ -758,7 +776,7 @@
             {% if active_school %}
                 {% with sub=active_school.subscription_safe %}
                 {% if sub %}
-                <div class="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border shadow-sm whitespace-nowrap {{ sub.status_badge_class }}" title="{% translate 'Subscription Status' %}">
+                <div class="{% if sub.days_remaining > 7 %}hidden md:inline-flex{% else %}inline-flex{% endif %} items-center gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border shadow-sm whitespace-nowrap {{ sub.status_badge_class }}" title="{% translate 'Subscription Status' %}">
                     <i class="fa-solid {% if sub.days_remaining <= 0 %}fa-triangle-exclamation{% elif sub.days_remaining <= 7 %}fa-clock{% elif sub.status == 'TRIAL' %}fa-gift{% else %}fa-shield-halved{% endif %} text-xs"></i>
                     <span>
                         {% if sub.days_remaining <= 0 %}
@@ -775,7 +793,7 @@
             {% elif request.school %}
                 {% with sub=request.school.subscription_safe %}
                 {% if sub %}
-                <div class="inline-flex items-center gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border shadow-sm whitespace-nowrap {{ sub.status_badge_class }}" title="{% translate 'Subscription Status' %}">
+                <div class="{% if sub.days_remaining > 7 %}hidden md:inline-flex{% else %}inline-flex{% endif %} items-center gap-1.5 px-2 sm:px-3 py-1 rounded-full text-[10px] sm:text-xs font-bold border shadow-sm whitespace-nowrap {{ sub.status_badge_class }}" title="{% translate 'Subscription Status' %}">
                     <i class="fa-solid {% if sub.days_remaining <= 0 %}fa-triangle-exclamation{% elif sub.days_remaining <= 7 %}fa-clock{% elif sub.status == 'TRIAL' %}fa-gift{% else %}fa-shield-halved{% endif %} text-xs"></i>
                     <span>
                         {% if sub.days_remaining <= 0 %}
@@ -795,9 +813,9 @@
             {% include "includes/language_switcher.html" %}
 
             {% if request.user.is_authenticated %}
-            <form action="{% url 'academics:switch_calendar' %}" method="POST" class="inline-block">
+            <form action="{% url 'academics:switch_calendar' %}" method="POST" class="hidden sm:inline-block">
                 {% csrf_token %}
-                <select name="calendar_preference" onchange="this.form.submit()" class="bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] sm:text-xs font-bold rounded-full focus:ring-emerald-500 focus:border-emerald-500 block p-1 sm:p-1.5 px-2 sm:px-3 appearance-none cursor-pointer hover:bg-emerald-100 transition shadow-sm whitespace-nowrap" title="{% translate 'Click to switch calendar system between Ethiopian (E.C.) & Gregorian (G.C.)' %}">
+                <select name="calendar_preference" onchange="this.form.submit()" aria-label="{% translate 'Calendar' %}" class="bg-emerald-50 border border-emerald-300 text-emerald-800 text-[10px] sm:text-xs font-bold rounded-full focus:ring-emerald-500 focus:border-emerald-500 block p-1 sm:p-1.5 px-2 sm:px-3 appearance-none cursor-pointer hover:bg-emerald-100 transition shadow-sm whitespace-nowrap" title="{% translate 'Click to switch calendar system between Ethiopian (E.C.) & Gregorian (G.C.)' %}">
                     <option value="ETHIOPIAN" {% if calendar_preference == 'ETHIOPIAN' %}selected{% endif %}>🇪🇹 <span class="hidden sm:inline">{% translate "Ethiopian" %} </span>(E.C.)</option>
                     <option value="GREGORIAN" {% if calendar_preference == 'GREGORIAN' %}selected{% endif %}>🌐 <span class="hidden sm:inline">{% translate "Gregorian" %} </span>(G.C.)</option>
                 </select>
@@ -807,7 +825,7 @@
             {% if available_academic_years %}
             <form action="{% url 'academics:switch_year' %}" method="POST" class="hidden sm:block">
                 {% csrf_token %}
-                <select name="year_id" onchange="this.form.submit()" class="bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold rounded-full focus:ring-brand-500 focus:border-brand-500 block p-1.5 px-3 appearance-none cursor-pointer hover:bg-brand-100 transition">
+                <select name="year_id" onchange="this.form.submit()" aria-label="{% translate 'Academic Year' %}" class="bg-brand-50 border border-brand-200 text-brand-700 text-xs font-bold rounded-full focus:ring-brand-500 focus:border-brand-500 block p-1.5 px-3 appearance-none cursor-pointer hover:bg-brand-100 transition">
                     {% for year in available_academic_years %}
                     <option value="{{ year.id }}" {% if current_academic_year and current_academic_year.id == year.id %}selected{% endif %}>
                         {% if calendar_preference == 'GREGORIAN' %}{{ year.gregorian_start_date.year }}/{{ year.gregorian_end_date.year }} G.C.{% else %}{{ year.ethiopian_year }} E.C.{% endif %} {% if year.is_active %}{% translate "(Active)" %}{% endif %}
@@ -816,16 +834,12 @@
                 </select>
             </form>
             {% endif %}
-            <a href="/messaging/inbox/" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center relative transition" title="{% translate 'Direct Messages' %}">
+            <a href="/messaging/inbox/" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center relative transition" title="{% translate 'Direct Messages' %}" aria-label="{% translate 'Direct Messages' %}">
                 <i class="fa-regular fa-comment-dots text-sm"></i>
                 <span id="topbarUnreadBadge" class="{% if unread_messages_count and unread_messages_count > 0 %}flex{% else %}hidden{% endif %} absolute -top-1 -right-1 min-w-[18px] h-[18px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-black items-center justify-center ring-2 ring-white shadow-xs">
                     {{ unread_messages_count|default:"0" }}
                 </span>
             </a>
-            <button class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center relative transition" title="{% translate 'Notifications' %}">
-                <i class="fa-regular fa-bell text-sm"></i>
-                <span class="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-rose-500 ring-2 ring-white"></span>
-            </button>
         </div>
     </header>
     {% endif %}
@@ -859,7 +873,7 @@
                 {% else %}bg-emerald-50 border-emerald-200 text-emerald-800{% endif %}">
                 <i class="fa-solid {% if message.tags == 'error' %}fa-circle-xmark text-red-500{% elif message.tags == 'warning' %}fa-triangle-exclamation text-amber-500{% else %}fa-circle-check text-emerald-500{% endif %} flex-shrink-0"></i>
                 <span class="flex-1">{{ message }}</span>
-                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 flex-shrink-0">
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-slate-600 flex-shrink-0" aria-label="Close">
                     <i class="fa-solid fa-xmark text-xs"></i>
                 </button>
             </div>
@@ -871,12 +885,10 @@
     </main>
 
     <!-- Footer -->
-    <footer class="h-10 bg-white border-t border-slate-200/60 px-4 sm:px-6 flex items-center justify-between text-xs text-slate-500 flex-shrink-0">
-        <span class="truncate">{% translate "Ethiopian School Management SaaS &copy; 2026" %}</span>
-        <span class="flex items-center gap-2 flex-shrink-0">
-            <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-            <span class="font-medium text-emerald-700 hidden sm:inline">{% translate "All Systems Operational" %}</span>
-        </span>
+    <!-- Hidden on phones, where it only took screen space. The old "All Systems Operational"
+         light was always green whatever the real state, so it is gone; see /ready/ for health. -->
+    <footer class="hidden sm:flex h-10 bg-white border-t border-slate-200/60 px-4 sm:px-6 items-center text-xs text-slate-500 flex-shrink-0">
+        <span class="truncate">EthioSchool &copy; {% now "Y" %}</span>
     </footer>
 </div>
 
@@ -1610,7 +1622,7 @@
     </div>
     <div class="flex items-center gap-2">
         <button id="pwaInstallBtn" class="bg-brand-600 hover:bg-brand-500 text-white text-xs font-bold px-3 py-1.5 rounded-lg transition">{% translate "Install" %}</button>
-        <button onclick="document.getElementById('pwaInstallBanner').style.display='none'" class="text-slate-400 hover:text-white text-xs p-1"><i class="fa-solid fa-xmark"></i></button>
+        <button onclick="document.getElementById('pwaInstallBanner').style.display='none'" class="text-slate-400 hover:text-white text-xs p-1" aria-label="Close"><i class="fa-solid fa-xmark"></i></button>
     </div>
 </div>
 
@@ -1665,7 +1677,7 @@
                         <p class="text-xs text-purple-200">{% blocktranslate with get_role_display=user.get_role_display trimmed %}{{ get_role_display }} Account Settings{% endblocktranslate %}</p>
                     </div>
                 </div>
-                <button type="button" onclick="closeModal('myProfileModal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
+                <button type="button" onclick="closeModal('myProfileModal')" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
@@ -1687,7 +1699,7 @@
                     <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">
                         <i class="fa-solid fa-at text-brand-500 mr-1"></i> {% translate "Username" %}
                     </label>
-                    <input type="text" name="new_username" value="{{ user.username }}" required minlength="3"
+                    <input type="text" name="new_username" value="{{ user.username }}" required minlength="3" aria-label="{% translate 'Username' %}"
                            class="w-full px-4 py-3 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 font-mono text-sm text-slate-900 font-bold transition">
                     <p class="text-[11px] text-slate-400 mt-1">{% translate "Your username used for logging into the platform." %}</p>
                 </div>
@@ -1698,10 +1710,10 @@
                         <i class="fa-solid fa-key text-amber-500 mr-1"></i> {% translate "Change Password" %} <span class="text-[10px] font-normal text-slate-400">{% translate "(Leave blank to keep current)" %}</span>
                     </p>
                     <div class="space-y-3">
-                        <input type="password" name="new_password" minlength="6"
+                        <input type="password" name="new_password" minlength="6" autocomplete="new-password" aria-label="{% translate 'Enter new password (min 6 chars)' %}"
                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition"
                                placeholder="{% translate 'Enter new password (min 6 chars)' %}">
-                        <input type="password" name="confirm_password" minlength="6"
+                        <input type="password" name="confirm_password" minlength="6" autocomplete="new-password" aria-label="{% translate 'Confirm new password' %}"
                                class="w-full px-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-amber-500/20 focus:border-amber-500 text-sm transition"
                                placeholder="{% translate 'Confirm new password' %}">
                     </div>
@@ -1800,7 +1812,7 @@
                         <span>Reply / Open</span> <i class="fa-solid fa-arrow-right text-[9px]"></i>
                     </a>
                 </div>
-                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-xs p-1">
+                <button onclick="this.parentElement.remove()" class="text-slate-400 hover:text-white text-xs p-1" aria-label="Close">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             `;

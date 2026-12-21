@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Manage Website News & Announcements — {{ school.name }}{% endblock %}
+{% block title %}Manage Website News & Announcements — {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto px-4 py-8 space-y-8">
@@ -526,7 +526,7 @@ document.addEventListener('click', function(e) {
 
 <!-- Edit News Modal -->
 <div id="edit-news-modal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative max-h-[90vh] overflow-y-auto space-y-6 animate-in fade-in zoom-in-95 duration-200">
+    <div class="bg-white rounded-3xl max-w-2xl w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative max-h-[90vh] overflow-y-auto space-y-6 animate-scale-in duration-200">
         
         <!-- Modal Header -->
         <div class="flex items-center justify-between pb-4 border-b border-slate-100">
@@ -539,7 +539,7 @@ document.addEventListener('click', function(e) {
                     <p class="text-xs text-slate-500">Update headline, article content, badges, location or replace image</p>
                 </div>
             </div>
-            <button type="button" onclick="closeEditNewsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold transition">
+            <button type="button" onclick="closeEditNewsModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-500 flex items-center justify-center text-xs font-bold transition" aria-label="Close">
                 <i class="fa-solid fa-xmark"></i>
             </button>
         </div>

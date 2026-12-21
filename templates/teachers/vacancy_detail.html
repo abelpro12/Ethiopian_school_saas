@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}{{ vacancy.title }} - Candidates | {{ school.name }}{% endblock %}
+{% block title %}{{ vacancy.title }} - Candidates | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto mb-12">
@@ -168,7 +168,7 @@
             <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                 <i class="fa-solid fa-user-plus text-brand-600"></i> Register Teaching Candidate
             </h3>
-            <button onclick="document.getElementById('addCandidateModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">
+            <button onclick="document.getElementById('addCandidateModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>
@@ -232,7 +232,7 @@
             <h3 class="text-base font-bold text-slate-800 flex items-center gap-2">
                 <i class="fa-solid fa-pen-to-square text-brand-600"></i> Evaluate Candidate: <span id="assessCandidateName" class="text-brand-600"></span>
             </h3>
-            <button onclick="document.getElementById('assessModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700">
+            <button onclick="document.getElementById('assessModal').classList.add('hidden')" class="text-slate-400 hover:text-slate-700" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>

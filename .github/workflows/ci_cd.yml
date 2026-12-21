@@ -41,6 +41,21 @@ jobs:
           python -m pip install --upgrade pip
           pip install -r requirements/development.txt
 
+      - name: Set up Node (stylesheet build)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+
+      - name: Check compiled stylesheet is up to date
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build:css
+          git diff --exit-code -- static/css/tailwind.min.css || {
+            echo "::error::static/css/tailwind.min.css is out of date. Run 'npm run build:css' and commit the result."
+            exit 1
+          }
+
       - name: Code Quality & Security Audit
         run: |
           flake8 . --count --select=E9,F63,F7,F82 --show-source --statistics

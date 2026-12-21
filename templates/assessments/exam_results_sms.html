@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Exam Results SMS Dispatcher | {{ school.name }}{% endblock %}
+{% block title %}Exam Results SMS Dispatcher | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-7xl mx-auto py-8 px-4 sm:px-6 lg:px-8 space-y-6">
@@ -221,7 +221,7 @@
                 <div class="text-xs">
                     <div class="font-bold text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-comment-sms text-emerald-400"></i> SMS Gateway
-                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-700 text-slate-300">GSM</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">GSM</span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">Works on any phone offline without data.</div>
                 </div>
@@ -233,7 +233,7 @@
                 <div class="text-xs flex-1">
                     <div class="font-bold text-white flex items-center gap-1.5 flex-wrap">
                         <i class="fa-brands fa-telegram text-cyan-400"></i> Telegram Bot
-                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">100% FREE</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">100% FREE</span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">Instant rich push notification with bold format.</div>
                     <div class="mt-2 flex items-center justify-between gap-2 border-t border-slate-700/60 pt-1.5">
@@ -253,7 +253,7 @@
                 <div class="text-xs">
                     <div class="font-bold text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-envelope text-indigo-400"></i> Email Alert
-                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">100% FREE</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">100% FREE</span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">Formal record delivered to parent email.</div>
                 </div>
@@ -572,7 +572,7 @@
             <h3 class="font-bold text-base text-slate-900 flex items-center gap-2">
                 <i class="fa-solid fa-envelope-open-text text-emerald-600"></i> SMS Preview
             </h3>
-            <button type="button" onclick="closeSinglePreviewModal()" class="text-slate-400 hover:text-slate-600 p-1">
+            <button type="button" onclick="closeSinglePreviewModal()" class="text-slate-400 hover:text-slate-600 p-1" aria-label="Close">
                 <i class="fa-solid fa-xmark text-lg"></i>
             </button>
         </div>

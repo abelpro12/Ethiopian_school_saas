@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Report Cards SMS Dispatcher | {{ school.name }}{% endblock %}
+{% block title %}Report Cards SMS Dispatcher | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 {% csrf_token %}
@@ -199,7 +199,7 @@
                 <div class="text-xs">
                     <div class="font-bold text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-comment-sms text-emerald-400"></i> SMS Gateway
-                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-700 text-slate-300">GSM</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-700 text-slate-300">GSM</span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">Concise summary sent to any mobile phone offline.</div>
                 </div>
@@ -211,7 +211,7 @@
                 <div class="text-xs flex-1">
                     <div class="font-bold text-white flex items-center gap-1.5 flex-wrap">
                         <i class="fa-brands fa-telegram text-cyan-400"></i> Telegram Bot
-                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">100% FREE</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">100% FREE</span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">Full subjects breakdown, grade rank, push alert.</div>
                     <div class="mt-2 flex items-center justify-between gap-2 border-t border-slate-700/60 pt-1.5">
@@ -231,7 +231,7 @@
                 <div class="text-xs">
                     <div class="font-bold text-white flex items-center gap-1.5">
                         <i class="fa-solid fa-envelope text-indigo-400"></i> Email Report Card
-                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">100% FREE</span>
+                        <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-black border border-emerald-500/30">100% FREE</span>
                     </div>
                     <div class="text-[11px] text-slate-400 mt-0.5">Formal official report card summary in inbox.</div>
                 </div>

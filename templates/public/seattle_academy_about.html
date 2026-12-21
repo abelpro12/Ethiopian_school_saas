@@ -241,7 +241,7 @@
                 </a>
 
                 <!-- Desktop Nav Items -->
-                <nav class="hidden lg:flex items-center gap-3.5 xl:gap-5 2xl:gap-7 text-[13px] xl:text-[14px] 2xl:text-[15px] font-bold text-slate-800 shrink-0">
+                <nav class="hidden xl:flex items-center gap-4 2xl:gap-7 text-[13px] 2xl:text-[15px] font-bold text-slate-800 shrink-0">
                     <a href="{% url 'seattle_academy_home' %}" id="nav-home" class="nav-link hover:text-saBlue-600 whitespace-nowrap">Home</a>
                     <a href="{% url 'seattle_academy_about' %}" id="nav-about" class="nav-link active text-saBlue-600 font-extrabold whitespace-nowrap">About Us</a>
                     <a href="{% url 'seattle_academy_home' %}#academics" id="nav-academics" class="nav-link hover:text-saBlue-600 whitespace-nowrap">Academics</a>
@@ -255,19 +255,19 @@
                 <!-- Desktop Action Button + Mobile Menu Toggle -->
                 <div class="flex items-center gap-2 xl:gap-3 shrink-0">
                     <a href="{% url 'seattle_academy_apply' %}" 
-                       class="hidden lg:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-bold text-xs shadow-md shadow-saOrange-500/25 transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                       class="hidden xl:inline-flex items-center gap-2 px-3.5 2xl:px-5 py-2 2xl:py-2.5 rounded-xl bg-gradient-to-r from-saOrange-500 to-saOrange-600 hover:from-saOrange-600 hover:to-saOrange-700 text-white font-bold text-xs shadow-md shadow-saOrange-500/25 transition hover:scale-105 active:scale-95 whitespace-nowrap">
                         <i class="fa-solid fa-graduation-cap"></i> Apply Now
                     </a>
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="hidden lg:inline-flex items-center gap-2 px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition hover:scale-105 active:scale-95 whitespace-nowrap">
+                       class="hidden xl:inline-flex items-center gap-2 px-3.5 2xl:px-5 py-2 2xl:py-2.5 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 hover:from-saBlue-700 hover:to-saBlue-800 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition hover:scale-105 active:scale-95 whitespace-nowrap">
                         <i class="fa-solid fa-lock text-saOrange-400"></i> Portal
                     </a>
                     <a href="{% url 'seattle_academy_login' %}" 
-                       class="lg:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition active:scale-95 whitespace-nowrap">
+                       class="xl:hidden inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-gradient-to-r from-saBlue-600 to-saBlue-700 text-white font-bold text-xs shadow-lg shadow-saBlue-600/30 transition active:scale-95 whitespace-nowrap">
                         <i class="fa-solid fa-lock text-saOrange-400"></i> Sign In
                     </a>
                     <button id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-label="Open navigation menu"
-                        class="lg:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition gap-1.5 shrink-0">
+                        class="xl:hidden flex flex-col justify-center items-center w-10 h-10 rounded-xl bg-slate-100 hover:bg-slate-200 transition gap-1.5 shrink-0">
                         <span id="burger-line-1" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300 origin-center"></span>
                         <span id="burger-line-2" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300"></span>
                         <span id="burger-line-3" class="w-5 h-0.5 bg-slate-700 rounded-full transition-all duration-300 origin-center"></span>
@@ -278,7 +278,7 @@
         <div class="eth-stripe"></div>
 
         <!-- Mobile Nav Drawer -->
-        <div id="mobile-nav" class="lg:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-white border-t border-slate-100">
+        <div id="mobile-nav" class="xl:hidden overflow-hidden max-h-0 transition-all duration-500 ease-in-out bg-white border-t border-slate-100">
             <nav class="px-4 py-4 space-y-1">
                 <a href="{% url 'seattle_academy_home' %}" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-700 font-bold text-sm hover:bg-saBlue-50 hover:text-saBlue-600 transition">
                     <i class="fa-solid fa-house text-saBlue-400 w-4 text-center"></i> Home

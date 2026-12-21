@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% load static %}
 
-{% block title %}Parent Meeting Requests | {{ school.name }}{% endblock %}
+{% block title %}Parent Meeting Requests | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="space-y-8 animate-fade-in pb-12">
@@ -255,7 +255,7 @@
 <!-- Modal: Schedule Parent Meeting -->
 <div id="scheduleMeetingModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl relative animate-scale-in">
-        <button type="button" onclick="document.getElementById('scheduleMeetingModal').classList.add('hidden')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
+        <button type="button" onclick="document.getElementById('scheduleMeetingModal').classList.add('hidden')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg" aria-label="Close">
             <i class="fa-solid fa-xmark"></i>
         </button>
 
@@ -354,7 +354,7 @@
 <!-- Modal: Update Meeting Outcome -->
 <div id="outcomeModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-md w-full p-6 sm:p-8 shadow-2xl relative animate-scale-in">
-        <button type="button" onclick="document.getElementById('outcomeModal').classList.add('hidden')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg">
+        <button type="button" onclick="document.getElementById('outcomeModal').classList.add('hidden')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 text-lg" aria-label="Close">
             <i class="fa-solid fa-xmark"></i>
         </button>
 

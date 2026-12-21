@@ -21,7 +21,7 @@
             </div>
             <div class="sm:text-right">
                 <span class="text-xs text-slate-500 uppercase tracking-wider block">Remaining Balance</span>
-                <p class="text-2xl font-extrabold text-red-600">ETB {{ invoice.remaining_balance|floatformat:2 }}</p>
+                <p class="text-2xl font-extrabold text-red-600">ETB {{ invoice.remaining_balance|money }}</p>
             </div>
         </div>
 

@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Initiate Student Clearance | {{ school.name }}{% endblock %}
+{% block title %}Initiate Student Clearance | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-3xl mx-auto mb-10">
@@ -34,7 +34,7 @@
             <div class="text-right">
                 {% if operational_summary.outstanding_balance > 0 %}
                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
-                        <i class="fa-solid fa-triangle-exclamation"></i> {{ operational_summary.outstanding_balance|floatformat:2 }} ETB Due
+                        <i class="fa-solid fa-triangle-exclamation"></i> {{ operational_summary.outstanding_balance|money }} ETB Due
                     </span>
                 {% else %}
                     <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">

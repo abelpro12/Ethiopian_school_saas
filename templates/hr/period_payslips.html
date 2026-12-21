@@ -132,7 +132,7 @@
                             +{{ p.total_allowances|default:"0.00" }}
                         </td>
                         <td class="px-5 py-4 text-right font-mono font-extrabold text-indigo-900 text-sm">
-                            {{ p.net_salary }} ETB
+                            {{ p.net_salary|money }} ETB
                         </td>
                         <td class="px-5 py-4 text-center">
                             <a href="{% url 'hr:payslip_detail' p.id %}" 

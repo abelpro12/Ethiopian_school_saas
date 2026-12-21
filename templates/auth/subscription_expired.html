@@ -1,5 +1,5 @@
 {% extends 'base.html' %}
-{% block title %}School Subscription Expired - {{ school.name }}{% endblock %}
+{% block title %}School Subscription Expired - {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8 relative overflow-hidden">
@@ -45,10 +45,10 @@
                                 <i class="fa-solid fa-server text-amber-500 text-xs"></i>
                                 Base Platform Fee
                             </span>
-                            <span class="font-mono font-bold text-slate-900 dark:text-slate-100">{{ pricing_breakdown.base_fee|default:"2000.00"|floatformat:2 }} ETB</span>
+                            <span class="font-mono font-bold text-slate-900 dark:text-slate-100">{{ pricing_breakdown.base_fee|default:"2000.00"|money }} ETB</span>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal leading-tight pl-5">
-                            Annual core SaaS license fee covering dedicated tenant database hosting, daily automated backups, security maintenance &amp; platform updates.
+                            Annual core platform license fee covering dedicated tenant database hosting, daily automated backups, security maintenance &amp; platform updates.
                         </p>
                     </div>
 
@@ -59,9 +59,9 @@
                         <div class="flex justify-between items-center text-slate-800 dark:text-slate-200">
                             <span class="font-bold flex items-center gap-1.5">
                                 <i class="fa-solid fa-user-graduate text-indigo-500 text-xs"></i>
-                                Student Seats ({{ pricing_breakdown.active_students|default:0 }} @ {{ pricing_breakdown.price_per_student|default:"50.00" }} ETB)
+                                Student Seats ({{ pricing_breakdown.active_students|default:0 }} @ {{ pricing_breakdown.price_per_student|default:"50.00"|money }} ETB)
                             </span>
-                            <span class="font-mono font-bold text-slate-900 dark:text-slate-100">{{ pricing_breakdown.student_subtotal|default:"0.00"|floatformat:2 }} ETB</span>
+                            <span class="font-mono font-bold text-slate-900 dark:text-slate-100">{{ pricing_breakdown.student_subtotal|default:"0.00"|money }} ETB</span>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal leading-tight pl-5">
                             Annual per-student seat rate for active student accounts, gradebook calculation, report cards &amp; student portal access.
@@ -75,9 +75,9 @@
                         <div class="flex justify-between items-center text-slate-800 dark:text-slate-200">
                             <span class="font-bold flex items-center gap-1.5">
                                 <i class="fa-solid fa-chalkboard-user text-emerald-500 text-xs"></i>
-                                Staff Seats ({{ pricing_breakdown.active_staff|default:0 }} @ {{ pricing_breakdown.price_per_staff|default:"100.00" }} ETB)
+                                Staff Seats ({{ pricing_breakdown.active_staff|default:0 }} @ {{ pricing_breakdown.price_per_staff|default:"100.00"|money }} ETB)
                             </span>
-                            <span class="font-mono font-bold text-slate-900 dark:text-slate-100">{{ pricing_breakdown.staff_subtotal|default:"0.00"|floatformat:2 }} ETB</span>
+                            <span class="font-mono font-bold text-slate-900 dark:text-slate-100">{{ pricing_breakdown.staff_subtotal|default:"0.00"|money }} ETB</span>
                         </div>
                         <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal leading-tight pl-5">
                             Annual per-staff seat rate for teachers, registrars, accountants, librarians, and administrative staff portal accounts.
@@ -90,7 +90,7 @@
                             <i class="fa-solid fa-receipt text-amber-600"></i>
                             Total Subscription Rate to Pay:
                         </span>
-                        <span class="font-mono font-black text-amber-600 dark:text-amber-400 text-lg sm:text-2xl drop-shadow-xs">{{ pricing_breakdown.total_annual_price|default:subscription.current_calculated_price|floatformat:2 }} ETB</span>
+                        <span class="font-mono font-black text-amber-600 dark:text-amber-400 text-lg sm:text-2xl drop-shadow-xs">{{ pricing_breakdown.total_annual_price|default:subscription.current_calculated_price|money }} ETB</span>
                     </div>
                 </div>
             </div>

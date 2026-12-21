@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
+{% load i18n %}
 
-{% block title %}School Administration Dashboard - Ethiopian School SaaS{% endblock %}
+{% block title %}School Administration Dashboard - EthioSchool{% endblock %}
 
 {% block content %}
 <div class="space-y-8 pb-12">
@@ -11,7 +12,7 @@
             <div>
                 <div class="flex items-center space-x-3">
                     <span class="text-[10px] font-extrabold uppercase tracking-widest px-3 py-1 bg-brand-500/20 text-brand-300 border border-brand-500/30 rounded-full">
-                        Enterprise Admin Portal
+                        Admin Portal
                     </span>
                     <span class="bg-slate-800 text-emerald-400 font-mono font-bold text-xs px-2.5 py-0.5 rounded-lg border border-slate-700">
                         {{ active_school.code }}
@@ -20,9 +21,9 @@
                 <h1 class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight font-heading mt-2">
                     {{ active_school.name }}
                 </h1>
-                <p class="text-xs text-slate-300 mt-1 flex flex-wrap items-center gap-2">
+                <p class="text-xs text-slate-300 mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
                     <span>Subdomain: <strong class="text-brand-300 font-mono">{{ active_school.subdomain }}.ethiopiaschools.et</strong></span>
-                    <span>•</span>
+                    <span class="hidden 2xl:inline" aria-hidden="true">•</span>
                     <span>Preference: <strong class="text-emerald-400 font-medium">{{ active_school.get_calendar_preference_display }}</strong></span>
                 </p>
             </div>
@@ -116,7 +117,7 @@
                     <i class="fa-solid fa-money-bill-wave"></i>
                 </div>
             </div>
-            <h2 class="text-2xl font-extrabold text-slate-900 mt-4 font-heading font-mono tracking-tight">{{ total_revenue|floatformat:0 }}</h2>
+            <h2 class="text-2xl font-extrabold text-slate-900 mt-4 font-heading font-mono tracking-tight">{{ total_revenue|money:0 }}</h2>
             <div class="flex items-center gap-1 mt-2">
                 <span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
                 <p class="text-[10px] text-slate-600 font-medium">ETB Collected</p>
@@ -131,9 +132,9 @@
                     <i class="fa-solid fa-calendar-check"></i>
                 </div>
             </div>
-            <h2 class="text-3xl font-extrabold {% if attendance_pct >= 80 %}text-emerald-600{% elif attendance_pct >= 60 %}text-amber-600{% else %}text-red-600{% endif %} mt-4 font-heading">{{ attendance_pct }}%</h2>
+            {% if attendance_has_records %}<h2 class="text-3xl font-extrabold {% if attendance_pct >= 80 %}text-emerald-600{% elif attendance_pct >= 60 %}text-amber-600{% else %}text-red-600{% endif %} mt-4 font-heading">{{ attendance_pct }}%</h2>{% else %}<h2 class="text-lg font-bold text-slate-400 mt-5 font-heading">{% translate "No records yet" %}</h2>{% endif %}
             <div class="flex items-center gap-1 mt-2">
-                <span class="w-1.5 h-1.5 rounded-full {% if attendance_pct >= 80 %}bg-emerald-500{% elif attendance_pct >= 60 %}bg-amber-500{% else %}bg-red-500{% endif %}"></span>
+                <span class="w-1.5 h-1.5 rounded-full {% if not attendance_has_records %}bg-slate-300{% elif attendance_pct >= 80 %}bg-emerald-500{% elif attendance_pct >= 60 %}bg-amber-500{% else %}bg-red-500{% endif %}"></span>
                 <p class="text-[10px] text-slate-600 font-medium">This Week</p>
             </div>
         </div>

@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Bulk Import Historical Transcripts - {{ request.school.name }}{% endblock %}
+{% block title %}Bulk Import Historical Transcripts - {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="max-w-4xl mx-auto space-y-6">

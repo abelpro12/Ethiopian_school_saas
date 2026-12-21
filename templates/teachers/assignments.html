@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Teacher Load & Assignments | {{ school.name }}{% endblock %}
+{% block title %}Teacher Load & Assignments | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="mb-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
@@ -79,7 +79,7 @@
                                     {% csrf_token %}
                                     <input type="hidden" name="action" value="remove_homeroom">
                                     <input type="hidden" name="section_id" value="{{ hs.id }}">
-                                    <button type="submit" class="text-amber-600 hover:text-rose-600 transition ml-0.5" title="Unassign Homeroom Teacher">
+                                    <button type="submit" class="text-amber-600 hover:text-rose-600 transition ml-0.5" title="Unassign Homeroom Teacher" aria-label="Close">
                                         <i class="fa-solid fa-xmark text-xs"></i>
                                     </button>
                                 </form>
@@ -95,7 +95,7 @@
                                     {% csrf_token %}
                                     <input type="hidden" name="action" value="remove_tutorial">
                                     <input type="hidden" name="section_id" value="{{ ts.id }}">
-                                    <button type="submit" class="text-purple-600 hover:text-rose-600 transition ml-0.5" title="Unassign Tutorial Controller">
+                                    <button type="submit" class="text-purple-600 hover:text-rose-600 transition ml-0.5" title="Unassign Tutorial Controller" aria-label="Close">
                                         <i class="fa-solid fa-xmark text-xs"></i>
                                     </button>
                                 </form>
@@ -123,7 +123,7 @@
                                     {% csrf_token %}
                                     <input type="hidden" name="action" value="remove_assignment">
                                     <input type="hidden" name="assignment_id" value="{{ asg.id }}">
-                                    <button type="submit" class="text-slate-400 hover:text-rose-600 transition" title="Unassign Subject">
+                                    <button type="submit" class="text-slate-400 hover:text-rose-600 transition" title="Unassign Subject" aria-label="Close">
                                         <i class="fa-solid fa-xmark text-xs"></i>
                                     </button>
                                 </form>

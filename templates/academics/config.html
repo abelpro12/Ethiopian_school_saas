@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load calendar_tags %}
 
-{% block title %}Academics Configuration | {{ school.name }}{% endblock %}
+{% block title %}Academics Configuration | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="mb-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
@@ -413,7 +413,7 @@
         <div x-show="showAddGrade" x-transition class="bg-white rounded-2xl border border-brand-200 p-6 shadow-md" style="display: none;">
             <div class="flex flex-col sm:flex-row sm:justify-between sm:items-center gap-4 mb-4">
                 <h3 class="font-heading font-bold text-slate-800 text-lg">Add Custom Grade</h3>
-                <button @click="showAddGrade = false" class="text-slate-400 hover:text-slate-600">
+                <button @click="showAddGrade = false" class="text-slate-400 hover:text-slate-600" aria-label="Close">
                     <i class="fa-solid fa-xmark text-lg"></i>
                 </button>
             </div>

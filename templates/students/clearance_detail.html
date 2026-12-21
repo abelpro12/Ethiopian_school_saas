@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Clearance {{ clearance.clearance_number }} | {{ school.name }}{% endblock %}
+{% block title %}Clearance {{ clearance.clearance_number }} | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="mb-6">
@@ -151,7 +151,7 @@
                         </span>
                     {% elif clearance.outstanding_balance > 0 %}
                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-rose-100 text-rose-800">
-                            <i class="fa-solid fa-circle-exclamation"></i> {{ clearance.outstanding_balance|floatformat:2 }} ETB Due
+                            <i class="fa-solid fa-circle-exclamation"></i> {{ clearance.outstanding_balance|money }} ETB Due
                         </span>
                     {% else %}
                         <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800">
@@ -165,7 +165,7 @@
                 <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 border border-slate-100">
                     <span class="text-slate-600 font-medium">Recorded Outstanding Balance:</span>
                     <span class="text-sm font-bold {% if clearance.outstanding_balance > 0 %}text-rose-600{% else %}text-emerald-700{% endif %}">
-                        {{ clearance.outstanding_balance|floatformat:2 }} ETB
+                        {{ clearance.outstanding_balance|money }} ETB
                     </span>
                 </div>
 

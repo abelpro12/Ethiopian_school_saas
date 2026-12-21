@@ -116,6 +116,9 @@ INSTALLED_APPS = [
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
     'whitenoise.middleware.WhiteNoiseMiddleware',
+    # Compress pages: they are mostly repeated markup and shrink ~85%. Django pads gzipped
+    # responses against BREACH. Static files are compressed by WhiteNoise/nginx instead.
+    'django.middleware.gzip.GZipMiddleware',
     'corsheaders.middleware.CorsMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.locale.LocaleMiddleware',   # English / Amharic (cookie or browser)

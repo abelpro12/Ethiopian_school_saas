@@ -5,7 +5,7 @@
     <!-- Header -->
     <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 rounded-2xl shadow-xl">
         <div>
-            <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">Enterprise HR Management</span>
+            <span class="text-xs font-bold text-indigo-400 uppercase tracking-widest">HR Management</span>
             <h1 class="text-2xl font-extrabold font-heading text-white mt-1">Human Resources &amp; Payroll Hub</h1>
             <p class="text-xs text-slate-300 mt-1">Manage staff contracts, payroll calculation, payslips, performance evaluations, and leave balances.</p>
         </div>
@@ -52,7 +52,7 @@
                 </div>
                 <div class="ml-4">
                     <dt class="text-xs font-medium text-slate-500 uppercase tracking-wider">Latest Payroll Cost</dt>
-                    <dd class="text-xl font-bold font-mono text-slate-900">{{ total_payroll_cost|floatformat:2 }} ETB</dd>
+                    <dd class="text-xl font-bold font-mono text-slate-900">{{ total_payroll_cost|money }} ETB</dd>
                 </div>
             </div>
         </div>

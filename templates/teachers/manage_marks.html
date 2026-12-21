@@ -1,6 +1,6 @@
 {% extends 'base.html' %}
 
-{% block title %}Manage Marks | {{ assignment.subject.name }} | {{ school.name }}{% endblock %}
+{% block title %}Manage Marks | {{ assignment.subject.name }} | {% firstof school.name active_school.name "EthioSchool" %}{% endblock %}
 
 {% block content %}
 <div class="mb-6">
