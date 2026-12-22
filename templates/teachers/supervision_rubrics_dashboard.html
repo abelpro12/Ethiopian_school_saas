@@ -6,9 +6,12 @@
 {% block content %}
 <div class="space-y-6 pb-12">
     <!-- Header Banner -->
-    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative overflow-hidden shadow-xl border border-indigo-900/40">
-        <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
-        <div class="absolute right-28 top-0 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl pointer-events-none"></div>
+    <div class="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 sm:p-8 text-white relative shadow-xl border border-indigo-900/40">
+        <!-- Clip the glow only: the menu below must be able to leave this banner -->
+        <div class="absolute inset-0 rounded-[inherit] overflow-hidden pointer-events-none">
+            <div class="absolute -right-10 -bottom-10 w-72 h-72 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute right-28 top-0 w-48 h-48 bg-purple-500/10 rounded-full blur-2xl pointer-events-none"></div>
+        </div>
 
         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
             <div>
@@ -29,7 +32,7 @@
                         <span>Conduct Evaluation</span>
                         <i class="fa-solid fa-chevron-down text-xs ml-1"></i>
                     </button>
-                    <div id="newEvalMenu" class="hidden absolute right-0 mt-2 w-72 rounded-2xl bg-white shadow-2xl border border-slate-200 z-50 py-2 animate-scale-in">
+                    <div id="newEvalMenu" class="hidden absolute left-0 lg:left-auto lg:right-0 mt-2 w-72 rounded-2xl bg-white shadow-2xl border border-slate-200 z-50 py-2 animate-scale-in">
                         <div class="px-4 py-2 border-b border-slate-100">
                             <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Select Evaluation Rubric</span>
                         </div>
@@ -217,7 +220,7 @@
                             </div>
                             <div class="text-[11px] text-slate-400">
                                 {% if eval.subject %}{{ eval.subject.name }}{% endif %}
-                                {% if eval.section %}&bull; Grade {{ eval.section.grade.name }}-{{ eval.section.name }}{% endif %}
+                                {% if eval.section %}&bull; {{ eval.section.grade.name|grade_label }}-{{ eval.section.name }}{% endif %}
                             </div>
                         </td>
                         <td class="py-3 px-4">

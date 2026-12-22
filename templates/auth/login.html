@@ -37,8 +37,10 @@
 <body class="min-h-screen eth-bg flex flex-col items-center justify-center p-4 py-10 relative overflow-x-hidden overflow-y-auto">
 
     <!-- Decorative blobs -->
-    <div class="absolute top-1/4 -left-32 w-80 h-80 rounded-full bg-brand-600 opacity-10 blur-3xl pointer-events-none"></div>
-    <div class="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-purple-700 opacity-10 blur-3xl pointer-events-none"></div>
+    <div class="fixed inset-0 overflow-hidden pointer-events-none">
+        <div class="absolute top-1/4 -left-32 w-80 h-80 rounded-full bg-brand-600 opacity-10 blur-3xl pointer-events-none"></div>
+        <div class="absolute bottom-1/4 -right-32 w-96 h-96 rounded-full bg-purple-700 opacity-10 blur-3xl pointer-events-none"></div>
+    </div>
 
     <div class="w-full max-w-md mx-auto fade-up relative z-10">
 
@@ -100,7 +102,7 @@
                             <input type="password" id="passwordInput" name="password" required autocomplete="current-password"
                                 placeholder="{% translate 'Enter your password' %}"
                                 class="w-full bg-slate-800 border border-slate-700 text-white placeholder-slate-500 pl-10 pr-12 py-3 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-transparent transition">
-                            <button type="button" onclick="togglePwd()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition">
+                            <button aria-label="Show or hide password" type="button" onclick="togglePwd()" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-slate-300 transition">
                                 <i id="eyeIcon" class="fa-regular fa-eye text-sm"></i>
                             </button>
                         </div>

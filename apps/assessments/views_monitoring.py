@@ -7,6 +7,7 @@ from django.http import JsonResponse
 from django.db.models import Q
 from django.views.decorators.http import require_POST
 
+from apps.academics.templatetags.common_tags import grade_label
 from apps.tenants.utils import get_school
 from apps.accounts.models import User, UserRole
 from apps.academics.models import Section, Subject
@@ -603,7 +604,7 @@ def print_official_monitoring_sheet(request, sheet_id):
         'date_display': sheet.date.strftime('%B %d, %Y') if sheet.date else '',
         'report_date_display': sheet.date_of_report.strftime('%B %d, %Y') if sheet.date_of_report else '',
         'teacher_name': sheet.teacher.get_full_name() or sheet.teacher.username,
-        'class_display': f"Grade {sheet.section.grade.name} - Section {sheet.section.name}",
+        'class_display': f"{grade_label(sheet.section.grade.name)} - Section {sheet.section.name}",
     }
     return render(request, 'assessments/print_official_monitoring_sheet.html', context)
 

@@ -5,6 +5,7 @@ from django.http import HttpResponse
 from django.db.models import Count, Q
 from django.db import transaction
 
+from apps.academics.templatetags.common_tags import grade_label
 from apps.accounts.models import User, UserRole
 from apps.academics.models import Subject, Section, AcademicYear, AcademicPeriod, Grade, Stream
 from apps.enrollment.models import StudentEnrollment, EnrollmentStatus
@@ -1561,7 +1562,7 @@ def manage_mark_locks(request):
                     'academic_year': ay,
                     'period': sem,
                     'is_active': True,
-                    'reason': f"Grade {grade.name} mark entry locked by Administrator",
+                    'reason': f"{grade_label(grade.name)} mark entry locked by Administrator",
                     'locked_by': request.user
                 }
             )

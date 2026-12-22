@@ -46,3 +46,12 @@ def money(value, decimals=2):
     if not number.is_finite():
         return value
     return f"{number:,.{places}f}"
+
+
+@register.filter(name='grade_label')
+def grade_label(name):
+    """
+    A grade's name ready to show: "9" -> "Grade 9", while "Grade 9" and "KG 1" stay as they are.
+    """
+    name = str(name or '').strip()
+    return f"Grade {name}" if name[:1].isdigit() else name

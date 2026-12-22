@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Outfit:wght@500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
     
     <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{% static 'vendor/tailwindcss/tailwind-cdn.js' %}"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -65,6 +65,7 @@
             background: linear-gradient(90deg, #078930 0%, #078930 33.3%, #FCDD09 33.3%, #FCDD09 66.6%, #DA121A 66.6%, #DA121A 100%);
         }
     </style>
+    <script src="{% static 'js/ui_helpers.js' %}"></script>
 </head>
 <body class="mesh-bg text-slate-800 font-sans antialiased overflow-x-hidden min-h-screen flex flex-col justify-between">
 

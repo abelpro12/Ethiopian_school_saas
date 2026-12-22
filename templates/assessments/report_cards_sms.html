@@ -476,9 +476,10 @@
     </div>
 </div>
 
+{{ preview_sample|json_script:"previewSample" }}
 <script>
 let currentLanguage = 'pref';
-const recipientsData = {{ recipients|safe }};
+const recipientsData = JSON.parse(document.getElementById('previewSample').textContent);
 
 function setLanguage(lang) {
     currentLanguage = lang;

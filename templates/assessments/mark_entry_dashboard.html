@@ -24,9 +24,9 @@
                 </a>
             </div>
             {% endif %}
-            <form method="GET" action="" class="flex items-center gap-2">
+            <form method="GET" action="" class="flex flex-wrap items-center gap-2 max-w-full">
                 <label for="subject_filter" class="text-sm font-semibold text-gray-700 whitespace-nowrap">Filter by Subject:</label>
-                <select id="subject_filter" name="subject_id" onchange="this.form.submit()" class="px-3 py-2 border rounded-xl bg-white text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
+                <select id="subject_filter" name="subject_id" onchange="this.form.submit()" class="max-w-full px-3 py-2 border rounded-xl bg-white text-sm font-medium focus:ring-2 focus:ring-indigo-500 focus:outline-none shadow-sm">
                     <option value="">-- All Subjects --</option>
                     {% for sub in subjects %}
                     <option value="{{ sub.id }}" {% if selected_subject_id == sub.id|stringformat:'s' %}selected{% endif %}>
@@ -208,7 +208,7 @@
                             <i class="fa-solid fa-lock text-rose-600"></i>
                             <div>
                                 <span class="font-bold text-slate-800">
-                                    {% if l.grade %}Grade {{ l.grade.name }}{% endif %}
+                                    {% if l.grade %}{{ l.grade.name|grade_label }}{% endif %}
                                     {% if l.subject %}Subject: {{ l.subject.name }}{% endif %}
                                     {% if l.teacher %}Teacher: {{ l.teacher.get_full_name|default:l.teacher.username }}{% endif %}
                                 </span>

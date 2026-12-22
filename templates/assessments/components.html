@@ -102,7 +102,7 @@
                 <i class="fa-solid fa-book-bookmark text-indigo-600"></i> Direct Subject Customizer:
             </span>
             <select onchange="if(this.value){window.location.href=this.value}else{window.location.href='{% url 'assessments:components' %}{% if selected_grade_id %}?grade={{ selected_grade_id }}{% endif %}'}"
-                    class="text-xs px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                    aria-label="Subject" class="w-full sm:w-auto max-w-full text-xs px-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500">
                 <option value="{% url 'assessments:components' %}{% if selected_grade_id %}?grade={{ selected_grade_id }}{% endif %}">
                     -- Select Subject to Customize Components ({% if selected_grade_id %}{{ selected_group.grade.name }}{% else %}All Subjects{% endif %}) --
                 </option>

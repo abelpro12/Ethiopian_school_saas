@@ -147,7 +147,7 @@
                                 </div>
                                 <input type="text" name="option_text[]" x-model="opt.text" required :placeholder="'Option ' + (idx + 1)"
                                     class="input-field text-sm flex-1">
-                                <button type="button" @click="removeOption(idx)" x-show="options.length > 2"
+                                <button aria-label="Remove option" type="button" @click="removeOption(idx)" x-show="options.length > 2"
                                     class="w-8 h-8 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50 flex items-center justify-center transition">
                                     <i class="fa-solid fa-xmark text-sm"></i>
                                 </button>

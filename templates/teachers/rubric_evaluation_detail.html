@@ -8,7 +8,7 @@
     <!-- Breadcrumb & Top Bar -->
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div class="flex items-center gap-3">
-            <a href="{% url 'teachers:supervision_rubrics' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
+            <a aria-label="Back" href="{% url 'teachers:supervision_rubrics' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
                 <i class="fa-solid fa-arrow-left"></i>
             </a>
             <div>
@@ -44,7 +44,7 @@
                     <span><i class="fa-solid fa-book-open text-indigo-400 mr-1"></i> {{ evaluation.subject.name }} ({{ evaluation.subject.code }})</span>
                     {% endif %}
                     {% if evaluation.section %}
-                    <span>&bull; Grade {{ evaluation.section.grade.name }} - Section {{ evaluation.section.name }}</span>
+                    <span>&bull; {{ evaluation.section.grade.name|grade_label }} - Section {{ evaluation.section.name }}</span>
                     {% endif %}
                     {% if evaluation.lesson_topic %}
                     <span>&bull; Topic: <strong class="text-white">{{ evaluation.lesson_topic }}</strong></span>

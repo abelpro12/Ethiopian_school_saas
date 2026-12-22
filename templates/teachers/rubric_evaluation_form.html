@@ -7,7 +7,7 @@
 <div class="space-y-6 pb-16 max-w-6xl mx-auto">
     <!-- Breadcrumb & Top Bar -->
     <div class="flex items-center gap-3">
-        <a href="{% url 'teachers:supervision_rubrics' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
+        <a aria-label="Back" href="{% url 'teachers:supervision_rubrics' %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
             <i class="fa-solid fa-arrow-left"></i>
         </a>
         <div>
@@ -88,7 +88,7 @@
                     <select name="section_id" class="input-field text-xs sm:text-sm">
                         <option value="">Select Class Section (Optional)...</option>
                         {% for sec in sections %}
-                        <option value="{{ sec.id }}">Grade {{ sec.grade.name }} - Section {{ sec.name }}</option>
+                        <option value="{{ sec.id }}">{{ sec.grade.name|grade_label }} - Section {{ sec.name }}</option>
                         {% endfor %}
                     </select>
                 </div>

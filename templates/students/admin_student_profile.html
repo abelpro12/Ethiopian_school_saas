@@ -330,13 +330,13 @@
             
             <div class="mt-4 pt-4 border-t flex flex-wrap items-center justify-between gap-3" x-data="{ openSem: false }">
                 <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">Official Documents</span>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <!-- Semester Report Card Dropdown -->
                     <div class="relative">
                         <button @click="openSem = !openSem" class="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-lg text-sm font-semibold hover:bg-emerald-100 transition-colors flex items-center gap-1.5">
                             <i class="fa-solid fa-file-pdf"></i> Download Report Card <i class="fa-solid fa-chevron-down text-xs ml-1"></i>
                         </button>
-                        <div x-show="openSem" @click.outside="openSem = false" x-transition class="absolute right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50 text-sm space-y-1" style="display: none;">
+                        <div x-show="openSem" @click.outside="openSem = false" x-transition class="absolute left-0 md:left-auto md:right-0 mt-2 w-56 bg-white rounded-xl shadow-lg border border-slate-200 py-2 z-50 text-sm space-y-1" style="display: none;">
                             <a href="{% url 'download_report_card_pdf' student.id '1st-semester' %}" class="block px-4 py-2 text-slate-700 hover:bg-emerald-50 hover:text-emerald-700 font-medium">
                                 <i class="fa-solid fa-file-lines text-emerald-600 mr-2"></i> 1st Semester Report Card
                             </a>
@@ -456,7 +456,7 @@
                                                 <input type="number" step="0.1" name="sem2_score[]" x-model="sub.sem2" class="w-full rounded-lg border-slate-300 focus:border-brand-500 focus:ring-brand-500 text-sm py-1.5" placeholder="0-100">
                                             </div>
                                             <div class="col-span-1 text-center">
-                                                <button type="button" @click="subjects.splice(index, 1)" class="text-red-400 hover:text-red-600 transition-colors">
+                                                <button aria-label="Remove subject" type="button" @click="subjects.splice(index, 1)" class="text-red-400 hover:text-red-600 transition-colors">
                                                     <i class="fa-solid fa-circle-xmark text-lg"></i>
                                                 </button>
                                             </div>

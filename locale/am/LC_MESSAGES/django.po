@@ -1557,3 +1557,7 @@ msgstr "እስካሁን መዝገብ የለም"
 #: templates\base.html
 msgid "Calendar"
 msgstr "ቀን መቁጠሪያ"
+
+#: templates/students/student_portal.html
+msgid "Semester"
+msgstr "ሴሚስተር"
