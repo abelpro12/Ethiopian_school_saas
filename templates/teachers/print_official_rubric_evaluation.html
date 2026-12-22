@@ -1,10 +1,10 @@
-<!DOCTYPE html>
+{% load static %}<!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Official Pedagogical Appraisal - {{ teacher_name }}</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
     <style>
         @page {
             size: A4 portrait;
@@ -227,7 +227,7 @@
                 <td class="meta-label">Evaluation Date:</td>
                 <td class="meta-line">{{ evaluation_date_display }}</td>
                 <td class="meta-label" style="text-align: right; padding-right: 8px;">Class/Section:</td>
-                <td class="meta-line">{% if evaluation.section %}Grade {{ evaluation.section.grade.name }} - {{ evaluation.section.name }}{% else %}Institutional{% endif %}</td>
+                <td class="meta-line">{% if evaluation.section %}{{ evaluation.section.grade.name|grade_label }} - {{ evaluation.section.name }}{% else %}Institutional{% endif %}</td>
             </tr>
             {% if evaluation.lesson_topic %}
             <tr>

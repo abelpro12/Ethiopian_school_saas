@@ -3,7 +3,6 @@
 {% block title %}Academic Calendar & Event Management — EthioSchool{% endblock %}
 
 {% block extra_head %}
-<link href='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.css' rel='stylesheet' />
 <script src='https://cdn.jsdelivr.net/npm/fullcalendar@6.1.11/index.global.min.js'></script>
 <style>
   .fc-toolbar-title { font-family: 'Outfit', sans-serif; font-weight: 800 !important; font-size: 1.15rem !important; color: #0f172a; }
@@ -452,7 +451,7 @@
         <button onclick="cancelCurrentEvent()" class="flex-1 bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-200 font-bold text-xs py-2.5 rounded-xl transition flex items-center justify-center gap-1.5">
           <i class="fa-solid fa-ban"></i> Cancel Event
         </button>
-        <button onclick="deleteCurrentEvent()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold text-xs px-3 py-2.5 rounded-xl transition flex items-center justify-center">
+        <button aria-label="Delete event" onclick="deleteCurrentEvent()" class="bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 font-bold text-xs px-3 py-2.5 rounded-xl transition flex items-center justify-center">
           <i class="fa-solid fa-trash"></i>
         </button>
       </div>
@@ -509,10 +508,8 @@ function gregorianToEthiopian(dateObj) {
 }
 
 function getCsrfToken() {
-  const cookieValue = document.cookie
-    .split('; ')
-    .find(row => row.startsWith('csrftoken='));
-  return cookieValue ? cookieValue.split('=')[1] : '{{ csrf_token }}';
+  // The CSRF cookie is HttpOnly, so scripts cannot read it: use the token from the page.
+  return '{{ csrf_token }}';
 }
 
 document.addEventListener('DOMContentLoaded', function() {

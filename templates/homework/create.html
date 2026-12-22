@@ -4,7 +4,7 @@
 
 <div class="max-w-2xl mx-auto space-y-6">
   <div class="flex items-center gap-3">
-    <a href="{% url 'homework:list' %}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+    <a aria-label="Back" href="{% url 'homework:list' %}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
       <i class="fa-solid fa-arrow-left text-sm"></i>
     </a>
     <div>
@@ -33,7 +33,7 @@
           <label class="block text-xs font-bold text-slate-500 uppercase tracking-wider mb-1.5">Target Section <span class="text-red-500">*</span></label>
           <select name="section_id" class="w-full bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3.5 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition" required>
             <option value="">— Select section —</option>
-            {% for sec in sections %}<option value="{{ sec.id }}">Grade {{ sec.grade.name }} - Section {{ sec.name }}</option>{% endfor %}
+            {% for sec in sections %}<option value="{{ sec.id }}">{{ sec.grade.name|grade_label }} - Section {{ sec.name }}</option>{% endfor %}
           </select>
         </div>
       </div>

@@ -37,7 +37,7 @@
                             {% csrf_token %}
                             <input type="hidden" name="action" value="delete_period">
                             <input type="hidden" name="period_id" value="{{ period.id }}">
-                            <button type="submit" class="text-red-600 hover:text-red-900"><i class="fa-solid fa-trash"></i></button>
+                            <button aria-label="Delete" type="submit" class="text-red-600 hover:text-red-900"><i class="fa-solid fa-trash"></i></button>
                         </form>
                     </td>
                 </tr>

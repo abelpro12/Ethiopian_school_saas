@@ -5,7 +5,7 @@
 <div class="max-w-3xl mx-auto flex flex-col" style="height: calc(100vh - 120px)">
   <!-- Header -->
   <div class="flex items-center gap-3 mb-4 flex-shrink-0">
-    <a href="{% url 'messaging:inbox' %}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
+    <a aria-label="Back" href="{% url 'messaging:inbox' %}" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition">
       <i class="fa-solid fa-arrow-left text-sm"></i>
     </a>
     <div class="flex-1 min-w-0">
@@ -74,7 +74,7 @@
     <form method="post" id="replyForm" class="flex gap-3 items-end">
       {% csrf_token %}
       <textarea name="body" id="replyBody" rows="2" class="flex-1 bg-slate-50 border border-slate-200 text-slate-800 text-sm rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-brand-500 focus:border-brand-500 transition resize-none" placeholder="Type a reply… (Ctrl+Enter to send)" required></textarea>
-      <button type="submit" class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/25 hover:from-brand-700 hover:to-purple-700 transition flex-shrink-0">
+      <button aria-label="Send message" type="submit" class="w-10 h-10 rounded-xl bg-gradient-to-br from-brand-600 to-purple-600 text-white flex items-center justify-center shadow-lg shadow-brand-500/25 hover:from-brand-700 hover:to-purple-700 transition flex-shrink-0">
         <i class="fa-solid fa-paper-plane text-sm"></i>
       </button>
     </form>

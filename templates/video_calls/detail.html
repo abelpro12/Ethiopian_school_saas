@@ -202,7 +202,7 @@
                 <h3 class="text-sm font-extrabold text-slate-900 uppercase tracking-wider flex items-center gap-2">
                     <i class="fa-solid fa-users-rectangle text-blue-600"></i> Class Student Roster Comparison
                 </h3>
-                <p class="text-xs text-slate-400 mt-0.5">Compares enrolled students against joined attendees for Grade {{ meeting.target_grade.name }}</p>
+                <p class="text-xs text-slate-400 mt-0.5">Compares enrolled students against joined attendees for {{ meeting.target_grade.name|grade_label }}</p>
             </div>
         </div>
 

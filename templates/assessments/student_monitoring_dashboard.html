@@ -65,7 +65,7 @@
                     <option value="">All Class Sections</option>
                     {% for sec in sections %}
                     <option value="{{ sec.id }}" {% if selected_section_id == sec.id %}selected{% endif %}>
-                        Grade {{ sec.grade.name }} - Section {{ sec.name }}
+                        {{ sec.grade.name|grade_label }} - Section {{ sec.name }}
                     </option>
                     {% endfor %}
                 </select>
@@ -143,7 +143,7 @@
                                     {{ sheet.section.grade.name }}
                                 </div>
                                 <div>
-                                    <span class="font-bold text-slate-800 block">Grade {{ sheet.section.grade.name }} - Section {{ sheet.section.name }}</span>
+                                    <span class="font-bold text-slate-800 block">{{ sheet.section.grade.name|grade_label }} - Section {{ sheet.section.name }}</span>
                                     <span class="text-xs text-slate-500 font-medium">{{ sheet.subject.name }} ({{ sheet.subject.code }})</span>
                                 </div>
                             </div>
@@ -241,7 +241,7 @@
                 <select name="section_id" required class="input-field text-sm">
                     <option value="" disabled selected>Select class section...</option>
                     {% for sec in sections %}
-                    <option value="{{ sec.id }}">Grade {{ sec.grade.name }} - Section {{ sec.name }}</option>
+                    <option value="{{ sec.id }}">{{ sec.grade.name|grade_label }} - Section {{ sec.name }}</option>
                     {% endfor %}
                 </select>
             </div>

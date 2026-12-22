@@ -20,7 +20,7 @@
                     <div class="flex items-center gap-3 flex-wrap">
                         <h1 class="font-heading text-2xl sm:text-3xl font-extrabold tracking-tight">Log Attendance</h1>
                         <span class="bg-teal-500/20 text-teal-300 font-bold text-xs px-3.5 py-1 rounded-full border border-teal-500/30 shadow-sm flex items-center gap-1.5">
-                            <i class="fa-solid fa-layer-group text-teal-400"></i> {{ section.name }} (Grade {{ section.grade.name }})
+                            <i class="fa-solid fa-layer-group text-teal-400"></i> {{ section.name }} ({{ section.grade.name|grade_label }})
                         </span>
                     </div>
                     <p class="text-slate-300 text-xs sm:text-sm mt-1.5 flex items-center gap-2">
@@ -95,7 +95,7 @@
                         
                         <!-- Month & Year Control Header -->
                         <div class="flex items-center justify-between mb-3 pb-2 border-b border-slate-800">
-                            <button type="button" onclick="navigateEthMonth(-1)" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+                            <button aria-label="Previous month" type="button" onclick="navigateEthMonth(-1)" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
                                 <i class="fa-solid fa-chevron-left text-xs"></i>
                             </button>
 
@@ -109,7 +109,7 @@
                                 <input type="number" id="ethPopoverYearInput" value="{{ selected_eth_year }}" min="1990" max="2100" onchange="renderEthPopoverCalendar()" class="w-16 bg-slate-800 border border-slate-700 text-white text-xs font-bold rounded-lg px-2 py-1 focus:ring-1 focus:ring-cyan-400 text-center">
                             </div>
 
-                            <button type="button" onclick="navigateEthMonth(1)" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
+                            <button aria-label="Next month" type="button" onclick="navigateEthMonth(1)" class="p-1.5 text-slate-400 hover:text-white rounded-lg hover:bg-slate-800 transition">
                                 <i class="fa-solid fa-chevron-right text-xs"></i>
                             </button>
                         </div>

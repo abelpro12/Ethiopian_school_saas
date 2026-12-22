@@ -53,7 +53,7 @@
             {% for msg in contact_messages %}
             <div class="p-6 rounded-2xl border transition {% if not msg.is_read %}bg-blue-50/50 border-blue-200 shadow-sm{% else %}bg-slate-50/70 border-slate-200{% endif %} flex flex-col md:flex-row justify-between gap-6 items-start md:items-center">
                 
-                <div class="space-y-2 max-w-3xl">
+                <div class="space-y-2 max-w-3xl min-w-0 w-full break-words">
                     <div class="flex items-center gap-3 flex-wrap">
                         <span class="font-heading font-extrabold text-base text-slate-900">{{ msg.sender_name }}</span>
                         <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold {% if msg.is_read %}bg-slate-200 text-slate-600{% else %}bg-blue-600 text-white{% endif %}">
@@ -70,7 +70,7 @@
                         {{ msg.message }}
                     </div>
 
-                    <div class="flex items-center gap-4 text-xs font-semibold text-slate-500 pt-1">
+                    <div class="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs font-semibold text-slate-500 pt-1">
                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-phone text-slate-400"></i> {{ msg.phone_number }}</span>
                         {% if msg.email %}
                         <span class="flex items-center gap-1.5"><i class="fa-solid fa-envelope text-slate-400"></i> {{ msg.email }}</span>

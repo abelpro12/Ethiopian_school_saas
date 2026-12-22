@@ -198,9 +198,9 @@
                 {% csrf_token %}
                 <input type="hidden" name="target_type" value="grade">
                 <input type="hidden" name="target_id" value="{{ section.grade.id }}">
-                <button type="submit" class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 {% if grade_lock_active %}bg-rose-600 text-white hover:bg-rose-700 shadow-xs{% else %}bg-white text-slate-700 border border-slate-300 hover:bg-slate-100{% endif %}" title="Toggle mark entry lock for Grade {{ section.grade.name }}">
+                <button type="submit" class="px-3 py-1.5 rounded-lg font-bold transition flex items-center gap-1.5 {% if grade_lock_active %}bg-rose-600 text-white hover:bg-rose-700 shadow-xs{% else %}bg-white text-slate-700 border border-slate-300 hover:bg-slate-100{% endif %}" title="Toggle mark entry lock for {{ section.grade.name|grade_label }}">
                     <i class="fa-solid {% if grade_lock_active %}fa-lock text-rose-200{% else %}fa-lock-open text-slate-400{% endif %}"></i>
-                    Grade {{ section.grade.name }} {% if grade_lock_active %}(Locked){% else %}(Open){% endif %}
+                    {{ section.grade.name|grade_label }} {% if grade_lock_active %}(Locked){% else %}(Open){% endif %}
                 </button>
             </form>
 

@@ -7,7 +7,7 @@
 <div class="max-w-4xl mx-auto space-y-6 pb-12">
     <!-- Breadcrumb & Top Bar -->
     <div class="flex items-center gap-3">
-        <a href="{% url 'assessments:monitoring_sheet_entry' sheet.id %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
+        <a aria-label="Back" href="{% url 'assessments:monitoring_sheet_entry' sheet.id %}" class="inline-flex items-center justify-center w-10 h-10 rounded-xl bg-white border border-slate-200 text-slate-600 hover:bg-slate-50 hover:text-indigo-600 transition shadow-sm">
             <i class="fa-solid fa-arrow-left"></i>
         </a>
         <div>
@@ -34,7 +34,7 @@
                     <h2 class="text-lg font-bold text-white">{{ student.full_name }}</h2>
                     <p class="text-xs text-slate-300">
                         Admission No: <span class="font-mono text-indigo-300 font-semibold">{{ student.admission_number|default:student.id }}</span>
-                        &bull; Class: <span class="font-semibold text-white">Grade {{ sheet.section.grade.name }} - {{ sheet.section.name }}</span>
+                        &bull; Class: <span class="font-semibold text-white">{{ sheet.section.grade.name|grade_label }} - {{ sheet.section.name }}</span>
                     </p>
                     <p class="text-xs text-slate-300 mt-1">
                         Subject: <span class="font-bold text-white">{{ sheet.subject.name }}</span>

@@ -2,6 +2,7 @@ import logging
 import datetime
 from django.db import models
 from django.core.validators import MinValueValidator, MaxValueValidator
+from apps.academics.templatetags.common_tags import grade_label
 from apps.tenants.models import TenantAwareModel
 from apps.accounts.models import User
 from apps.academics.models import AcademicYear, AcademicPeriod, Subject, Grade, Section
@@ -537,7 +538,7 @@ class MarkEntryLock(TenantAwareModel):
             if lock.grade or lock.subject or lock.teacher or lock.section or lock.period or lock.assessment_component:
                 scope_parts = []
                 if lock.grade:
-                    scope_parts.append(f"Grade {lock.grade.name}")
+                    scope_parts.append(grade_label(lock.grade.name))
                 if lock.subject:
                     scope_parts.append(f"Subject '{lock.subject.name}'")
                 if lock.assessment_component:

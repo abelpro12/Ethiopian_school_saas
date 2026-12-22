@@ -250,22 +250,8 @@
 </div>
 
 <script>
-// CSRF Token Helper
-function getCookie(name) {
-    let cookieValue = null;
-    if (document.cookie && document.cookie !== '') {
-        const cookies = document.cookie.split(';');
-        for (let i = 0; i < cookies.length; i++) {
-            const cookie = cookies[i].trim();
-            if (cookie.substring(0, name.length + 1) === (name + '=')) {
-                cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
-                break;
-            }
-        }
-    }
-    return cookieValue;
-}
-const csrftoken = getCookie('csrftoken');
+// The CSRF cookie is HttpOnly, so scripts cannot read it: use the token from the page.
+const csrftoken = '{{ csrf_token }}';
 
 // Toast Notification Function
 let toastTimer = null;

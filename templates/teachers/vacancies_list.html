@@ -560,7 +560,7 @@
                     <select name="subject_id" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs cursor-pointer">
                         <option value="">-- General Subject --</option>
                         {% for s in subjects %}
-                        <option value="{{ s.id }}">{{ s.name }} (Grade {{ s.grade.name }})</option>
+                        <option value="{{ s.id }}">{{ s.name }} ({{ s.grade.name|grade_label }})</option>
                         {% endfor %}
                     </select>
                 </div>
@@ -671,7 +671,7 @@
                     <select id="edit_subject_id" name="subject_id" class="w-full rounded-xl border border-slate-300 p-3 bg-slate-50 focus:bg-white text-xs cursor-pointer">
                         <option value="">-- General Subject --</option>
                         {% for s in subjects %}
-                        <option value="{{ s.id }}">{{ s.name }} (Grade {{ s.grade.name }})</option>
+                        <option value="{{ s.id }}">{{ s.name }} ({{ s.grade.name|grade_label }})</option>
                         {% endfor %}
                     </select>
                 </div>

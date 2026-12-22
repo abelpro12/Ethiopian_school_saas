@@ -514,6 +514,10 @@ def report_cards_sms_dashboard(request):
         'selected_section_id': section_id,
         'selected_section': selected_section,
         'recipients': recipients,
+        # Only what the live preview shows, for the first student
+        'preview_sample': [
+            {key: r[key] for key in ('rendered_sms_en', 'rendered_sms_am', 'preferred_lang')} for r in recipients[:1]
+        ],
         'stats': stats,
         'template_body_en': template_body_en,
         'template_body_am': template_body_am,

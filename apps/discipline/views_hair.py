@@ -105,7 +105,7 @@ def hair_check_scanner_view(request):
     gemini_ai_configured = bool(HairCheckAIService.get_gemini_api_key())
 
     context = {
-        'students_json': json.dumps(students_list),
+        'students_list': students_list,
         'students_count': len(students_list),
         'current_ay': current_ay,
         'total_today': total_today,

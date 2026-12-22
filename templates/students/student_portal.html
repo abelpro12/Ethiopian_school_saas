@@ -274,14 +274,14 @@
                         <button @click="statusFilter = 'SAVED'" :class="statusFilter === 'SAVED' ? 'bg-amber-600 text-white font-bold' : 'text-slate-600 hover:text-slate-900'" class="px-2.5 py-1 rounded-lg transition">{% translate "Saved" %}</button>
                     </div>
 
-                    <select id="studentPeriodSelect" x-model="selectedPeriod" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-sm focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
+                    <select id="studentPeriodSelect" aria-label="{% translate 'Semester' %}" x-model="selectedPeriod" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-sm focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
                         <option value="ALL">{% translate "All Semesters / Periods" %}</option>
                         {% for p in period_list %}
                         <option value="{{ p.name }}">{{ p.name }}</option>
                         {% endfor %}
                     </select>
 
-                    <select id="studentSubjectSelect" x-model="selectedSubject" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-sm focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
+                    <select id="studentSubjectSelect" aria-label="{% translate 'Subject' %}" x-model="selectedSubject" class="px-3 py-1.5 bg-white border border-slate-300 rounded-xl text-xs font-bold text-slate-700 shadow-sm focus:ring-2 focus:ring-brand-500 focus:outline-none cursor-pointer">
                         <option value="ALL">{% translate "All Subjects" %}</option>
                         {% for sub in subject_list %}
                         <option value="{{ sub.name }}">{{ sub.name }}</option>

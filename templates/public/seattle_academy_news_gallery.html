@@ -11,10 +11,10 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;1,400&family=Outfit:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
     
     <!-- Tailwind CSS CDN -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{% static 'vendor/tailwindcss/tailwind-cdn.js' %}"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -123,19 +123,19 @@
                 <!-- Navigation & Portal Login -->
                 <div class="flex items-center gap-2 xl:gap-3 shrink-0">
                     <a href="{% url 'seattle_academy_home' %}" 
-                       class="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-2 whitespace-nowrap">
+                       class="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition hidden sm:flex items-center gap-2 whitespace-nowrap">
                         <i class="fa-solid fa-house text-saBlue-600"></i>
                         Home
                     </a>
                     <a href="{% url 'seattle_academy_about' %}" 
-                       class="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition flex items-center gap-2 whitespace-nowrap">
+                       class="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-xs transition hidden sm:flex items-center gap-2 whitespace-nowrap">
                         <i class="fa-solid fa-circle-info text-saOrange-500"></i>
                         About Us
                     </a>
                     <a href="{% url 'seattle_academy_login' %}" 
                        class="px-3.5 xl:px-5 py-2 xl:py-2.5 rounded-xl bg-saBlue-600 hover:bg-saBlue-700 text-white font-bold text-xs shadow-md shadow-saBlue-600/30 transition flex items-center gap-2 whitespace-nowrap">
                         <i class="fa-solid fa-lock text-saOrange-400"></i>
-                        Portal Sign In
+                        <span class="hidden sm:inline">Portal </span>Sign In
                     </a>
                 </div>
 

@@ -27,7 +27,7 @@
 </div>
 
 <!-- Staff Category Tabs -->
-<div class="flex items-center gap-2 mb-4 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm w-fit">
+<div class="flex items-center gap-2 mb-4 bg-white p-2 rounded-2xl border border-slate-200/80 shadow-sm w-fit max-w-full overflow-x-auto whitespace-nowrap">
     <a href="?date={{ date|date:'Y-m-d' }}&category=all" class="px-3 py-1.5 rounded-xl text-xs font-semibold transition {% if staff_category == 'all' %}bg-slate-900 text-white{% else %}text-slate-600 hover:bg-slate-100{% endif %}">
         All Staff
     </a>
@@ -46,7 +46,7 @@
         <input type="hidden" name="date" value="{{ date|date:'Y-m-d' }}">
         <input type="hidden" name="category" value="{{ staff_category }}">
         
-        <div class="p-4 border-b border-slate-200 bg-slate-50 flex justify-between items-center">
+        <div class="p-4 border-b border-slate-200 bg-slate-50 flex flex-wrap gap-3 justify-between items-center">
             <h2 class="font-semibold text-slate-800"><i class="fa-solid fa-user-tie mr-2 text-brand-600"></i>Staff Members ({{ formset.total_form_count }})</h2>
             <div class="flex space-x-3">
                 <button type="button" onclick="markAllPresent()" class="bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-medium rounded-xl px-4 py-2 text-sm transition shadow-sm">
@@ -89,23 +89,23 @@
                             </td>
                             <td class="py-3 px-4">
                                 <div class="flex space-x-2">
-                                    <label class="cursor-pointer">
+                                    <label class="relative cursor-pointer">
                                         <input type="radio" name="{{ form.prefix }}-status" value="PRESENT" class="peer sr-only" {% if form.status.value == 'PRESENT' or not form.status.value %}checked{% endif %}>
                                         <span class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 peer-checked:bg-green-100 peer-checked:text-green-700 peer-checked:border-green-300 transition-colors block">Present</span>
                                     </label>
-                                    <label class="cursor-pointer">
+                                    <label class="relative cursor-pointer">
                                         <input type="radio" name="{{ form.prefix }}-status" value="ABSENT" class="peer sr-only" {% if form.status.value == 'ABSENT' %}checked{% endif %}>
                                         <span class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 peer-checked:bg-red-100 peer-checked:text-red-700 peer-checked:border-red-300 transition-colors block">Absent</span>
                                     </label>
-                                    <label class="cursor-pointer">
+                                    <label class="relative cursor-pointer">
                                         <input type="radio" name="{{ form.prefix }}-status" value="LATE" class="peer sr-only" {% if form.status.value == 'LATE' %}checked{% endif %}>
                                         <span class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 peer-checked:bg-amber-100 peer-checked:text-amber-700 peer-checked:border-amber-300 transition-colors block">Late</span>
                                     </label>
-                                    <label class="cursor-pointer">
+                                    <label class="relative cursor-pointer">
                                         <input type="radio" name="{{ form.prefix }}-status" value="LEAVE" class="peer sr-only" {% if form.status.value == 'LEAVE' %}checked{% endif %}>
                                         <span class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 peer-checked:bg-purple-100 peer-checked:text-purple-700 peer-checked:border-purple-300 transition-colors block">On Leave</span>
                                     </label>
-                                    <label class="cursor-pointer">
+                                    <label class="relative cursor-pointer">
                                         <input type="radio" name="{{ form.prefix }}-status" value="EXCUSED" class="peer sr-only" {% if form.status.value == 'EXCUSED' %}checked{% endif %}>
                                         <span class="px-3 py-1.5 rounded-full text-xs font-medium border border-slate-200 text-slate-600 peer-checked:bg-blue-100 peer-checked:text-blue-700 peer-checked:border-blue-300 transition-colors block">Excused</span>
                                     </label>

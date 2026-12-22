@@ -14,10 +14,10 @@
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:ital,wght@0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,400&family=Outfit:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     
     <!-- FontAwesome 6 Pro/Free -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" href="{% static 'vendor/fontawesome/css/all.min.css' %}">
     
     <!-- Tailwind CSS (Play CDN for rapid ultra-rich design) -->
-    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="{% static 'vendor/tailwindcss/tailwind-cdn.js' %}"></script>
     <script>
         tailwind.config = {
             theme: {
@@ -838,13 +838,13 @@
                         Leading private educational institution serving students from Kindergarten to High School with academic, STEM, and moral distinction.
                     </p>
                     <div class="flex items-center gap-3 pt-2">
-                        <a href="#" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-saBlue-600 text-slate-300 hover:text-white transition flex items-center justify-center">
+                        <a aria-label="Facebook" href="#" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-saBlue-600 text-slate-300 hover:text-white transition flex items-center justify-center">
                             <i class="fa-brands fa-facebook-f text-sm"></i>
                         </a>
-                        <a href="#" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-saBlue-600 text-slate-300 hover:text-white transition flex items-center justify-center">
+                        <a aria-label="Telegram" href="#" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-saBlue-600 text-slate-300 hover:text-white transition flex items-center justify-center">
                             <i class="fa-brands fa-telegram text-sm"></i>
                         </a>
-                        <a href="#" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-saBlue-600 text-slate-300 hover:text-white transition flex items-center justify-center">
+                        <a aria-label="LinkedIn" href="#" class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-saBlue-600 text-slate-300 hover:text-white transition flex items-center justify-center">
                             <i class="fa-brands fa-linkedin-in text-sm"></i>
                         </a>
                     </div>
